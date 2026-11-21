@@ -4,6 +4,35 @@ Seluruh perubahan, keputusan arsitektur, dan penambahan fitur pada proyek dicata
 
 ---
 
+## [2026-11-22] - Implementasi Penuh Admin Dashboard Sesuai Wireframe
+
+### Fitur Baru & Implementasi
+- Mengimplementasikan seluruh komponen antarmuka [src/app/(admin)/admin/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(admin)/admin/page.tsx) dengan kesesuaian 100% terhadap [AdminDashboard.png](file:///c:/Users/Satlazr/CPP101/docs/uiux/AdminDashboard.png):
+  - **Sidebar Kiri:**
+    - Identitas profil Admin terautentikasi (Avatar, Nama, Badge `ADMIN`).
+    - *System Status* (Database Connected, Supabase Auth Active, Digital Receipt Ready).
+    - Navigasi cepat (*Analytics*, *Product Catalog*, *User Management*).
+    - Tombol *Shortcuts* cepat ke Kasir (`/pos`) dan Layar Dapur (`/kds`).
+    - Tombol *Logout* untuk mengakhiri sesi auth Supabase.
+  - **Header Atas:**
+    - Branding Jenaka Coffee House of Taste, waktu lokal Asia/Jakarta *real-time*, dan badge status peran.
+  - **Daily KPIs:**
+    - Kartu *Total Revenue* (menghitung total nominal pesanan berstatus `PAID` hari ini).
+    - Kartu *Total Orders* (dengan pembagian pesanan *Dine-in* vs *Takeaway*).
+    - Kartu *Top Product* (produk terlaris berdasarkan akumulasi kuantitas terjual hari ini).
+  - **Katalog Produk (Product Catalog):**
+    - Tabel produk terintegrasi Supabase dengan kolom Nama, Kategori, Harga Regular, Harga Large, Indikator Regular-only, dan Status Ketersediaan (`Active` / `Off`).
+    - Aksi *Toggle* ketersediaan produk langsung ke database (menonaktifkan/mengaktifkan tanpa hard delete).
+    - Modal *+ Add New Product* & *Edit Product* dengan form lengkap (Nama, Kategori dinamis, Deskripsi, Harga R/L, Checkbox Regular-only, dan Checkbox Available).
+  - **Manajemen Staf (User & Role Management):**
+    - Tabel staf terdaftar dari Supabase `profiles` (Full Name, Email, Role, Status Akun).
+    - Aksi *Disable / Activate* staf (mematikan/mengaktifkan hak akses).
+    - Modal *Edit Role* staf (`CASHIER`, `BARISTA`, `ADMIN`).
+    - Modal *+ Add New Staff* dengan endpoint server aman [src/app/api/admin/staff/route.ts](file:///c:/Users/Satlazr/CPP101/src/app/api/admin/staff/route.ts) menggunakan *Supabase Admin Service Role* (tidak mengekspos credential ke browser).
+- Menguji build Next.js (`npm run build` sukses 100%).
+
+---
+
 ## [2026-11-21] - Perbaikan Trigger Pembuatan User di Supabase Auth
 
 ### Perbaikan Bug
