@@ -3,6 +3,7 @@ export type UserRole = "ADMIN" | "CASHIER" | "BARISTA";
 export interface UserProfile {
   id: string; // references auth.users.id
   username: string;
+  email: string;
   full_name: string;
   role: UserRole;
   is_active: boolean;
@@ -19,6 +20,7 @@ export interface Product {
   product_id: string;
   category_id: string;
   product_name: string;
+  description?: string | null;
   price_regular: number;
   price_large: number;
   is_regular_only: boolean;
@@ -33,7 +35,7 @@ export type TransactionStatus = "PAID" | "CANCELLED";
 export type ItemSize = "REGULAR" | "LARGE";
 export type SugarLevel = "100%" | "50%" | "0%";
 export type IceLevel = "NORMAL" | "LESS" | "EXTRA";
-export type ItemStatus = "IN_PROGRESS" | "READY";
+export type ItemStatus = "PENDING" | "IN_PROGRESS" | "READY";
 
 export interface TransactionItem {
   item_id: string;

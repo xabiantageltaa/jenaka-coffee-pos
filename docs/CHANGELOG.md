@@ -4,6 +4,24 @@ Seluruh perubahan, keputusan arsitektur, dan penambahan fitur pada proyek dicata
 
 ---
 
+## [2026-11-21] - Konfirmasi Keputusan Desain & Panduan Koneksi Database
+
+### Keputusan Disetujui Project Owner
+- **OD-01 & OD-02 (Alur Status KDS):** Disetujui alur 3 status: `Pending` -> `Start Preparing` (`In Progress`) -> `Mark as Ready` (`Ready`).
+- **OD-03 (Hak Akses Admin):** Disetujui bahwa Admin memiliki akses penuh ke POS Kasir, KDS Barista, dan Admin Dashboard.
+
+### Pembaruan & Penambahan
+- Memperbarui skema database pada `supabase/migrations/20261121000000_initial_schema.sql`:
+  - Menambahkan nilai `PENDING` pada enum `item_status`.
+  - Menambahkan kolom `email` pada tabel `profiles`.
+  - Menambahkan fungsi trigger `handle_new_user()` pada `auth.users` agar profil staf otomatis terbentuk saat akun auth dibuat di Supabase.
+- Memperbarui data bibit `supabase/seed.sql`:
+  - 18 item produk lengkap sesuai referensi wireframe [JenakaCoffeePOS.png](file:///c:/Users/Satlazr/CPP101/docs/uiux/JenakaCoffeePOS.png).
+- Menyusun panduan langkah koneksi database Supabase pada [docs/DATABASE_SETUP.md](file:///c:/Users/Satlazr/CPP101/docs/DATABASE_SETUP.md).
+- Menyelaraskan tipe data TypeScript pada `src/types/index.ts`.
+
+---
+
 ## [2026-11-21] - Scaffolding Proyek & Inisialisasi Fondasi Arsitektur
 
 ### Aktivitas

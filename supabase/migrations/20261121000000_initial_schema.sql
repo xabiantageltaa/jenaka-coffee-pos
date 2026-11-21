@@ -11,17 +11,42 @@ CREATE TYPE transaction_status AS ENUM ('PAID', 'CANCELLED');
 CREATE TYPE item_size AS ENUM ('REGULAR', 'LARGE');
 CREATE TYPE sugar_level AS ENUM ('100%', '50%', '0%');
 CREATE TYPE ice_level AS ENUM ('NORMAL', 'LESS', 'EXTRA');
-CREATE TYPE item_status AS ENUM ('IN_PROGRESS', 'READY');
+CREATE TYPE item_status AS ENUM ('PENDING', 'IN_PROGRESS', 'READY');
 
 -- 2. Staff Profiles Table (Linked 1:1 to auth.users)
 CREATE TABLE profiles (
   id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   username VARCHAR(50) NOT NULL UNIQUE,
+  email VARCHAR(255) NOT NULL,
   full_name VARCHAR(100) NOT NULL,
   role user_role NOT NULL DEFAULT 'CASHIER',
   is_active BOOLEAN NOT NULL DEFAULT true,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Trigger to auto-create profile on Supabase Auth signup
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS trigger AS $$
+BEGIN
+  INSERT INTO public.profiles (id, username, email, full_name, role, is_active)
+  VALUES (
+    new.id,
+    COALESCE(new.raw_user_meta_data->>'username', split_part(new.email, '@', 1)),
+    new.email,
+    COALESCE(new.raw_user_meta_data->>'full_name', split_part(new.email, '@', 1)),
+    COALESCE((new.raw_user_meta_data->>'role')::user_role, 'CASHIER'::user_role),
+    true
+  )
+  ON CONFLICT (id) DO UPDATE
+  SET email = EXCLUDED.email,
+      full_name = EXCLUDED.full_name;
+  RETURN new;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+CREATE OR REPLACE TRIGGER on_auth_user_created
+  AFTER INSERT ON auth.users
+  FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
 
 -- 3. Categories Table
 CREATE TABLE categories (
@@ -36,6 +61,7 @@ CREATE TABLE products (
   product_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   category_id UUID NOT NULL REFERENCES categories(category_id) ON DELETE RESTRICT,
   product_name VARCHAR(100) NOT NULL,
+  description TEXT,
   price_regular DECIMAL(10,2) NOT NULL CHECK (price_regular >= 0),
   price_large DECIMAL(10,2) NOT NULL CHECK (price_large >= 0),
   is_regular_only BOOLEAN NOT NULL DEFAULT false,
@@ -72,7 +98,7 @@ CREATE TABLE transaction_items (
   quantity INT NOT NULL CHECK (quantity > 0),
   unit_price DECIMAL(10,2) NOT NULL CHECK (unit_price >= 0),
   subtotal_price DECIMAL(10,2) NOT NULL CHECK (subtotal_price >= 0),
-  item_status item_status NOT NULL DEFAULT 'IN_PROGRESS',
+  item_status item_status NOT NULL DEFAULT 'PENDING',
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -92,9 +118,18 @@ ALTER TABLE transactions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE transaction_items ENABLE ROW LEVEL SECURITY;
 
 -- 9. Basic RLS Policies (Authenticated Staff)
--- Read permissions for staff
 CREATE POLICY "Staff can view active profiles" ON profiles
   FOR SELECT TO authenticated USING (true);
+
+CREATE POLICY "Admin can update profiles" ON profiles
+  FOR UPDATE TO authenticated USING (
+    EXISTS (
+      SELECT 1 FROM profiles
+      WHERE profiles.id = auth.uid()
+      AND profiles.role = 'ADMIN'
+      AND profiles.is_active = true
+    )
+  );
 
 CREATE POLICY "Staff can view categories" ON categories
   FOR SELECT TO authenticated USING (true);
@@ -139,7 +174,6 @@ CREATE POLICY "Barista and Admin can update item status" ON transaction_items
     )
   );
 
--- Admin management permissions
 CREATE POLICY "Admin can manage products" ON products
   FOR ALL TO authenticated USING (
     EXISTS (
