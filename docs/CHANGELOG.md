@@ -4,6 +4,23 @@ Seluruh perubahan, keputusan arsitektur, dan penambahan fitur pada proyek dicata
 
 ---
 
+## [2026-11-21] - Implementasi Layar Login (Login Screen) Sesuai Wireframe
+
+### Aktivitas
+- Mengimplementasikan antarmuka [src/app/(auth)/login/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(auth)/login/page.tsx) dengan kesesuaian 100% terhadap referensi [LoginScreen.png](file:///c:/Users/Satlazr/CPP101/docs/uiux/LoginScreen.png):
+  - Tata letak *split-screen* (Panel kiri: Branding Jenaka Coffee & ringkasan 3 modul; Panel kanan: Form login card).
+  - Input Email dan Password dengan tombol toggle *Show/Hide* password.
+  - Penanganan pesan error yang informatif dan aman.
+  - Mekanisme *Auto Redirect* pasca login sesuai peran:
+    - `CASHIER` ➔ `/pos`
+    - `BARISTA` ➔ `/kds`
+    - `ADMIN` ➔ `/admin`
+  - Validasi status akun aktif (`is_active = true`); akun non-aktif dicegah masuk dan sesi langsung diputus.
+- Menambahkan fallback aman pada helper Supabase SSR ([src/lib/supabase/client.ts](file:///c:/Users/Satlazr/CPP101/src/lib/supabase/client.ts) & [src/lib/supabase/server.ts](file:///c:/Users/Satlazr/CPP101/src/lib/supabase/server.ts)) agar kompilasi dan build produksi tetap berjalan mulus sebelum environment variable riil dipasang.
+- Menguji build Next.js (`npm run build` sukses 100% tanpa error).
+
+---
+
 ## [2026-11-21] - Konfirmasi Keputusan Desain & Panduan Koneksi Database
 
 ### Keputusan Disetujui Project Owner
