@@ -4,6 +4,17 @@ Seluruh perubahan, keputusan arsitektur, dan penambahan fitur pada proyek dicata
 
 ---
 
+## [2026-11-21] - Perbaikan Format UUID pada seed.sql
+
+### Perbaikan Bug
+- Memperbaiki error PostgreSQL `22P02: invalid input syntax for type uuid`:
+  - Karakter non-heksadesimal `p` pada ID produk diubah menjadi format UUID valid heksadesimal `[0-9a-f]`:
+    - Kategori menggunakan prefix `c1000000-...`, `c2000000-...`, `c3000000-...`
+    - Produk menggunakan prefix `b1000000-...` (Coffee), `b2000000-...` (Non-Coffee), `b3000000-...` (Tea & Soda).
+- File [supabase/seed.sql](file:///c:/Users/Satlazr/CPP101/supabase/seed.sql) telah diperbarui dan siap dijalankan ulang di Supabase SQL Editor.
+
+---
+
 ## [2026-11-21] - Implementasi Layar Login (Login Screen) Sesuai Wireframe
 
 ### Aktivitas
