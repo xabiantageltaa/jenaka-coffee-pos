@@ -24,7 +24,10 @@ Seluruh perubahan, keputusan arsitektur, dan penambahan fitur pada proyek dicata
 - Menyiapkan fondasi database:
   - `supabase/migrations/20261121000000_initial_schema.sql` — Skema DDL PostgreSQL (Enum types, profiles, categories, products, transactions, transaction_items, indeks, RLS policies, publikasi Realtime).
   - `supabase/seed.sql` — Data bibit kategori (Coffee, Non-Coffee, Tea & Soda) dan produk menu awal (Americano Regular-only Rp18.000, Caffe Latte, Matcha Latte, dsb.).
-- Menjalankan instalasi paket dependensi `npm install`.
+- Menjalankan instalasi paket dependensi `npm install` (berhasil tanpa error).
+- Menguji kompilasi dan build produksi Next.js (`npm run build` berhasil sukses, seluruh rute prerendered).
+- Memverifikasi keberadaan aset wireframe pada `docs/uiux/` (`AdminDashboard.png`, `BaristaKDS.png`, `CustomizeOrderModal.png`, `JenakaCoffeePOS.png`, `LoginScreen.png`, `PaymentCheckoutModal.png`).
+- Melakukan initial commit pada Git repository (`1c95e8a`).
 
 ---
 
