@@ -1,0 +1,21 @@
+import type { Metadata } from "next";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "Jenaka Coffee POS & KDS",
+  description: "Point of Sale & Kitchen Display System for Jenaka Coffee House of Taste",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="id">
+      <body className="min-h-screen bg-jenaka-50 text-stone-900 antialiased">
+        {children}
+      </body>
+    </html>
+  );
+}
