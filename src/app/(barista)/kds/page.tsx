@@ -1,15 +1,458 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  Coffee,
+  Clock,
+  CheckCircle,
+  Play,
+  RotateCw,
+  LogOut,
+  Store,
+  ShieldCheck,
+  Flame,
+  Check,
+} from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import { Transaction, ItemStatus, UserProfile } from "@/types";
+
 export default function KdsPage() {
+  const router = useRouter();
+  const supabase = createClient();
+
+  const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
+  const [orders, setOrders] = useState<Transaction[]>([]);
+  const [statusFilter, setStatusFilter] = useState<"ALL" | "PENDING" | "IN_PROGRESS" | "READY">("ALL");
+  const [loading, setLoading] = useState<boolean>(true);
+  const [currentTimeStr, setCurrentTimeStr] = useState<string>("");
+  const [nowTimestamp, setNowTimestamp] = useState<number>(Date.now());
+
+  // Live Clock & Elapsed Timer refresher
+  useEffect(() => {
+    const updateTime = () => {
+      const now = new Date();
+      setNowTimestamp(now.getTime());
+      setCurrentTimeStr(
+        new Intl.DateTimeFormat("id-ID", {
+          timeZone: "Asia/Jakarta",
+          hour: "2-digit",
+          minute: "2-digit",
+          weekday: "short",
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        }).format(now)
+      );
+    };
+    updateTime();
+    const interval = setInterval(updateTime, 10000); // refresh every 10s
+    return () => clearInterval(interval);
+  }, []);
+
+  // Fetch initial active orders
+  const fetchActiveOrders = async () => {
+    try {
+      const todayStart = new Date();
+      todayStart.setHours(0, 0, 0, 0);
+
+      const { data, error } = await supabase
+        .from("transactions")
+        .select(`
+          *,
+          items:transaction_items (
+            *,
+            product:products (*)
+          )
+        `)
+        .eq("transaction_status", "PAID")
+        .gte("created_at", todayStart.toISOString())
+        .order("created_at", { ascending: true });
+
+      if (error) throw error;
+      setOrders(data || []);
+    } catch (err) {
+      console.error("Gagal mengambil data antrean KDS:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    // 1. Check user auth
+    const checkUser = async () => {
+      const { data: authData } = await supabase.auth.getUser();
+      if (!authData.user) {
+        router.push("/login");
+        return;
+      }
+
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", authData.user.id)
+        .single();
+
+      if (profile) setCurrentUser(profile);
+    };
+
+    checkUser();
+    fetchActiveOrders();
+
+    // 2. Setup Supabase Realtime Subscription for KDS
+    const channel = supabase
+      .channel("kds-realtime-channel")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "transactions" },
+        () => {
+          fetchActiveOrders();
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "transaction_items" },
+        () => {
+          fetchActiveOrders();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, []);
+
+  // Compute Overall Ticket Status from Items
+  const getTicketStatus = (tx: Transaction): ItemStatus => {
+    if (!tx.items || tx.items.length === 0) return "PENDING";
+    const allReady = tx.items.every((item) => item.item_status === "READY");
+    if (allReady) return "READY";
+    const anyInProgress = tx.items.some(
+      (item) => item.item_status === "IN_PROGRESS" || item.item_status === "READY"
+    );
+    if (anyInProgress) return "IN_PROGRESS";
+    return "PENDING";
+  };
+
+  // Format Elapsed Time (e.g. '3 mins ago' / 'just now')
+  const getElapsedTimeStr = (createdAt: string): string => {
+    const diffMs = nowTimestamp - new Date(createdAt).getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    if (diffMins < 1) return "Baru saja";
+    if (diffMins < 60) return `${diffMins} mins ago`;
+    const diffHours = Math.floor(diffMins / 60);
+    return `${diffHours} jam lalu`;
+  };
+
+  // Update Status Action (OD-01 & OD-02)
+  const handleUpdateOrderStatus = async (tx: Transaction, targetStatus: ItemStatus) => {
+    try {
+      if (!tx.items || tx.items.length === 0) return;
+
+      const itemIds = tx.items.map((i) => i.item_id);
+
+      const { error } = await supabase
+        .from("transaction_items")
+        .update({ item_status: targetStatus, updated_at: new Date().toISOString() })
+        .in("item_id", itemIds);
+
+      if (error) throw error;
+
+      // Optimistic update
+      setOrders((prev) =>
+        prev.map((order) => {
+          if (order.transaction_id === tx.transaction_id) {
+            return {
+              ...order,
+              items: order.items?.map((item) => ({
+                ...item,
+                item_status: targetStatus,
+              })),
+            };
+          }
+          return order;
+        })
+      );
+    } catch (err: any) {
+      alert("Gagal memperbarui status pesanan: " + err.message);
+    }
+  };
+
+  // Active tickets (not archived)
+  const activeOrders = orders.filter((tx) => {
+    const st = getTicketStatus(tx);
+    if (statusFilter === "ALL") return true;
+    return st === statusFilter;
+  });
+
+  const totalActiveCount = orders.filter((tx) => getTicketStatus(tx) !== "READY").length;
+
   return (
-    <div className="min-h-screen bg-stone-900 text-stone-100 p-6">
-      <header className="flex justify-between items-center pb-4 border-b border-stone-800">
-        <div>
-          <h1 className="text-2xl font-bold text-amber-400">Kitchen Display System (KDS)</h1>
-          <p className="text-sm text-stone-400">Jenaka Coffee Barista Screen</p>
+    <div className="min-h-screen bg-[#FAF6F0] text-stone-900 font-sans flex flex-col">
+      {/* 1. TOP HEADER */}
+      <header className="bg-white border-b-2 border-stone-800 px-6 py-4 flex items-center justify-between shadow-xs sticky top-0 z-20">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 bg-[#EFEAE2] border-2 border-stone-800 rounded-lg flex items-center justify-center">
+            <Coffee className="w-6 h-6 text-stone-800" />
+          </div>
+          <div>
+            <h1 className="text-lg font-extrabold uppercase tracking-wide text-stone-900 leading-none">
+              Jenaka Barista Display
+            </h1>
+            <p className="text-xs text-stone-500 font-semibold mt-0.5">Kitchen Display System</p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3 text-xs">
+          {/* Active Orders Badge */}
+          <div className="flex items-center gap-2 px-3 py-1.5 bg-stone-900 text-white rounded-lg font-bold shadow-xs">
+            <span className="w-5 h-5 bg-amber-400 text-stone-900 rounded-full flex items-center justify-center text-[11px] font-black">
+              {totalActiveCount}
+            </span>
+            <span>Active Orders</span>
+          </div>
+
+          {/* Time Badge */}
+          <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-[#FAF6F0] border border-stone-300 rounded-lg font-semibold text-stone-700">
+            <Clock className="w-3.5 h-3.5 text-stone-500" />
+            <span>{currentTimeStr || "Loading waktu..."}</span>
+          </div>
+
+          {/* Refresh Action */}
+          <button
+            onClick={fetchActiveOrders}
+            title="Refresh Antrean"
+            className="p-2 hover:bg-stone-100 border border-stone-300 rounded-lg text-stone-700 transition-colors"
+          >
+            <RotateCw className="w-4 h-4" />
+          </button>
+
+          {/* Admin Navigation Shortcuts */}
+          {currentUser?.role === "ADMIN" && (
+            <div className="flex items-center gap-1.5">
+              <Link
+                href="/admin"
+                className="px-2.5 py-1.5 bg-white border border-stone-300 hover:border-stone-800 rounded text-stone-700 font-bold"
+              >
+                Admin
+              </Link>
+              <Link
+                href="/pos"
+                className="px-2.5 py-1.5 bg-white border border-stone-300 hover:border-stone-800 rounded text-stone-700 font-bold"
+              >
+                POS
+              </Link>
+            </div>
+          )}
+
+          {/* Logout */}
+          <button
+            onClick={async () => {
+              await supabase.auth.signOut();
+              router.push("/login");
+            }}
+            title="Keluar"
+            className="p-2 hover:bg-red-50 text-stone-600 hover:text-red-700 rounded-lg transition-colors"
+          >
+            <LogOut className="w-4 h-4" />
+          </button>
         </div>
       </header>
-      <div className="pt-6">
-        <p className="text-stone-400">Menunggu pesanan baru masuk...</p>
+
+      {/* 2. QUEUE STATUS FILTER BAR */}
+      <div className="bg-[#EFEAE2] border-b-2 border-stone-800 px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+        <div className="flex items-center gap-3 overflow-x-auto w-full sm:w-auto">
+          <span className="font-extrabold uppercase tracking-wider text-stone-700 text-[11px]">
+            Queue Status:
+          </span>
+
+          <div className="flex items-center gap-1 bg-white p-1 border border-stone-300 rounded-lg">
+            <button
+              onClick={() => setStatusFilter("ALL")}
+              className={`px-3 py-1 rounded-md font-bold transition-all ${
+                statusFilter === "ALL"
+                  ? "bg-stone-900 text-white shadow-2xs"
+                  : "text-stone-600 hover:text-stone-900"
+              }`}
+            >
+              All ({orders.length})
+            </button>
+            <button
+              onClick={() => setStatusFilter("PENDING")}
+              className={`px-3 py-1 rounded-md font-bold transition-all ${
+                statusFilter === "PENDING"
+                  ? "bg-amber-500 text-white shadow-2xs"
+                  : "text-stone-600 hover:text-stone-900"
+              }`}
+            >
+              Pending ({orders.filter((o) => getTicketStatus(o) === "PENDING").length})
+            </button>
+            <button
+              onClick={() => setStatusFilter("IN_PROGRESS")}
+              className={`px-3 py-1 rounded-md font-bold transition-all ${
+                statusFilter === "IN_PROGRESS"
+                  ? "bg-blue-600 text-white shadow-2xs"
+                  : "text-stone-600 hover:text-stone-900"
+              }`}
+            >
+              In Progress ({orders.filter((o) => getTicketStatus(o) === "IN_PROGRESS").length})
+            </button>
+            <button
+              onClick={() => setStatusFilter("READY")}
+              className={`px-3 py-1 rounded-md font-bold transition-all ${
+                statusFilter === "READY"
+                  ? "bg-emerald-600 text-white shadow-2xs"
+                  : "text-stone-600 hover:text-stone-900"
+              }`}
+            >
+              Ready ({orders.filter((o) => getTicketStatus(o) === "READY").length})
+            </button>
+          </div>
+        </div>
+
+        <span className="text-xs text-stone-600 font-semibold">
+          Showing {activeOrders.length} of {orders.length} active orders
+        </span>
       </div>
+
+      {/* 3. ORDER CARDS GRID */}
+      <main className="flex-1 p-6 overflow-y-auto">
+        {loading ? (
+          <div className="flex items-center justify-center h-64 text-stone-500 text-sm font-semibold">
+            Menghubungkan ke Supabase Realtime KDS...
+          </div>
+        ) : activeOrders.length === 0 ? (
+          <div className="flex flex-col items-center justify-center h-72 text-stone-400 text-center">
+            <Coffee className="w-16 h-16 text-stone-300 mb-3" />
+            <h3 className="text-base font-extrabold text-stone-600">Tidak ada pesanan pada antrean</h3>
+            <p className="text-xs text-stone-400 mt-1 max-w-sm">
+              Pesanan baru yang berhasil dibayar di Kasir POS akan langsung muncul di sini secara real-time.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            {activeOrders.map((tx) => {
+              const ticketStatus = getTicketStatus(tx);
+              const elapsedStr = getElapsedTimeStr(tx.created_at);
+
+              return (
+                <div
+                  key={tx.transaction_id}
+                  className={`bg-white border-2 rounded-2xl flex flex-col justify-between overflow-hidden shadow-xs transition-all ${
+                    ticketStatus === "READY"
+                      ? "border-emerald-500 bg-emerald-50/20"
+                      : ticketStatus === "IN_PROGRESS"
+                      ? "border-blue-600 bg-blue-50/10"
+                      : "border-stone-800"
+                  }`}
+                >
+                  {/* Card Header */}
+                  <div className="p-4 border-b border-stone-200 bg-[#FAF6F0]">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="text-base font-black text-stone-900">
+                          Order {tx.ticket_number}
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider ${
+                            tx.order_type === "DINE_IN"
+                              ? "bg-stone-800 text-white"
+                              : "bg-white border border-stone-400 text-stone-800"
+                          }`}
+                        >
+                          {tx.order_type === "DINE_IN" ? "Dine-in" : "Takeaway"}
+                        </span>
+                      </div>
+
+                      {/* Elapsed Time */}
+                      <div className="flex items-center gap-1 px-2 py-0.5 bg-white border border-dashed border-stone-400 rounded text-[11px] font-semibold text-stone-600">
+                        <Clock className="w-3 h-3 text-stone-500" />
+                        <span>{elapsedStr}</span>
+                      </div>
+                    </div>
+
+                    {/* Customer Name */}
+                    <div className="mt-2 text-xs font-semibold text-stone-600">
+                      Customer: <span className="font-extrabold text-stone-900">{tx.customer_name}</span>
+                    </div>
+                  </div>
+
+                  {/* Items List */}
+                  <div className="p-4 flex-1 space-y-3.5 divide-y divide-stone-100">
+                    {tx.items?.map((item) => (
+                      <div key={item.item_id} className="pt-2.5 first:pt-0 space-y-1">
+                        <div className="flex items-start gap-2">
+                          {/* Quantity Badge */}
+                          <div className="w-5 h-5 bg-[#EFEAE2] border border-stone-400 rounded flex items-center justify-center font-black text-xs text-stone-800 shrink-0 mt-0.5">
+                            {item.quantity}
+                          </div>
+
+                          <div className="flex-1">
+                            <div className="flex items-center justify-between gap-1">
+                              <h4 className="font-extrabold text-xs text-stone-900 leading-tight">
+                                {item.product?.product_name || "Minuman"}
+                              </h4>
+                              <span className="px-1.5 py-0.2 bg-stone-100 border border-stone-300 rounded text-[10px] font-bold text-stone-700">
+                                Size: {item.size === "LARGE" ? "L" : "R"}
+                              </span>
+                            </div>
+
+                            {/* Customization Details */}
+                            <p className="text-[11px] text-stone-600 mt-0.5">
+                              {item.sugar_level === "100%" ? "Normal Sugar" : item.sugar_level === "50%" ? "Less Sugar" : "No Sugar"}
+                              {" · "}
+                              {item.ice_level === "NORMAL" ? "Normal Ice" : item.ice_level === "LESS" ? "Less Ice" : "Extra Ice"}
+                            </p>
+
+                            {/* Special Notes */}
+                            {item.special_notes && (
+                              <p className="text-[10px] text-amber-900 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5 mt-1 italic font-medium">
+                                "{item.special_notes}"
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Action Buttons (OD-01 & OD-02) */}
+                  <div className="p-3 bg-[#FAF6F0] border-t border-stone-200">
+                    {ticketStatus === "PENDING" && (
+                      <button
+                        onClick={() => handleUpdateOrderStatus(tx, "IN_PROGRESS")}
+                        className="w-full py-2.5 px-4 bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs rounded-xl transition-colors shadow-xs flex items-center justify-center gap-1.5"
+                      >
+                        <Play className="w-3.5 h-3.5 fill-current" />
+                        <span>Mulai Buat (Start Preparing)</span>
+                      </button>
+                    )}
+
+                    {ticketStatus === "IN_PROGRESS" && (
+                      <button
+                        onClick={() => handleUpdateOrderStatus(tx, "READY")}
+                        className="w-full py-2.5 px-4 bg-[#2B2B2B] hover:bg-black text-white font-extrabold text-xs rounded-xl transition-colors shadow-xs flex items-center justify-center gap-1.5"
+                      >
+                        <Check className="w-4 h-4" />
+                        <span>Siap Disajikan (Mark as Ready)</span>
+                      </button>
+                    )}
+
+                    {ticketStatus === "READY" && (
+                      <div className="w-full py-2 px-4 bg-emerald-100 border border-emerald-400 text-emerald-900 font-extrabold text-xs rounded-xl flex items-center justify-center gap-1.5">
+                        <CheckCircle className="w-4 h-4 text-emerald-700" />
+                        <span>Pesanan Siap Disajikan</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </main>
     </div>
   );
 }

@@ -4,6 +4,47 @@ Seluruh perubahan, keputusan arsitektur, dan penambahan fitur pada proyek dicata
 
 ---
 
+## [2026-11-22] - Implementasi Penuh Seluruh Halaman Peran (Cashier POS & Barista KDS)
+
+### Fitur Baru & Implementasi
+- **Modul Kasir POS (`/pos`) Sesuai Wireframe [JenakaCoffeePOS.png](file:///c:/Users/Satlazr/CPP101/docs/uiux/JenakaCoffeePOS.png):**
+  - Header dengan identitas kasir aktif, jam waktu nyata Asia/Jakarta, dan tautan supervisi Admin.
+  - Filter kategori menu interaktif (*All*, *Coffee*, *Non-Coffee*, *Tea & Soda*) serta pencarian produk *real-time*.
+  - Grid kartu produk dengan visual placeholder, nama, deskripsi, dan tier harga.
+  - **Sidebar Keranjang Pesanan (Current Order):**
+    - Input nama pelanggan dan selektor tipe pesanan (*Dine-in* vs *Takeaway*).
+    - Daftar rincian item dengan pengatur kuantitas `[- qty +]`, subtotal baris, dan tombol hapus item.
+    - Kalkulasi otomatis Subtotal, Pajak PB1 10%, dan Total Tagihan (*Grand Total*).
+    - Tombol *Clear Order* (reset) dan *Process Payment*.
+  - **Komponen Modal Kustomisasi Pesanan ([src/components/pos/CustomizeOrderModal.tsx](file:///c:/Users/Satlazr/CPP101/src/components/pos/CustomizeOrderModal.tsx)) Sesuai [CustomizeOrderModal.png](file:///c:/Users/Satlazr/CPP101/docs/uiux/CustomizeOrderModal.png):**
+    - Pilihan ukuran (*Regular* / *Large*) dengan penegakan aturan otomatis produk *Regular-only* (Large dinonaktifkan untuk Americano).
+    - Pilihan level gula (100%, 50%, 0%).
+    - Pilihan level es (Normal, Less, Extra).
+    - Catatan khusus barista (*special instructions*) dan pengatur kuantitas.
+  - **Komponen Modal Pembayaran ([src/components/pos/PaymentCheckoutModal.tsx](file:///c:/Users/Satlazr/CPP101/src/components/pos/PaymentCheckoutModal.tsx)) Sesuai [PaymentCheckoutModal.png](file:///c:/Users/Satlazr/CPP101/docs/uiux/PaymentCheckoutModal.png):**
+    - Pilihan Tunai (*Cash*) dengan input uang diterima, tombol *Quick Tender*, dan hitung otomatis kembalian.
+    - Pilihan QRIS Simulasi dengan banner tegas *"SIMULASI PEMBAYARAN — BUKAN QRIS AKTUAL"* dan tombol verifikasi simulasi kasir.
+    - Konfirmasi pembayaran menyimpan transaksi `PAID` dan seluruh item pesanan ke Supabase secara atomik.
+  - **Komponen Struk Digital ([src/components/pos/DigitalReceiptModal.tsx](file:///c:/Users/Satlazr/CPP101/src/components/pos/DigitalReceiptModal.tsx)):**
+    - Tampilan struk digital rapi dengan rincian nomor tiket, pelanggan, kasir, rincian kustomisasi item, pajak 10%, dan opsi *Simpan / Cetak PDF*.
+
+- **Modul Layar Dapur Barista KDS (`/kds`) Sesuai Wireframe [BaristaKDS.png](file:///c:/Users/Satlazr/CPP101/docs/uiux/BaristaKDS.png):**
+  - Header dengan indikator jumlah pesanan aktif (*Active Orders*) dan jam operasional.
+  - Filter status antrean (*All*, *Pending*, *In Progress*, *Ready*).
+  - Kartu pesanan tiket dapur:
+    - Nomor tiket, jenis pesanan (*Dine-in* / *Takeaway*), dan waktu berjalan dinamis (*elapsed time* misal `3 mins ago`).
+    - Nama pelanggan dan rincian kustomisasi tiap minuman (Ukuran, Level Gula, Level Es, Catatan Khusus).
+  - **Alur Status 3 Tahap (OD-01 & OD-02):**
+    - Tombol `Mulai Buat (Start Preparing)` pada status `PENDING` ➔ mengubah status menjadi `IN_PROGRESS`.
+    - Tombol `Siap Disajikan (Mark as Ready)` pada status `IN_PROGRESS` ➔ mengubah status menjadi `READY`.
+  - **Integrasi Supabase Realtime:**
+    - Berlangganan event perubahan tabel `transactions` dan `transaction_items` secara *real-time*. Tiket baru langsung muncul otomatis tanpa perlu me-refresh halaman web kasir/barista.
+
+- **Verifikasi Build:**
+  - `npm run build` dijalankan dan **berhasil 100% tanpa error** untuk seluruh rute (`/`, `/login`, `/admin`, `/pos`, `/kds`, `/api/admin/staff`).
+
+---
+
 ## [2026-11-22] - Implementasi Penuh Admin Dashboard Sesuai Wireframe
 
 ### Fitur Baru & Implementasi
