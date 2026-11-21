@@ -26,25 +26,60 @@ CREATE TABLE profiles (
 
 -- Trigger to auto-create profile on Supabase Auth signup
 CREATE OR REPLACE FUNCTION public.handle_new_user()
-RETURNS trigger AS $$
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, auth
+AS $$
+DECLARE
+  default_username text;
+  default_role public.user_role := 'CASHIER'::public.user_role;
 BEGIN
+  -- 1. Tentukan username aman
+  default_username := COALESCE(
+    new.raw_user_meta_data->>'username',
+    NULLIF(split_part(new.email, '@', 1), ''),
+    'user_' || substr(new.id::text, 1, 8)
+  );
+
+  -- 2. Pastikan username unik di profiles jika terjadi tabrakan
+  IF EXISTS (SELECT 1 FROM public.profiles WHERE username = default_username AND id <> new.id) THEN
+    default_username := default_username || '_' || substr(new.id::text, 1, 4);
+  END IF;
+
+  -- 3. Tentukan role dengan aman
+  IF new.raw_user_meta_data->>'role' IS NOT NULL THEN
+    BEGIN
+      default_role := (new.raw_user_meta_data->>'role')::public.user_role;
+    EXCEPTION WHEN OTHERS THEN
+      default_role := 'CASHIER'::public.user_role;
+    END;
+  END IF;
+
+  -- 4. Masukkan ke public.profiles
   INSERT INTO public.profiles (id, username, email, full_name, role, is_active)
   VALUES (
     new.id,
-    COALESCE(new.raw_user_meta_data->>'username', split_part(new.email, '@', 1)),
-    new.email,
-    COALESCE(new.raw_user_meta_data->>'full_name', split_part(new.email, '@', 1)),
-    COALESCE((new.raw_user_meta_data->>'role')::user_role, 'CASHIER'::user_role),
+    default_username,
+    COALESCE(new.email, ''),
+    COALESCE(new.raw_user_meta_data->>'full_name', default_username),
+    default_role,
     true
   )
   ON CONFLICT (id) DO UPDATE
   SET email = EXCLUDED.email,
       full_name = EXCLUDED.full_name;
+
+  RETURN new;
+EXCEPTION WHEN OTHERS THEN
+  -- Mencegah transaksi pembuatan user auth gagal/rollback
+  RAISE WARNING 'handle_new_user error: %', SQLERRM;
   RETURN new;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$;
 
-CREATE OR REPLACE TRIGGER on_auth_user_created
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
 

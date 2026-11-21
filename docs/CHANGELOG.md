@@ -4,6 +4,20 @@ Seluruh perubahan, keputusan arsitektur, dan penambahan fitur pada proyek dicata
 
 ---
 
+## [2026-11-21] - Perbaikan Trigger Pembuatan User di Supabase Auth
+
+### Perbaikan Bug
+- Memperbaiki error `Failed to create user: Database error creating new user` saat membuat user baru di dashboard Supabase Auth:
+  - **Penyebab:** Fungsi trigger `handle_new_user()` pada schema `auth.users` berjalan tanpa konfigurasi `SET search_path = public, auth`, sehingga PostgreSQL tidak dapat menemukan tipe enum `user_role` dan relasi `profiles` saat eksekusi trigger.
+  - **Solusi:**
+    - Menambahkan `SET search_path = public, auth`.
+    - Menambahkan kualifikasi skema eksplisit `public.user_role`.
+    - Menambahkan penanganan tabrakan username unik.
+    - Menambahkan blok `EXCEPTION` pengaman agar transaksi pembuatan akun auth tidak pernah dibatalkan (*rollback*).
+  - Dibuat script perbaikan terpisah pada [supabase/fix_auth_trigger.sql](file:///c:/Users/Satlazr/CPP101/supabase/fix_auth_trigger.sql) dan diperbarui pada [supabase/migrations/20261121000000_initial_schema.sql](file:///c:/Users/Satlazr/CPP101/supabase/migrations/20261121000000_initial_schema.sql).
+
+---
+
 ## [2026-11-21] - Perbaikan Format UUID pada seed.sql
 
 ### Perbaikan Bug

@@ -29,7 +29,10 @@ SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 5. Klik tombol **Run** (atau tekan `Ctrl + Enter`).
 6. Pastikan muncul pesan `Success. No rows returned`.
 
-> **Hasil:** Tabel `profiles`, `categories`, `products`, `transactions`, `transaction_items`, trigger otomatis profil, indeks, RLS policies, dan publikasi Realtime untuk KDS telah aktif.
+> **Hasil:** Tabel `profiles`, `categories`, `products`, `transactions`, `transaction_items`, trigger otomatis profil (dengan `search_path = public, auth`), indeks, RLS policies, dan publikasi Realtime untuk KDS telah aktif.
+
+> **Catatan Jika Mengalami Error "Database error creating new user":**
+> Cukup jalankan script perbaikan trigger khusus pada [supabase/fix_auth_trigger.sql](file:///c:/Users/Satlazr/CPP101/supabase/fix_auth_trigger.sql) di SQL Editor Supabase Anda.
 
 ---
 
