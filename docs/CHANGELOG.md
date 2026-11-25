@@ -4,6 +4,26 @@ Seluruh perubahan, keputusan arsitektur, dan penambahan fitur pada proyek dicata
 
 ---
 
+## [2026-11-25] - Integrasi Gambar Menu Non-Coffee pada POS, Modal Kustomisasi, dan Admin
+
+### Fitur Baru & Pembaruan
+- Mengintegrasikan 6 file fisik gambar menu kategori **Non-Coffee** di [public/images/menu/](file:///c:/Users/Satlazr/CPP101/public/images/menu/) ke dalam antarmuka sistem:
+  - `matcha-latte.png` (Matcha Latte)
+  - `pink-rush.png` (Pink Rush)
+  - `green-rush.png` (Green Rush)
+  - `rush-berry.png` (Rush Berry)
+  - `dark-choco.png` (Dark Choco)
+  - `choco-hazel.png` (Choco Hazel)
+- Memperluas pemetaan cerdas dan alias nama pada [src/lib/utils/productImages.ts](file:///c:/Users/Satlazr/CPP101/src/lib/utils/productImages.ts) (`matcha`, `dark chocolate`, `choco hazelnut`, dll.) untuk ketahanan pencarian dan fleksibilitas nama katalog.
+- Memperbarui dokumentasi direktori gambar di [public/images/menu/README.md](file:///c:/Users/Satlazr/CPP101/public/images/menu/README.md) dengan status 9/9 Coffee dan 6/6 Non-Coffee terpasang lengkap.
+- Gambar otomatis tampil di:
+  1. **Kasir POS** ([src/app/(cashier)/pos/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(cashier)/pos/page.tsx)) pada grid kategori Non-Coffee dengan rasio presisi dan visual responsif.
+  2. **Modal Kustomisasi Pesanan** ([src/components/pos/CustomizeOrderModal.tsx](file:///c:/Users/Satlazr/CPP101/src/components/pos/CustomizeOrderModal.tsx)) saat kasir memilih menu non-kopi.
+  3. **Tabel Katalog Produk Admin** ([src/app/(admin)/admin/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(admin)/admin/page.tsx)) pada kolom preview produk.
+- Verifikasi build Next.js (`npm run build`) sukses tanpa error.
+
+---
+
 ## [2026-11-25] - Implementasi Order History (Riwayat Transaksi & Cetak Ulang Struk)
 
 ### Fitur Baru & Implementasi (Skenario 3: Admin & Kasir POS)

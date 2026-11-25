@@ -18,13 +18,17 @@ const PRODUCT_IMAGE_MAP: Record<string, string> = {
   "pandan coffee": "/images/menu/pandan-latte.png",
   "pandan latte": "/images/menu/pandan-latte.png",
 
-  // Non-Coffee & Tea (Persiapan untuk upload selanjutnya)
+  // Non-Coffee & Signature Shake (Sesuai file fisik yang diupload)
   "matcha latte": "/images/menu/matcha-latte.png",
+  "matcha": "/images/menu/matcha-latte.png",
   "pink rush": "/images/menu/pink-rush.png",
   "green rush": "/images/menu/green-rush.png",
   "rush berry": "/images/menu/rush-berry.png",
   "dark choco": "/images/menu/dark-choco.png",
+  "dark chocolate": "/images/menu/dark-choco.png",
   "choco hazel": "/images/menu/choco-hazel.png",
+  "choco hazelnut": "/images/menu/choco-hazel.png",
+  "chocolate hazelnut": "/images/menu/choco-hazel.png",
   "lemon tea": "/images/menu/lemon-tea.png",
   "red hell": "/images/menu/red-hell.png",
   "green chill": "/images/menu/green-chill.png",
