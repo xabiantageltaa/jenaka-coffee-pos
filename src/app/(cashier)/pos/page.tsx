@@ -289,8 +289,12 @@ export default function PosPage() {
         {/* Top Header */}
         <header className="bg-white border-b border-stone-300 px-6 py-3.5 flex items-center justify-between shrink-0 shadow-xs">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 bg-[#EFE9E0] border border-stone-800 rounded flex items-center justify-center">
-              <Coffee className="w-5 h-5 text-stone-800" />
+            <div className="w-10 h-10 bg-[#EFE9E0] border border-stone-800 rounded-lg flex items-center justify-center overflow-hidden p-1 shadow-xs">
+              <img
+                src="/images/brand/logo-jenaka.png"
+                alt="Jenaka Logo"
+                className="w-full h-full object-contain"
+              />
             </div>
             <div>
               <h1 className="text-base font-extrabold uppercase tracking-wide text-stone-900 leading-none">

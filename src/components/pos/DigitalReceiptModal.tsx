@@ -59,8 +59,12 @@ export default function DigitalReceiptModal({ receipt, onClose }: DigitalReceipt
         <div className="p-6 font-mono text-xs text-stone-900 space-y-4 print:p-0">
           {/* Header Struk */}
           <div className="text-center space-y-1 border-b border-dashed border-stone-400 pb-4">
-            <div className="w-10 h-10 mx-auto bg-stone-900 text-amber-50 rounded-lg flex items-center justify-center mb-1">
-              <Coffee className="w-6 h-6" />
+            <div className="w-12 h-12 mx-auto bg-stone-50 border border-stone-300 rounded-xl flex items-center justify-center mb-1 overflow-hidden p-1 shadow-2xs">
+              <img
+                src="/images/brand/logo-jenaka.png"
+                alt="Jenaka Coffee Logo"
+                className="w-full h-full object-contain"
+              />
             </div>
             <h2 className="font-extrabold text-base tracking-wider uppercase font-sans">
               Jenaka Coffee

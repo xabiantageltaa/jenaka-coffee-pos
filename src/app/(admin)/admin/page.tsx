@@ -452,6 +452,23 @@ export default function AdminDashboardPage() {
       {/* 1. SIDEBAR KIRI */}
       <aside className="w-64 bg-[#EFEAE2] border-r border-stone-300 flex flex-col justify-between shrink-0">
         <div>
+          {/* Brand Header */}
+          <div className="p-4 border-b border-stone-300 flex items-center gap-3 bg-white/40">
+            <div className="w-10 h-10 bg-[#EFE9E0] border border-stone-800 rounded-lg flex items-center justify-center overflow-hidden p-1 shadow-xs shrink-0">
+              <img
+                src="/images/brand/logo-jenaka.png"
+                alt="Jenaka Logo"
+                className="w-full h-full object-contain"
+              />
+            </div>
+            <div>
+              <h1 className="text-xs font-black uppercase tracking-wider text-stone-900 leading-tight">
+                Jenaka Coffee
+              </h1>
+              <p className="text-[10px] text-stone-500 font-semibold">House of Taste</p>
+            </div>
+          </div>
+
           {/* Admin Profile Header */}
           <div className="p-5 border-b border-stone-300 flex items-center gap-3">
             <div className="w-12 h-12 bg-stone-800 text-amber-50 rounded-lg flex items-center justify-center font-bold text-sm tracking-wider">
@@ -592,8 +609,12 @@ export default function AdminDashboardPage() {
         {/* Top Header */}
         <header className="bg-white border-b border-stone-300 px-8 py-4 flex items-center justify-between sticky top-0 z-10 shadow-xs">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 bg-[#EFE9E0] border border-stone-800 rounded flex items-center justify-center">
-              <Coffee className="w-5 h-5 text-stone-800" />
+            <div className="w-10 h-10 bg-[#EFE9E0] border border-stone-800 rounded-lg flex items-center justify-center overflow-hidden p-1 shadow-xs">
+              <img
+                src="/images/brand/logo-jenaka.png"
+                alt="Jenaka Logo"
+                className="w-full h-full object-contain"
+              />
             </div>
             <div>
               <h1 className="text-lg font-extrabold uppercase tracking-wide text-stone-900 leading-none">

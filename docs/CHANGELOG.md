@@ -4,6 +4,24 @@ Seluruh perubahan, keputusan arsitektur, dan penambahan fitur pada proyek dicata
 
 ---
 
+## [2026-11-25] - Integrasi Logo Resmi Jenaka Coffee & Favicon
+
+### Fitur Baru & Pembaruan
+- Menyiapkan folder aset identitas brand [public/images/brand/](file:///c:/Users/Satlazr/CPP101/public/images/brand/) untuk memisahkan aset identitas toko dari foto menu produk:
+  - `logo-jenaka.png`: Logo resmi Jenaka Coffee House of Taste (latar transparan).
+  - `favicon.png`: Ikon tab browser dan shortcut aplikasi.
+- **Implementasi Logo pada Seluruh Antarmuka Sistem:**
+  1. **Favicon Tab Browser ([src/app/layout.tsx](file:///c:/Users/Satlazr/CPP101/src/app/layout.tsx)):** Menambahkan konfigurasi metadata ikon browser ke `/images/brand/favicon.png`.
+  2. **Halaman Login ([src/app/(auth)/login/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(auth)/login/page.tsx)):** Mengganti placeholder icon dengan logo resmi Jenaka Coffee di panel selamat datang.
+  3. **Kasir POS ([src/app/(cashier)/pos/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(cashier)/pos/page.tsx)):** Memasang logo resmi Jenaka Coffee pada header utama kasir.
+  4. **Admin Dashboard ([src/app/(admin)/admin/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(admin)/admin/page.tsx)):** Memasang logo resmi Jenaka Coffee pada header sidebar kiri dan top bar utama.
+  5. **Layar Dapur Barista KDS ([src/app/(barista)/kds/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(barista)/kds/page.tsx)):** Memasang logo resmi Jenaka Coffee pada header antrean KDS.
+  6. **Struk Pembayaran Digital ([src/components/pos/DigitalReceiptModal.tsx](file:///c:/Users/Satlazr/CPP101/src/components/pos/DigitalReceiptModal.tsx)):** Menampilkan logo resmi Jenaka Coffee di bagian atas struk belanja pelanggan (tampil saat pratinjau maupun cetak/PDF).
+- Dokumentasi folder brand identity pada [public/images/brand/README.md](file:///c:/Users/Satlazr/CPP101/public/images/brand/README.md).
+- Pengujian kompilasi Next.js (`npm run build`) sukses 100% tanpa error.
+
+---
+
 ## [2026-11-25] - Integrasi Gambar Menu Tea & Soda (100% Seluruh Menu Bergambar)
 
 ### Fitur Baru & Pembaruan

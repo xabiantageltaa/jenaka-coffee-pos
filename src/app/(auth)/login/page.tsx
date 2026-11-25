@@ -79,8 +79,12 @@ export default function LoginPage() {
       {/* Panel Kiri: Identitas Jenaka Coffee */}
       <div className="w-full lg:w-1/2 flex flex-col justify-between p-8 sm:p-12 lg:p-16 border-b lg:border-b-0 lg:border-r border-stone-300">
         <div className="space-y-6">
-          <div className="w-24 h-24 border-2 border-stone-800 bg-[#EFE9E0] flex items-center justify-center rounded-lg shadow-sm">
-            <Coffee className="w-12 h-12 text-stone-800" />
+          <div className="w-24 h-24 border-2 border-stone-800 bg-[#EFE9E0] flex items-center justify-center rounded-2xl shadow-sm overflow-hidden p-2">
+            <img
+              src="/images/brand/logo-jenaka.png"
+              alt="Jenaka Coffee Logo"
+              className="w-full h-full object-contain"
+            />
           </div>
 
           <div>

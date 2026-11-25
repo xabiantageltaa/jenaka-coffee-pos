@@ -194,8 +194,12 @@ export default function KdsPage() {
       {/* 1. TOP HEADER */}
       <header className="bg-white border-b-2 border-stone-800 px-6 py-4 flex items-center justify-between shadow-xs sticky top-0 z-20">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-[#EFEAE2] border-2 border-stone-800 rounded-lg flex items-center justify-center">
-            <Coffee className="w-6 h-6 text-stone-800" />
+          <div className="w-10 h-10 bg-[#EFEAE2] border-2 border-stone-800 rounded-lg flex items-center justify-center overflow-hidden p-1 shadow-xs">
+            <img
+              src="/images/brand/logo-jenaka.png"
+              alt="Jenaka Logo"
+              className="w-full h-full object-contain"
+            />
           </div>
           <div>
             <h1 className="text-lg font-extrabold uppercase tracking-wide text-stone-900 leading-none">
