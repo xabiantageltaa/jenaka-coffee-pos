@@ -4,6 +4,27 @@ Seluruh perubahan, keputusan arsitektur, dan penambahan fitur pada proyek dicata
 
 ---
 
+## [2026-11-25] - Integrasi Gambar Menu Kopi pada POS, Modal Kustomisasi, dan Admin
+
+### Fitur Baru & Pembaruan
+- Menerapkan utilitas cerdas pemetaan gambar [src/lib/utils/productImages.ts](file:///c:/Users/Satlazr/CPP101/src/lib/utils/productImages.ts) yang menghubungkan produk ke file fisik gambar di [public/images/menu/](file:///c:/Users/Satlazr/CPP101/public/images/menu/):
+  - `americano.png` (Americano)
+  - `jenaka-coffe.png` (Jenaka Coffee)
+  - `jenaka-aren.png` (Jenaka Aren)
+  - `coffee-latte.png` (Coffee Latte)
+  - `butterscotch-coffee.png` (Butterscotch Coffee)
+  - `hazelnut-coffee.png` (Hazelnut Coffee)
+  - `cappucino-latte.png` (Cappuccino Latte)
+  - `caramel-coffee.png` (Caramel Coffee)
+  - `pandan-latte.png` (Pandan Coffee)
+- Memperbarui antarmuka kartu produk di **Kasir POS** ([src/app/(cashier)/pos/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(cashier)/pos/page.tsx)) untuk menampilkan foto produk dengan rasio pas dan efek hover halus.
+- Memperbarui **Modal Kustomisasi Pesanan** ([src/components/pos/CustomizeOrderModal.tsx](file:///c:/Users/Satlazr/CPP101/src/components/pos/CustomizeOrderModal.tsx)) untuk menampilkan thumbnail foto produk asli.
+- Memperbarui tabel **Katalog Produk Admin** ([src/app/(admin)/admin/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(admin)/admin/page.tsx)) dengan preview thumbnail foto pada kolom nama produk.
+- Menambahkan properti opsional `image_url?: string | null` pada tipe data `Product` di [src/types/index.ts](file:///c:/Users/Satlazr/CPP101/src/types/index.ts).
+- Pengujian build `npm run build` berhasil 100%.
+
+---
+
 ## [2026-11-25] - Penyiapan Direktori Gambar Menu
 
 ### Aktivitas

@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Coffee, X, Info, Plus, Minus } from "lucide-react";
 import { Product, ItemSize, SugarLevel, IceLevel, CartItem } from "@/types";
 import { formatRupiah } from "@/lib/utils/calculations";
+import { getProductImageUrl } from "@/lib/utils/productImages";
 
 interface CustomizeOrderModalProps {
   product: Product;
@@ -66,9 +67,17 @@ export default function CustomizeOrderModal({
         <div className="p-6 space-y-6 max-h-[80vh] overflow-y-auto text-xs">
           {/* Product Summary Preview */}
           <div className="p-4 bg-white border border-stone-300 rounded-xl flex items-center gap-4 shadow-xs">
-            <div className="w-14 h-14 bg-[#EFEAE2] border border-stone-400 rounded-lg flex items-center justify-center shrink-0">
-              <Coffee className="w-7 h-7 text-stone-800" />
-            </div>
+            {getProductImageUrl(product) ? (
+              <img
+                src={getProductImageUrl(product)!}
+                alt={product.product_name}
+                className="w-16 h-16 rounded-xl object-cover border border-stone-400 shrink-0"
+              />
+            ) : (
+              <div className="w-14 h-14 bg-[#EFEAE2] border border-stone-400 rounded-lg flex items-center justify-center shrink-0">
+                <Coffee className="w-7 h-7 text-stone-800" />
+              </div>
+            )}
             <div className="flex-1">
               <h3 className="font-extrabold text-stone-900 text-sm">{product.product_name}</h3>
               <p className="text-stone-500 text-[11px] mt-0.5 line-clamp-1">

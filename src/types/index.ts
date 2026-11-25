@@ -21,6 +21,7 @@ export interface Product {
   category_id: string;
   product_name: string;
   description?: string | null;
+  image_url?: string | null;
   price_regular: number;
   price_large: number;
   is_regular_only: boolean;

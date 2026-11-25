@@ -20,6 +20,7 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { Product, Category, CartItem, OrderType, UserProfile } from "@/types";
 import { calculateTotals, formatRupiah } from "@/lib/utils/calculations";
+import { getProductImageUrl } from "@/lib/utils/productImages";
 import CustomizeOrderModal from "@/components/pos/CustomizeOrderModal";
 import PaymentCheckoutModal from "@/components/pos/PaymentCheckoutModal";
 import DigitalReceiptModal, { ReceiptData } from "@/components/pos/DigitalReceiptModal";
@@ -397,18 +398,29 @@ export default function PosPage() {
             </div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
-              {filteredProducts.map((product) => (
-                <div
-                  key={product.product_id}
-                  onClick={() => setCustomizingProduct(product)}
-                  className="bg-white border-2 border-stone-800 rounded-2xl overflow-hidden hover:shadow-md hover:border-black transition-all cursor-pointer flex flex-col justify-between group"
-                >
-                  {/* Image Placeholder Box with Wireframe 'X' Graphic */}
-                  <div className="h-32 bg-[#EFEAE2] border-b-2 border-stone-800 relative flex items-center justify-center p-3">
-                    <div className="w-14 h-14 bg-white/70 border border-stone-400 rounded-xl flex items-center justify-center shadow-2xs group-hover:scale-105 transition-transform">
-                      <Coffee className="w-8 h-8 text-stone-800" />
+              {filteredProducts.map((product) => {
+                const imgUrl = getProductImageUrl(product);
+                return (
+                  <div
+                    key={product.product_id}
+                    onClick={() => setCustomizingProduct(product)}
+                    className="bg-white border-2 border-stone-800 rounded-2xl overflow-hidden hover:shadow-md hover:border-black transition-all cursor-pointer flex flex-col justify-between group"
+                  >
+                    {/* Thumbnail Image / Placeholder */}
+                    <div className="h-36 bg-[#EFEAE2] border-b-2 border-stone-800 relative overflow-hidden flex items-center justify-center">
+                      {imgUrl ? (
+                        <img
+                          src={imgUrl}
+                          alt={product.product_name}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div className="w-14 h-14 bg-white/70 border border-stone-400 rounded-xl flex items-center justify-center shadow-2xs group-hover:scale-105 transition-transform">
+                          <Coffee className="w-8 h-8 text-stone-800" />
+                        </div>
+                      )}
                     </div>
-                  </div>
 
                   {/* Product Details */}
                   <div className="p-3.5 space-y-1 flex-1 flex flex-col justify-between">
@@ -430,8 +442,9 @@ export default function PosPage() {
                     </div>
                   </div>
                 </div>
-              ))}
-            </div>
+              );
+            })}
+          </div>
           )}
         </div>
       </div>

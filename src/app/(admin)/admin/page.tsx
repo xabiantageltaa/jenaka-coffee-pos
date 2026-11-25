@@ -25,6 +25,7 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { Product, Category, UserProfile, UserRole } from "@/types";
 import { formatRupiah } from "@/lib/utils/calculations";
+import { getProductImageUrl } from "@/lib/utils/productImages";
 
 export default function AdminDashboardPage() {
   const router = useRouter();
@@ -683,12 +684,27 @@ export default function AdminDashboardPage() {
                       products.map((prod) => (
                         <tr key={prod.product_id} className="hover:bg-stone-50 transition-colors">
                           <td className="py-3.5 px-4 font-bold text-stone-900">
-                            <div>{prod.product_name}</div>
-                            {prod.description && (
-                              <div className="text-[10px] text-stone-500 font-normal truncate max-w-xs">
-                                {prod.description}
+                            <div className="flex items-center gap-3">
+                              {getProductImageUrl(prod) ? (
+                                <img
+                                  src={getProductImageUrl(prod)!}
+                                  alt={prod.product_name}
+                                  className="w-10 h-10 rounded-lg object-cover border border-stone-300 shrink-0"
+                                />
+                              ) : (
+                                <div className="w-10 h-10 rounded-lg bg-[#EFEAE2] border border-stone-300 flex items-center justify-center shrink-0">
+                                  <Coffee className="w-5 h-5 text-stone-700" />
+                                </div>
+                              )}
+                              <div>
+                                <div>{prod.product_name}</div>
+                                {prod.description && (
+                                  <div className="text-[10px] text-stone-500 font-normal truncate max-w-xs">
+                                    {prod.description}
+                                  </div>
+                                )}
                               </div>
-                            )}
+                            </div>
                           </td>
                           <td className="py-3.5 px-4">
                             <span className="px-2.5 py-1 bg-stone-100 border border-stone-300 rounded-md font-medium text-stone-700 text-[11px]">
