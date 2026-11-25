@@ -4,6 +4,24 @@ Seluruh perubahan, keputusan arsitektur, dan penambahan fitur pada proyek dicata
 
 ---
 
+## [2026-11-25] - Implementasi Order History (Riwayat Transaksi & Cetak Ulang Struk)
+
+### Fitur Baru & Implementasi (Skenario 3: Admin & Kasir POS)
+- **Order History di Kasir POS ([src/app/(cashier)/pos/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(cashier)/pos/page.tsx) & [src/components/pos/OrderHistoryModal.tsx](file:///c:/Users/Satlazr/CPP101/src/components/pos/OrderHistoryModal.tsx)):**
+  - Menambahkan tombol *"Order History"* pada header Kasir POS.
+  - Membuka modal riwayat transaksi shift hari ini secara langsung.
+  - Fitur pencarian instan berdasarkan nomor tiket atau nama pelanggan.
+  - Tombol **"Lihat / Cetak Ulang"** yang memunculkan kembali struk digital pesanan untuk cetak/unduh PDF jika pelanggan meminta struk ulang.
+- **Order History di Admin Dashboard ([src/app/(admin)/admin/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(admin)/admin/page.tsx)):**
+  - Menambahkan tautan navigasi *"Order History"* pada sidebar Admin Dashboard.
+  - Menambahkan tabel data riwayat transaksi lengkap dengan kolom: Waktu, No. Tiket, Nama Pelanggan, Tipe (*Dine-in*/*Takeaway*), Nama Kasir, Metode Bayar (*Cash*/*QRIS*), Total Tagihan, Status Transaksi (`PAID`), dan Aksi Struk.
+  - Filter rentang waktu transaksi: **Hari Ini**, **7 Hari Terakhir**, dan **Semua**.
+  - Pencarian cepat (*Search bar*) nomor tiket atau nama pelanggan.
+  - Tombol **"Lihat Struk"** yang terhubung dengan modal struk digital untuk audit atau cetak PDF.
+- Pengujian kompilasi Next.js (`npm run build`) sukses 100% tanpa error.
+
+---
+
 ## [2026-11-25] - Integrasi Gambar Menu Kopi pada POS, Modal Kustomisasi, dan Admin
 
 ### Fitur Baru & Pembaruan

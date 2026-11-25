@@ -16,6 +16,7 @@ import {
   MonitorCheck,
   ShieldCheck,
   CheckCircle,
+  History,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Product, Category, CartItem, OrderType, UserProfile } from "@/types";
@@ -24,6 +25,7 @@ import { getProductImageUrl } from "@/lib/utils/productImages";
 import CustomizeOrderModal from "@/components/pos/CustomizeOrderModal";
 import PaymentCheckoutModal from "@/components/pos/PaymentCheckoutModal";
 import DigitalReceiptModal, { ReceiptData } from "@/components/pos/DigitalReceiptModal";
+import OrderHistoryModal from "@/components/pos/OrderHistoryModal";
 
 export default function PosPage() {
   const router = useRouter();
@@ -48,6 +50,7 @@ export default function PosPage() {
   // Modals State
   const [customizingProduct, setCustomizingProduct] = useState<Product | null>(null);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const [isOrderHistoryOpen, setIsOrderHistoryOpen] = useState(false);
   const [activeReceipt, setActiveReceipt] = useState<ReceiptData | null>(null);
 
   // Clock
@@ -302,6 +305,15 @@ export default function PosPage() {
             <div className="px-3 py-1.5 bg-[#FAF6F0] border border-stone-300 rounded-md font-semibold text-stone-800">
               Cashier: <span className="font-bold">{currentUser?.full_name || "Alex"}</span>
             </div>
+
+            {/* Order History Button */}
+            <button
+              onClick={() => setIsOrderHistoryOpen(true)}
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-stone-300 hover:border-stone-800 rounded-md font-bold text-stone-800 transition-colors shadow-2xs"
+            >
+              <History className="w-3.5 h-3.5 text-stone-600" />
+              <span>Order History</span>
+            </button>
 
             {/* Live Time */}
             <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-[#FAF6F0] border border-stone-300 rounded-md font-semibold text-stone-700">
@@ -650,6 +662,18 @@ export default function PosPage() {
           grandTotal={grandTotal}
           onClose={() => setIsCheckoutOpen(false)}
           onConfirmPayment={handleConfirmPayment}
+        />
+      )}
+
+      {/* Order History Modal */}
+      {isOrderHistoryOpen && (
+        <OrderHistoryModal
+          isOpen={isOrderHistoryOpen}
+          onClose={() => setIsOrderHistoryOpen(false)}
+          onViewReceipt={(receipt) => {
+            setIsOrderHistoryOpen(false);
+            setActiveReceipt(receipt);
+          }}
         />
       )}
 

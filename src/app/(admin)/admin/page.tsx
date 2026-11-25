@@ -21,11 +21,15 @@ import {
   AlertCircle,
   Clock,
   ExternalLink,
+  History,
+  Printer,
+  Search,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Product, Category, UserProfile, UserRole } from "@/types";
 import { formatRupiah } from "@/lib/utils/calculations";
 import { getProductImageUrl } from "@/lib/utils/productImages";
+import DigitalReceiptModal, { ReceiptData } from "@/components/pos/DigitalReceiptModal";
 
 export default function AdminDashboardPage() {
   const router = useRouter();
@@ -37,6 +41,10 @@ export default function AdminDashboardPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [staffList, setStaffList] = useState<UserProfile[]>([]);
+  const [orderHistory, setOrderHistory] = useState<any[]>([]);
+  const [historyFilter, setHistoryFilter] = useState<"TODAY" | "WEEK" | "ALL">("TODAY");
+  const [historySearch, setHistorySearch] = useState<string>("");
+  const [activeReceipt, setActiveReceipt] = useState<ReceiptData | null>(null);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -53,7 +61,7 @@ export default function AdminDashboardPage() {
   });
 
   // Active section for sidebar highlight
-  const [activeTab, setActiveTab] = useState<"analytics" | "products" | "users">("products");
+  const [activeTab, setActiveTab] = useState<"analytics" | "products" | "users" | "orders">("products");
 
   // Live formatted time
   const [currentTimeStr, setCurrentTimeStr] = useState<string>("");
@@ -202,6 +210,9 @@ export default function AdminDashboardPage() {
           topProductCount: topCount,
         });
       }
+
+      // 7. Fetch Order History
+      await fetchOrderHistory();
     } catch (err: any) {
       setErrorMsg(err.message || "Gagal memuat data dari Supabase.");
     } finally {
@@ -209,9 +220,48 @@ export default function AdminDashboardPage() {
     }
   };
 
+  // Fetch Order History for Admin Table
+  const fetchOrderHistory = async () => {
+    try {
+      let query = supabase
+        .from("transactions")
+        .select(`
+          *,
+          cashier:profiles(full_name),
+          items:transaction_items(
+            *,
+            product:products(product_name)
+          )
+        `)
+        .order("created_at", { ascending: false });
+
+      if (historyFilter === "TODAY") {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        query = query.gte("created_at", today.toISOString());
+      } else if (historyFilter === "WEEK") {
+        const weekAgo = new Date();
+        weekAgo.setDate(weekAgo.getDate() - 7);
+        weekAgo.setHours(0, 0, 0, 0);
+        query = query.gte("created_at", weekAgo.toISOString());
+      }
+
+      const { data, error } = await query;
+      if (!error && data) {
+        setOrderHistory(data);
+      }
+    } catch (err) {
+      console.error("Gagal mengambil riwayat transaksi:", err);
+    }
+  };
+
   useEffect(() => {
     fetchData();
   }, []);
+
+  useEffect(() => {
+    fetchOrderHistory();
+  }, [historyFilter]);
 
   // Handle Logout
   const handleLogout = async () => {
@@ -481,6 +531,19 @@ export default function AdminDashboardPage() {
               }`}
             >
               User Management
+            </button>
+            <button
+              onClick={() => {
+                setActiveTab("orders");
+                document.getElementById("order-history")?.scrollIntoView({ behavior: "smooth" });
+              }}
+              className={`w-full text-left px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${
+                activeTab === "orders"
+                  ? "bg-stone-800 text-white"
+                  : "text-stone-700 hover:bg-stone-200"
+              }`}
+            >
+              Order History
             </button>
           </div>
 
@@ -766,7 +829,210 @@ export default function AdminDashboardPage() {
             </div>
           </section>
 
-          {/* SECTION 3: USER & ROLE MANAGEMENT */}
+          {/* SECTION 4: ORDER HISTORY (RIWAYAT TRANSAKSI) */}
+          <section id="order-history" className="space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-3 flex-1 mr-4">
+                <h2 className="text-base font-extrabold text-stone-800 tracking-wide whitespace-nowrap">
+                  Order History (Riwayat Transaksi)
+                </h2>
+                <div className="w-full border-t-2 border-dashed border-stone-300"></div>
+              </div>
+
+              {/* Filter Tabs */}
+              <div className="flex items-center gap-1.5 bg-[#EFEAE2] p-1 border border-stone-300 rounded-xl shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setHistoryFilter("TODAY")}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                    historyFilter === "TODAY"
+                      ? "bg-stone-900 text-white shadow-2xs"
+                      : "text-stone-700 hover:text-stone-900"
+                  }`}
+                >
+                  Hari Ini
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setHistoryFilter("WEEK")}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                    historyFilter === "WEEK"
+                      ? "bg-stone-900 text-white shadow-2xs"
+                      : "text-stone-700 hover:text-stone-900"
+                  }`}
+                >
+                  7 Hari Terakhir
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setHistoryFilter("ALL")}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                    historyFilter === "ALL"
+                      ? "bg-stone-900 text-white shadow-2xs"
+                      : "text-stone-700 hover:text-stone-900"
+                  }`}
+                >
+                  Semua
+                </button>
+              </div>
+            </div>
+
+            {/* Search Bar for History */}
+            <div className="flex items-center justify-between gap-4">
+              <div className="relative w-full max-w-sm">
+                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400" />
+                <input
+                  type="text"
+                  value={historySearch}
+                  onChange={(e) => setHistorySearch(e.target.value)}
+                  placeholder="Cari berdasarkan nomor tiket atau nama pelanggan..."
+                  className="w-full pl-9 pr-3 py-2 bg-white border border-stone-300 rounded-lg text-xs font-semibold text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-800"
+                />
+              </div>
+
+              <span className="text-xs font-bold text-stone-500 whitespace-nowrap">
+                {
+                  orderHistory.filter((tx) => {
+                    const q = historySearch.toLowerCase().trim();
+                    if (!q) return true;
+                    return (
+                      tx.ticket_number?.toLowerCase().includes(q) ||
+                      tx.customer_name?.toLowerCase().includes(q)
+                    );
+                  }).length
+                }{" "}
+                transaksi ditemukan
+              </span>
+            </div>
+
+            {/* Table */}
+            <div className="bg-white border-2 border-stone-800 rounded-2xl overflow-hidden shadow-xs">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-[#EFEAE2] border-b-2 border-stone-800 text-stone-700 font-extrabold tracking-wider uppercase text-[11px]">
+                    <tr>
+                      <th className="py-3.5 px-4">Waktu</th>
+                      <th className="py-3.5 px-4">No. Tiket</th>
+                      <th className="py-3.5 px-4">Pelanggan</th>
+                      <th className="py-3.5 px-4">Tipe</th>
+                      <th className="py-3.5 px-4">Kasir</th>
+                      <th className="py-3.5 px-4">Metode</th>
+                      <th className="py-3.5 px-4">Total</th>
+                      <th className="py-3.5 px-4 text-center">Status</th>
+                      <th className="py-3.5 px-4 text-center">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-stone-200">
+                    {orderHistory.length === 0 ? (
+                      <tr>
+                        <td colSpan={9} className="py-8 text-center text-stone-500">
+                          Tidak ada riwayat transaksi pada periode yang dipilih.
+                        </td>
+                      </tr>
+                    ) : (
+                      orderHistory
+                        .filter((tx) => {
+                          const q = historySearch.toLowerCase().trim();
+                          if (!q) return true;
+                          return (
+                            tx.ticket_number?.toLowerCase().includes(q) ||
+                            tx.customer_name?.toLowerCase().includes(q)
+                          );
+                        })
+                        .map((tx) => (
+                          <tr key={tx.transaction_id} className="hover:bg-stone-50 transition-colors">
+                            <td className="py-3.5 px-4 font-mono text-stone-500 text-[11px] whitespace-nowrap">
+                              {new Intl.DateTimeFormat("id-ID", {
+                                timeZone: "Asia/Jakarta",
+                                dateStyle: "short",
+                                timeStyle: "short",
+                              }).format(new Date(tx.created_at))}
+                            </td>
+                            <td className="py-3.5 px-4 font-black text-stone-900 whitespace-nowrap">
+                              {tx.ticket_number}
+                            </td>
+                            <td className="py-3.5 px-4 font-bold text-stone-800">
+                              {tx.customer_name}
+                            </td>
+                            <td className="py-3.5 px-4">
+                              <span
+                                className={`px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider ${
+                                  tx.order_type === "DINE_IN"
+                                    ? "bg-stone-800 text-white"
+                                    : "bg-white border border-stone-400 text-stone-800"
+                                }`}
+                              >
+                                {tx.order_type === "DINE_IN" ? "Dine-in" : "Takeaway"}
+                              </span>
+                            </td>
+                            <td className="py-3.5 px-4 text-stone-600 font-medium">
+                              {tx.cashier?.full_name || "Kasir"}
+                            </td>
+                            <td className="py-3.5 px-4">
+                              <span className="px-2 py-0.5 bg-amber-50 border border-amber-300 rounded text-[10px] font-bold text-amber-900">
+                                {tx.payment_method === "CASH" ? "Cash" : "QRIS"}
+                              </span>
+                            </td>
+                            <td className="py-3.5 px-4 font-bold text-stone-900 whitespace-nowrap">
+                              {formatRupiah(tx.grand_total)}
+                            </td>
+                            <td className="py-3.5 px-4 text-center">
+                              <span
+                                className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                                  tx.transaction_status === "PAID"
+                                    ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
+                                    : "bg-red-100 text-red-800 border border-red-300"
+                                }`}
+                              >
+                                {tx.transaction_status}
+                              </span>
+                            </td>
+                            <td className="py-3.5 px-4 text-center">
+                              <button
+                                onClick={() => {
+                                  const formattedReceipt: ReceiptData = {
+                                    ticketNumber: tx.ticket_number,
+                                    customerName: tx.customer_name,
+                                    orderType: tx.order_type,
+                                    cashierName: tx.cashier?.full_name || "Kasir",
+                                    paymentMethod: tx.payment_method,
+                                    cashReceived: Number(tx.cash_received) || Number(tx.grand_total),
+                                    changeGiven: Number(tx.change_given) || 0,
+                                    subtotal: Number(tx.subtotal) || 0,
+                                    taxAmount: Number(tx.tax_amount) || 0,
+                                    grandTotal: Number(tx.grand_total) || 0,
+                                    createdAt: new Intl.DateTimeFormat("id-ID", {
+                                      timeZone: "Asia/Jakarta",
+                                      dateStyle: "medium",
+                                      timeStyle: "short",
+                                    }).format(new Date(tx.created_at)),
+                                    items: (tx.items || []).map((item: any) => ({
+                                      productName: item.product?.product_name || "Minuman",
+                                      size: item.size,
+                                      sugarLevel: item.sugar_level,
+                                      iceLevel: item.ice_level,
+                                      specialNotes: item.special_notes,
+                                      quantity: item.quantity,
+                                      unitPrice: Number(item.unit_price),
+                                      subtotalPrice: Number(item.subtotal_price),
+                                    })),
+                                  };
+                                  setActiveReceipt(formattedReceipt);
+                                }}
+                                className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#FAF6F0] hover:bg-stone-200 border border-stone-400 hover:border-stone-800 rounded font-bold text-stone-800 transition-colors shadow-2xs"
+                              >
+                                <Printer className="w-3.5 h-3.5 text-stone-700" />
+                                <span>Lihat Struk</span>
+                              </button>
+                            </td>
+                          </tr>
+                        ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
           <section id="user-management" className="space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3 flex-1 mr-4">
@@ -1188,6 +1454,14 @@ export default function AdminDashboardPage() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Digital Receipt Modal */}
+      {activeReceipt && (
+        <DigitalReceiptModal
+          receipt={activeReceipt}
+          onClose={() => setActiveReceipt(null)}
+        />
       )}
     </div>
   );
