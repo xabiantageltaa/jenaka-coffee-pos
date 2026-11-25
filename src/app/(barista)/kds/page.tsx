@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Transaction, ItemStatus, UserProfile } from "@/types";
+import { isFoodOrSnack } from "@/lib/utils/productCategory";
 
 export default function KdsPage() {
   const router = useRouter();
@@ -396,19 +397,27 @@ export default function KdsPage() {
                           <div className="flex-1">
                             <div className="flex items-center justify-between gap-1">
                               <h4 className="font-extrabold text-xs text-stone-900 leading-tight">
-                                {item.product?.product_name || "Minuman"}
+                                {item.product?.product_name || "Item Pesanan"}
                               </h4>
-                              <span className="px-1.5 py-0.2 bg-stone-100 border border-stone-300 rounded text-[10px] font-bold text-stone-700">
-                                Size: {item.size === "LARGE" ? "L" : "R"}
-                              </span>
+                              {isFoodOrSnack(item.product) ? (
+                                <span className="px-1.5 py-0.2 bg-amber-100 text-amber-900 border border-amber-300 rounded text-[10px] font-bold">
+                                  Kitchen
+                                </span>
+                              ) : (
+                                <span className="px-1.5 py-0.2 bg-stone-100 border border-stone-300 rounded text-[10px] font-bold text-stone-700">
+                                  Size: {item.size === "LARGE" ? "L" : "R"}
+                                </span>
+                              )}
                             </div>
 
-                            {/* Customization Details */}
-                            <p className="text-[11px] text-stone-600 mt-0.5">
-                              {item.sugar_level === "100%" ? "Normal Sugar" : item.sugar_level === "50%" ? "Less Sugar" : "No Sugar"}
-                              {" · "}
-                              {item.ice_level === "NORMAL" ? "Normal Ice" : item.ice_level === "LESS" ? "Less Ice" : "Extra Ice"}
-                            </p>
+                            {/* Customization Details (Hanya untuk Minuman) */}
+                            {!isFoodOrSnack(item.product) && (
+                              <p className="text-[11px] text-stone-600 mt-0.5">
+                                {item.sugar_level === "100%" ? "Normal Sugar" : item.sugar_level === "50%" ? "Less Sugar" : "No Sugar"}
+                                {" · "}
+                                {item.ice_level === "NORMAL" ? "Normal Ice" : item.ice_level === "LESS" ? "Less Ice" : "Extra Ice"}
+                              </p>
+                            )}
 
                             {/* Special Notes */}
                             {item.special_notes && (

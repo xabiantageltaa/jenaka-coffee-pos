@@ -3,6 +3,7 @@
 import React from "react";
 import { Coffee, Printer, X, CheckCircle } from "lucide-react";
 import { formatRupiah } from "@/lib/utils/calculations";
+import { isFoodOrSnack } from "@/lib/utils/productCategory";
 
 export interface ReceiptData {
   ticketNumber: string;
@@ -109,12 +110,15 @@ export default function DigitalReceiptModal({ receipt, onClose }: DigitalReceipt
               <div key={idx} className="space-y-0.5">
                 <div className="flex justify-between font-bold">
                   <span>
-                    {item.quantity}x {item.productName} ({item.size})
+                    {item.quantity}x {item.productName}
+                    {!isFoodOrSnack({ product_name: item.productName }) && ` (${item.size})`}
                   </span>
                   <span>{formatRupiah(item.subtotalPrice)}</span>
                 </div>
                 <div className="text-[10px] text-stone-500 pl-4 font-sans">
-                  Gula: {item.sugarLevel} · Es: {item.iceLevel}
+                  {!isFoodOrSnack({ product_name: item.productName }) && (
+                    <span>Gula: {item.sugarLevel} · Es: {item.iceLevel}</span>
+                  )}
                   {item.specialNotes && (
                     <span className="block text-stone-600 italic">
                       Catatan: {item.specialNotes}

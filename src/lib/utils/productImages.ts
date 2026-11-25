@@ -37,6 +37,30 @@ const PRODUCT_IMAGE_MAP: Record<string, string> = {
   "red hell soda": "/images/menu/red-hell.png",
   "green chill": "/images/menu/green-chill.png",
   "green chill soda": "/images/menu/green-chill.png",
+
+  // Snack Category (Sesuai file fisik yang diupload)
+  "french fries": "/images/menu/french-fries.png",
+  "crispy enoki": "/images/menu/crispy-enoki.png",
+  "onion rings": "/images/menu/onion-rings.png",
+  "mix platter": "/images/menu/mix-platter.png",
+  "cheese cake": "/images/menu/cheese-cake.png",
+  "pisang ganduik": "/images/menu/pisang-ganduik.png",
+
+  // Food Category (Sesuai file fisik yang diupload)
+  "jenaka rice bowl": "/images/menu/ricebowl.png",
+  "rice bowl": "/images/menu/ricebowl.png",
+  "ricebowl": "/images/menu/ricebowl.png",
+  "cheasy chicken mac": "/images/menu/cheesy-chicken-mac.png",
+  "cheesy chicken mac": "/images/menu/cheesy-chicken-mac.png",
+  "chicken mac": "/images/menu/cheesy-chicken-mac.png",
+  "jenaka ramen": "/images/menu/jenaka-ramen.png",
+  "ramen": "/images/menu/jenaka-ramen.png",
+  "jenaka spaghetti": "/images/menu/jenaka-spaghetti.png",
+  "spaghetti": "/images/menu/jenaka-spaghetti.png",
+  "ayam sambal matah": "/images/menu/ayam-sambalmatah.png",
+  "ayam sambalmatah": "/images/menu/ayam-sambalmatah.png",
+  "ayam black pepper": "/images/menu/ayam-blackpepper.png",
+  "ayam blackpepper": "/images/menu/ayam-blackpepper.png",
 };
 
 /**

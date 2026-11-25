@@ -4,6 +4,28 @@ Seluruh perubahan, keputusan arsitektur, dan penambahan fitur pada proyek dicata
 
 ---
 
+## [2026-11-25] - Penambahan Kategori & Menu Baru (Snack & Food) serta Penyesuaian Kustomisasi
+
+### Fitur Baru & Pembaruan
+- **Penambahan Kategori Baru:** Menambahkan kategori `Snack` dan `Food` pada basis data Supabase ([supabase/seed_food_snack.sql](file:///c:/Users/Satlazr/CPP101/supabase/seed_food_snack.sql) dan master seed [supabase/seed.sql](file:///c:/Users/Satlazr/CPP101/supabase/seed.sql)).
+- **Penambahan 12 Menu Baru (6 Snack & 6 Food):**
+  - **Snack:** French Fries (15k), Crispy Enoki (15k), Onion Rings (12k), Mix Platter (25k), Cheese Cake (25k), Pisang Ganduik (15k).
+  - **Food:** Jenaka Rice Bowl (22k), Cheasy Chicken Mac (20k), Jenaka Ramen (16k), Jenaka Spaghetti (17k), Ayam Sambal Matah (23k), Ayam Black Pepper (23k).
+  - Seluruh menu baru dikonfigurasi porsi tunggal/standar (`is_regular_only = true`) dengan harga tetap.
+- **Integrasi 12 Aset Gambar Menu:**
+  - Mengintegrasikan file fisik gambar ke [public/images/menu/](file:///c:/Users/Satlazr/CPP101/public/images/menu/): `french-fries.png`, `crispy-enoki.png`, `onion-rings.png`, `mix-platter.png`, `cheese-cake.png`, `pisang-ganduik.png`, `ricebowl.png`, `cheesy-chicken-mac.png`, `jenaka-ramen.png`, `jenaka-spaghetti.png`, `ayam-sambalmatah.png`, `ayam-blackpepper.png`.
+  - Mendaftarkan pemetaan dan alias pencarian pada [src/lib/utils/productImages.ts](file:///c:/Users/Satlazr/CPP101/src/lib/utils/productImages.ts).
+- **Logika Cerdas Kustomisasi Produk ([src/lib/utils/productCategory.ts](file:///c:/Users/Satlazr/CPP101/src/lib/utils/productCategory.ts)):**
+  - Membuat utilitas `isFoodOrSnack` untuk membedakan perlakuan menu minuman versus menu makanan/snack.
+  - **Modal Kustomisasi ([src/components/pos/CustomizeOrderModal.tsx](file:///c:/Users/Satlazr/CPP101/src/components/pos/CustomizeOrderModal.tsx)):** Opsi *Sugar Level* dan *Ice Level* otomatis disembunyikan untuk makanan/snack, menampilkan porsi standar, dan placeholder catatan khusus disesuaikan untuk instruksi dapur.
+  - **Kasir POS & Keranjang ([src/app/(cashier)/pos/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(cashier)/pos/page.tsx)):** Item makanan menampilkan label `Porsi: Standar` dan harga tunggal tanpa embel-embel takaran es/gula.
+  - **Layar Dapur Barista KDS ([src/app/(barista)/kds/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(barista)/kds/page.tsx)):** Item makanan/snack diberi badge `Kitchen` tanpa rincian es/gula minuman.
+  - **Struk Digital ([src/components/pos/DigitalReceiptModal.tsx](file:///c:/Users/Satlazr/CPP101/src/components/pos/DigitalReceiptModal.tsx)):** Menghilangkan rincian gula & es pada struk untuk item makanan/camilan.
+- **Pembaruan Inventaris Aset ([public/images/menu/README.md](file:///c:/Users/Satlazr/CPP101/public/images/menu/README.md)):** Total 30 menu Jenaka Coffee (18 Minuman & 12 Makanan/Snack) kini 100% lengkap memiliki aset gambar resmi.
+- Verifikasi build Next.js (`npm run build`) sukses tanpa error.
+
+---
+
 ## [2026-11-25] - Integrasi Logo Resmi Jenaka Coffee & Favicon
 
 ### Fitur Baru & Pembaruan

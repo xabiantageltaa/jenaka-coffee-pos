@@ -27,6 +27,22 @@ Folder ini menampung aset gambar menu minuman Jenaka Coffee yang otomatis dipeta
 - `red-hell.png`
 - `green-chill.png`
 
+#### Snack (6/6):
+- `french-fries.png`
+- `crispy-enoki.png`
+- `onion-rings.png`
+- `mix-platter.png`
+- `cheese-cake.png`
+- `pisang-ganduik.png`
+
+#### Food (6/6):
+- `ricebowl.png` (Jenaka Rice Bowl)
+- `cheesy-chicken-mac.png` (Cheasy Chicken Mac)
+- `jenaka-ramen.png` (Jenaka Ramen)
+- `jenaka-spaghetti.png` (Jenaka Spaghetti)
+- `ayam-sambalmatah.png` (Ayam Sambal Matah)
+- `ayam-blackpepper.png` (Ayam Black Pepper)
+
 ---
-*Status: Seluruh 18 menu Jenaka Coffee (100%) telah memiliki aset gambar fisik resmi.*
+*Status: Seluruh 30 menu Jenaka Coffee (18 Minuman & 12 Makanan/Snack) 100% telah memiliki aset gambar fisik resmi.*
 

@@ -22,6 +22,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Product, Category, CartItem, OrderType, UserProfile } from "@/types";
 import { calculateTotals, formatRupiah } from "@/lib/utils/calculations";
 import { getProductImageUrl } from "@/lib/utils/productImages";
+import { isFoodOrSnack } from "@/lib/utils/productCategory";
 import CustomizeOrderModal from "@/components/pos/CustomizeOrderModal";
 import PaymentCheckoutModal from "@/components/pos/PaymentCheckoutModal";
 import DigitalReceiptModal, { ReceiptData } from "@/components/pos/DigitalReceiptModal";
@@ -451,7 +452,9 @@ export default function PosPage() {
 
                     <div className="pt-2 border-t border-stone-100 flex items-center justify-between">
                       <span className="font-bold text-xs text-stone-800">
-                        {product.is_regular_only
+                        {isFoodOrSnack(product)
+                          ? formatRupiah(product.price_regular)
+                          : product.is_regular_only
                           ? `Regular: ${formatRupiah(product.price_regular)}`
                           : `R: ${formatRupiah(product.price_regular)} | L: ${formatRupiah(product.price_large)}`}
                       </span>
@@ -548,9 +551,15 @@ export default function PosPage() {
                       <h4 className="font-extrabold text-xs text-stone-900 leading-tight">
                         {item.product.product_name}
                       </h4>
-                      <p className="text-[10px] text-stone-500">
-                        Size: <span className="font-bold text-stone-700">{item.size === "LARGE" ? "L" : "R"}</span> · Gula: {item.sugar_level} · Es: {item.ice_level}
-                      </p>
+                      {isFoodOrSnack(item.product) ? (
+                        <p className="text-[10px] text-stone-500">
+                          Porsi: <span className="font-bold text-stone-700">Standar</span>
+                        </p>
+                      ) : (
+                        <p className="text-[10px] text-stone-500">
+                          Size: <span className="font-bold text-stone-700">{item.size === "LARGE" ? "L" : "R"}</span> · Gula: {item.sugar_level} · Es: {item.ice_level}
+                        </p>
+                      )}
                       {item.special_notes && (
                         <p className="text-[10px] text-stone-600 italic">
                           "{item.special_notes}"
