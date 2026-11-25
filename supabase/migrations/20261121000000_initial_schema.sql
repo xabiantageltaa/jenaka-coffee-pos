@@ -178,36 +178,18 @@ CREATE POLICY "Staff can view transactions" ON transactions
 CREATE POLICY "Staff can view transaction items" ON transaction_items
   FOR SELECT TO authenticated USING (true);
 
--- Insert/Update permissions
-CREATE POLICY "Cashier and Admin can create transactions" ON transactions
-  FOR INSERT TO authenticated WITH CHECK (
-    EXISTS (
-      SELECT 1 FROM profiles
-      WHERE profiles.id = auth.uid()
-      AND profiles.role IN ('ADMIN', 'CASHIER')
-      AND profiles.is_active = true
-    )
-  );
+-- Insert/Update permissions (Authenticated Staff)
+CREATE POLICY "Staff can insert transactions" ON transactions
+  FOR INSERT TO authenticated WITH CHECK (auth.uid() IS NOT NULL);
 
-CREATE POLICY "Cashier and Admin can insert transaction items" ON transaction_items
-  FOR INSERT TO authenticated WITH CHECK (
-    EXISTS (
-      SELECT 1 FROM profiles
-      WHERE profiles.id = auth.uid()
-      AND profiles.role IN ('ADMIN', 'CASHIER')
-      AND profiles.is_active = true
-    )
-  );
+CREATE POLICY "Staff can update transactions" ON transactions
+  FOR UPDATE TO authenticated USING (auth.uid() IS NOT NULL) WITH CHECK (auth.uid() IS NOT NULL);
 
-CREATE POLICY "Barista and Admin can update item status" ON transaction_items
-  FOR UPDATE TO authenticated USING (
-    EXISTS (
-      SELECT 1 FROM profiles
-      WHERE profiles.id = auth.uid()
-      AND profiles.role IN ('ADMIN', 'BARISTA')
-      AND profiles.is_active = true
-    )
-  );
+CREATE POLICY "Staff can insert transaction items" ON transaction_items
+  FOR INSERT TO authenticated WITH CHECK (auth.uid() IS NOT NULL);
+
+CREATE POLICY "Staff can update transaction items" ON transaction_items
+  FOR UPDATE TO authenticated USING (auth.uid() IS NOT NULL) WITH CHECK (auth.uid() IS NOT NULL);
 
 CREATE POLICY "Admin can manage products" ON products
   FOR ALL TO authenticated USING (

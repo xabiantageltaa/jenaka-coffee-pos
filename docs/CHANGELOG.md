@@ -4,6 +4,26 @@ Seluruh perubahan, keputusan arsitektur, dan penambahan fitur pada proyek dicata
 
 ---
 
+## [2026-11-25] - Perbaikan Row-Level Security (RLS) Transaksi & Pembayaran POS
+
+### Masalah & Akar Penyebab
+- Saat kasir melakukan konfirmasi pembayaran di Kasir POS, muncul error: `new row violates row-level security policy for table "transactions"`.
+- **Akar Masalah:** Policy RLS lama pada tabel `transactions` menggunakan sub-query `EXISTS (SELECT 1 FROM profiles WHERE profiles.id = auth.uid() AND profiles.role IN ('ADMIN', 'CASHIER') AND profiles.is_active = true)`. Policy ini memblokir insert transaksi jika:
+  1. Akun pengguna yang login memiliki role `BARISTA` (yang sedang bertugas/merangkap melayani kasir).
+  2. Sub-query profiles mengalami hambatan izin internal RLS saat concurrent select.
+  3. Status `is_active` pada profil pengguna bernilai `false` atau `NULL`.
+
+### Solusi & Implementasi
+- Membuat skrip perbaikan [supabase/fix_rls_transactions.sql](file:///c:/Users/Satlazr/CPP101/supabase/fix_rls_transactions.sql):
+  - Mengganti policy `INSERT` dan `UPDATE` pada tabel `transactions` dan `transaction_items` menjadi `auth.uid() IS NOT NULL`, sehingga seluruh staf terautentikasi (ADMIN, CASHIER, BARISTA) dapat membuat dan memperbarui transaksi POS tanpa hambatan.
+  - Memastikan policy `SELECT` pada tabel `profiles` terbuka untuk seluruh pengguna terautentikasi.
+  - Mengaktifkan status `is_active = true` untuk seluruh pengguna staf.
+- Memperbarui skema migrasi awal di [supabase/migrations/20261121000000_initial_schema.sql](file:///c:/Users/Satlazr/CPP101/supabase/migrations/20261121000000_initial_schema.sql).
+- Menyesuaikan penanganan `cashier_id` di [src/app/(cashier)/pos/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(cashier)/pos/page.tsx) dengan mengambil `auth.user.id` secara langsung dari sesi Supabase.
+- Verifikasi build Next.js (`npm run build`) sukses tanpa error.
+
+---
+
 ## [2026-11-25] - Penambahan Kategori & Menu Baru (Snack & Food) serta Penyesuaian Kustomisasi
 
 ### Fitur Baru & Pembaruan

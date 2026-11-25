@@ -198,7 +198,9 @@ export default function PosPage() {
     cashReceived: number;
     changeGiven: number;
   }) => {
-    if (!currentUser) throw new Error("Sesi kasir tidak valid.");
+    const { data: authData } = await supabase.auth.getUser();
+    const activeUserId = authData.user?.id || currentUser?.id;
+    if (!activeUserId) throw new Error("Sesi kasir tidak valid atau telah kedaluwarsa.");
 
     const ticketNumber = `T-${Date.now().toString().slice(-6)}`;
     const custName = customerName.trim() || "Pelanggan";
@@ -207,7 +209,7 @@ export default function PosPage() {
     const { data: tx, error: txError } = await supabase
       .from("transactions")
       .insert({
-        cashier_id: currentUser.id,
+        cashier_id: activeUserId,
         ticket_number: ticketNumber,
         customer_name: custName,
         order_type: orderType,
@@ -249,7 +251,7 @@ export default function PosPage() {
       ticketNumber,
       customerName: custName,
       orderType,
-      cashierName: currentUser.full_name || "Kasir",
+      cashierName: currentUser?.full_name || "Kasir",
       paymentMethod: details.paymentMethod,
       cashReceived: details.cashReceived,
       changeGiven: details.changeGiven,
