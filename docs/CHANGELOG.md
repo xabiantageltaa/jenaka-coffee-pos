@@ -4,6 +4,14 @@ Seluruh perubahan, keputusan arsitektur, dan penambahan fitur pada proyek dicata
 
 ---
 
+## [2026-11-25] - Penyiapan Direktori Gambar Menu
+
+### Aktivitas
+- Membuat struktur direktori aset menu statis pada [public/images/menu/](file:///c:/Users/Satlazr/CPP101/public/images/menu/) dengan file panduan `README.md`.
+- Menyiapkan alur integrasi gambar menu untuk ditampilkan pada Kasir POS (`/pos`), Modal Kustomisasi, dan Katalog Admin (`/admin`).
+
+---
+
 ## [2026-11-22] - Implementasi Penuh Seluruh Halaman Peran (Cashier POS & Barista KDS)
 
 ### Fitur Baru & Implementasi
