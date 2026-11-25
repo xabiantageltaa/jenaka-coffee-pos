@@ -4,6 +4,22 @@ Seluruh perubahan, keputusan arsitektur, dan penambahan fitur pada proyek dicata
 
 ---
 
+## [2026-11-25] - Integrasi Gambar Menu Tea & Soda (100% Seluruh Menu Bergambar)
+
+### Fitur Baru & Pembaruan
+- Mengintegrasikan 3 file fisik gambar menu kategori **Tea & Soda** di [public/images/menu/](file:///c:/Users/Satlazr/CPP101/public/images/menu/) ke dalam sistem POS, Modal Kustomisasi, dan Admin Katalog:
+  - `lemon-tea.png` (Lemon Tea)
+  - `red-hell.png` (Red Hell)
+  - `green-chill.png` (Green Chill)
+- Memperluas pemetaan cerdas dan alias nama pada [src/lib/utils/productImages.ts](file:///c:/Users/Satlazr/CPP101/src/lib/utils/productImages.ts) (`iced lemon tea`, `red hell soda`, `green chill soda`).
+- Memperbarui dokumentasi direktori gambar di [public/images/menu/README.md](file:///c:/Users/Satlazr/CPP101/public/images/menu/README.md) yang menandai status **100% dari total 18 menu minuman Jenaka Coffee kini telah memiliki aset gambar fisik resmi**:
+  - **Coffee:** 9/9 selesai
+  - **Non-Coffee:** 6/6 selesai
+  - **Tea & Soda:** 3/3 selesai
+- Verifikasi build Next.js (`npm run build`) sukses tanpa error.
+
+---
+
 ## [2026-11-25] - Integrasi Gambar Menu Non-Coffee pada POS, Modal Kustomisasi, dan Admin
 
 ### Fitur Baru & Pembaruan

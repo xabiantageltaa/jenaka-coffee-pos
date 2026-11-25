@@ -22,8 +22,11 @@ Folder ini menampung aset gambar menu minuman Jenaka Coffee yang otomatis dipeta
 - `dark-choco.png`
 - `choco-hazel.png`
 
-#### Tea & Soda (Tersedia placeholder / siap diunggah):
+#### Tea & Soda (3/3):
 - `lemon-tea.png`
 - `red-hell.png`
 - `green-chill.png`
+
+---
+*Status: Seluruh 18 menu Jenaka Coffee (100%) telah memiliki aset gambar fisik resmi.*
 

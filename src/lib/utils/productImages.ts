@@ -29,9 +29,14 @@ const PRODUCT_IMAGE_MAP: Record<string, string> = {
   "choco hazel": "/images/menu/choco-hazel.png",
   "choco hazelnut": "/images/menu/choco-hazel.png",
   "chocolate hazelnut": "/images/menu/choco-hazel.png",
+
+  // Tea & Soda Category (Sesuai file fisik yang diupload)
   "lemon tea": "/images/menu/lemon-tea.png",
+  "iced lemon tea": "/images/menu/lemon-tea.png",
   "red hell": "/images/menu/red-hell.png",
+  "red hell soda": "/images/menu/red-hell.png",
   "green chill": "/images/menu/green-chill.png",
+  "green chill soda": "/images/menu/green-chill.png",
 };
 
 /**
