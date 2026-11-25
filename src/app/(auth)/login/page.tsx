@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Coffee, Mail, Lock, Eye, EyeOff, AlertCircle, Store, MonitorCheck, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -14,6 +14,40 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  // Jika sudah memiliki sesi login aktif, langsung arahkan ke halaman sesuai role
+  useEffect(() => {
+    const checkActiveSession = async () => {
+      try {
+        const { data: authData } = await supabase.auth.getUser();
+        if (authData?.user) {
+          const { data: profile } = await supabase
+            .from("profiles")
+            .select("role, is_active")
+            .eq("id", authData.user.id)
+            .single();
+
+          if (profile && profile.is_active) {
+            switch (profile.role) {
+              case "ADMIN":
+                router.push("/admin");
+                break;
+              case "BARISTA":
+                router.push("/kds");
+                break;
+              case "CASHIER":
+              default:
+                router.push("/pos");
+                break;
+            }
+          }
+        }
+      } catch (err) {
+        // Abaikan jika belum login
+      }
+    };
+    checkActiveSession();
+  }, [router, supabase]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

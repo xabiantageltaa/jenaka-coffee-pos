@@ -4,6 +4,21 @@ Seluruh perubahan, keputusan arsitektur, dan penambahan fitur pada proyek dicata
 
 ---
 
+## [2026-11-26] - Pengalihan Rute Utama (/) Langsung ke Halaman Login
+
+### Fitur Baru & Pembaruan
+- **Pembersihan Halaman Landing Page Publik ([src/app/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/page.tsx)):**
+  - Menghapus tampilan landing page statis publik yang tidak diperlukan dalam sistem operasional internal kafe.
+  - Mengubah rute akar (`/`) agar langsung melakukan pengalihan otomatis (*server-side redirect*) ke halaman login (`/login`).
+- **Optimalisasi Sesi Login ([src/app/(auth)/login/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(auth)/login/page.tsx)):**
+  - Menambahkan pengecekan sesi aktif di halaman login: Jika staf sudah pernah login dan sesinya masih aktif, sistem secara otomatis langsung meneruskan ke halaman peran masing-masing:
+    - `ADMIN` ➔ `/admin`
+    - `CASHIER` ➔ `/pos`
+    - `BARISTA` ➔ `/kds`
+- Pengujian kompilasi Next.js (`npm run build`) sukses 100% tanpa error.
+
+---
+
 ## [2026-11-25] - Perbaikan Row-Level Security (RLS) Transaksi & Pembayaran POS
 
 ### Masalah & Akar Penyebab
