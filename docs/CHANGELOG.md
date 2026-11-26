@@ -4,6 +4,27 @@ Seluruh perubahan, keputusan arsitektur, dan penambahan fitur pada proyek dicata
 
 ---
 
+## [2026-11-26] - Fitur Safe Delete (Hapus Aman) Produk & Staf di Admin Dashboard
+
+### Fitur Baru & Keputusan Arsitektur
+- **Fitur Hapus Produk Katalog ([src/app/(admin)/admin/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(admin)/admin/page.tsx)):**
+  - Menambahkan tombol aksi hapus (ikon tempat sampah) pada setiap baris tabel katalog produk.
+  - **Mekanisme Proteksi Keuangan (Safe Delete):**
+    - Sistem secara otomatis menghitung jumlah transaksi yang terikat dengan produk di tabel `transaction_items`.
+    - **Jika Produk Sudah Pernah Dipesan (`count > 0`):** Sistem mencegah penghapusan permanen dari basis data demi menjaga keutuhan laporan keuangan, rekap penjualan kasir, dan cetak ulang struk pelanggan. Modal konfirmasi akan menampilkan peringatan informatif dan menawarkan opsi 1-klik untuk menonaktifkan produk (`Toggle Off`) agar tidak lagi muncul di layar Kasir POS.
+    - **Jika Produk Belum Memiliki Transaksi (`count === 0`):** Sistem mengizinkan penghapusan permanen (*Hard Delete*) dari tabel `products`.
+- **Fitur Hapus Akun Staf ([src/app/(admin)/admin/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(admin)/admin/page.tsx) & [src/app/api/admin/staff/route.ts](file:///c:/Users/Satlazr/CPP101/src/app/api/admin/staff/route.ts)):**
+  - Menambahkan endpoint `DELETE` pada API route `/api/admin/staff` dengan proteksi Supabase Service Role Key.
+  - Menambahkan tombol hapus staf pada tabel *User & Role Management* (tombol tidak ditampilkan pada akun admin yang sedang aktif login).
+  - **Mekanisme Proteksi Jejak Audit Kasir:**
+    - Sistem memeriksa apakah staf tercatat sebagai kasir dalam tabel `transactions`.
+    - **Jika Staf Memiliki Riwayat Transaksi (`count > 0`):** Sistem mencegah penghapusan permanen demi menjaga jejak audit kasir pada tiket dan struk belanja. Modal menampilkan saran untuk menonaktifkan akun (`Disable`).
+    - **Jika Staf Belum Pernah Transaksi (`count === 0`):** Sistem menghapus profil dari tabel `profiles` dan menghapus kredensial autentikasi dari Supabase Auth via Admin API.
+- **Dua Modal Konfirmasi Baru:** Didesain selaras dengan palet identitas brand Jenaka Coffee (Navy, Cream, dan Red Aksen) untuk mencegah penghapusan yang tidak disengaja.
+- Verifikasi build Next.js (`npm run build`) sukses 100% tanpa error.
+
+---
+
 ## [2026-11-26] - Redesain Visual Lengkap Sesuai PANDUAN_REDESAIN_JENAKA.md
 
 ### Ringkasan Redesain Visual

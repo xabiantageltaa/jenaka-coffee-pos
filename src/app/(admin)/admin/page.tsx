@@ -24,6 +24,8 @@ import {
   History,
   Printer,
   Search,
+  Trash2,
+  AlertTriangle,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Product, Category, UserProfile, UserRole } from "@/types";
@@ -89,6 +91,17 @@ export default function AdminDashboardPage() {
 
   const [editingRoleUser, setEditingRoleUser] = useState<UserProfile | null>(null);
   const [newSelectedRole, setNewSelectedRole] = useState<UserRole>("CASHIER");
+
+  // Delete Confirmation States
+  const [deletingProduct, setDeletingProduct] = useState<Product | null>(null);
+  const [productTxCount, setProductTxCount] = useState<number>(0);
+  const [isDeleteProductModalOpen, setIsDeleteProductModalOpen] = useState(false);
+
+  const [deletingStaff, setDeletingStaff] = useState<UserProfile | null>(null);
+  const [staffTxCount, setStaffTxCount] = useState<number>(0);
+  const [isDeleteStaffModalOpen, setIsDeleteStaffModalOpen] = useState(false);
+
+  const [isDeleting, setIsDeleting] = useState(false);
 
   // Format today's date for header & KPIs
   useEffect(() => {
@@ -444,6 +457,95 @@ export default function AdminDashboardPage() {
       setTimeout(() => setSuccessMsg(null), 3000);
     } catch (err: any) {
       setErrorMsg(err.message);
+    }
+  };
+
+  // Request Delete Product (Cek histori transaksi)
+  const handleRequestDeleteProduct = async (product: Product) => {
+    try {
+      const { count, error } = await supabase
+        .from("transaction_items")
+        .select("*", { count: "exact", head: true })
+        .eq("product_id", product.product_id);
+
+      if (error) throw error;
+      setProductTxCount(count || 0);
+      setDeletingProduct(product);
+      setIsDeleteProductModalOpen(true);
+    } catch (err: any) {
+      setErrorMsg(err.message || "Gagal memeriksa relasi transaksi produk.");
+    }
+  };
+
+  // Confirm Delete Product (Hard delete jika belum ada histori, atau nonaktifkan)
+  const handleConfirmDeleteProduct = async () => {
+    if (!deletingProduct) return;
+    setIsDeleting(true);
+    try {
+      const { error } = await supabase
+        .from("products")
+        .delete()
+        .eq("product_id", deletingProduct.product_id);
+
+      if (error) throw error;
+
+      setProducts((prev) => prev.filter((p) => p.product_id !== deletingProduct.product_id));
+      setSuccessMsg(`Produk "${deletingProduct.product_name}" berhasil dihapus secara permanen.`);
+      setIsDeleteProductModalOpen(false);
+      setDeletingProduct(null);
+      setTimeout(() => setSuccessMsg(null), 3000);
+    } catch (err: any) {
+      setErrorMsg(err.message || "Gagal menghapus produk.");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  // Request Delete Staff (Cek histori kasir)
+  const handleRequestDeleteStaff = async (staff: UserProfile) => {
+    if (staff.id === currentUser?.id) {
+      alert("Anda tidak dapat menghapus akun Anda sendiri!");
+      return;
+    }
+
+    try {
+      const { count, error } = await supabase
+        .from("transactions")
+        .select("*", { count: "exact", head: true })
+        .eq("cashier_id", staff.id);
+
+      if (error) throw error;
+      setStaffTxCount(count || 0);
+      setDeletingStaff(staff);
+      setIsDeleteStaffModalOpen(true);
+    } catch (err: any) {
+      setErrorMsg(err.message || "Gagal memeriksa relasi transaksi staf.");
+    }
+  };
+
+  // Confirm Delete Staff via Admin API Route
+  const handleConfirmDeleteStaff = async () => {
+    if (!deletingStaff) return;
+    setIsDeleting(true);
+    try {
+      const res = await fetch("/api/admin/staff", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: deletingStaff.id }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal menghapus staf.");
+
+      setStaffList((prev) => prev.filter((s) => s.id !== deletingStaff.id));
+      setSuccessMsg(`Staf "${deletingStaff.full_name}" berhasil dihapus secara permanen.`);
+      setIsDeleteStaffModalOpen(false);
+      setDeletingStaff(null);
+      setTimeout(() => setSuccessMsg(null), 3000);
+    } catch (err: any) {
+      setErrorMsg(err.message || "Gagal menghapus staf.");
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -826,18 +928,25 @@ export default function AdminDashboardPage() {
                             </span>
                           </td>
                           <td className="py-3.5 px-4 text-center">
-                            <div className="inline-flex items-center gap-2">
+                            <div className="inline-flex items-center gap-1.5">
                               <button
                                 onClick={() => openEditProductModal(prod)}
-                                className="px-3 py-1 bg-white border border-jenaka-border hover:border-jenaka-navy/40 hover:text-jenaka-navy rounded-lg font-bold text-jenaka-charcoal transition-colors"
+                                className="px-2.5 py-1 bg-white border border-jenaka-border hover:border-jenaka-navy/40 hover:text-jenaka-navy rounded-lg font-bold text-jenaka-charcoal transition-colors"
                               >
                                 Edit
                               </button>
                               <button
                                 onClick={() => handleToggleProduct(prod)}
-                                className="px-3 py-1 bg-white border border-dashed border-jenaka-border hover:border-jenaka-navy/40 hover:text-jenaka-navy rounded-lg font-bold text-jenaka-muted transition-colors"
+                                className="px-2.5 py-1 bg-white border border-dashed border-jenaka-border hover:border-jenaka-navy/40 hover:text-jenaka-navy rounded-lg font-bold text-jenaka-muted transition-colors"
                               >
                                 Toggle
+                              </button>
+                              <button
+                                onClick={() => handleRequestDeleteProduct(prod)}
+                                title="Hapus Produk"
+                                className="p-1.5 bg-white border border-jenaka-border hover:border-red-300 hover:bg-red-50 text-jenaka-muted hover:text-jenaka-red rounded-lg transition-colors"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
                               </button>
                             </div>
                           </td>
@@ -1125,22 +1234,31 @@ export default function AdminDashboardPage() {
                             </span>
                           </td>
                           <td className="py-3.5 px-4 text-center">
-                            <div className="inline-flex items-center gap-2">
+                            <div className="inline-flex items-center gap-1.5">
                               <button
                                 onClick={() => {
                                   setEditingRoleUser(staff);
                                   setNewSelectedRole(staff.role);
                                 }}
-                                className="px-3 py-1 bg-white border border-jenaka-border hover:border-jenaka-navy/40 hover:text-jenaka-navy rounded-lg font-bold text-jenaka-charcoal transition-colors"
+                                className="px-2.5 py-1 bg-white border border-jenaka-border hover:border-jenaka-navy/40 hover:text-jenaka-navy rounded-lg font-bold text-jenaka-charcoal transition-colors"
                               >
                                 Edit Role
                               </button>
                               <button
                                 onClick={() => handleToggleStaffActive(staff)}
-                                className="px-3 py-1 bg-white border border-dashed border-jenaka-border hover:border-jenaka-navy/40 hover:text-jenaka-navy rounded-lg font-bold text-jenaka-muted transition-colors"
+                                className="px-2.5 py-1 bg-white border border-dashed border-jenaka-border hover:border-jenaka-navy/40 hover:text-jenaka-navy rounded-lg font-bold text-jenaka-muted transition-colors"
                               >
                                 {staff.is_active ? "Disable" : "Activate"}
                               </button>
+                              {staff.id !== currentUser?.id && (
+                                <button
+                                  onClick={() => handleRequestDeleteStaff(staff)}
+                                  title="Hapus Staf"
+                                  className="p-1.5 bg-white border border-jenaka-border hover:border-red-300 hover:bg-red-50 text-jenaka-muted hover:text-jenaka-red rounded-lg transition-colors"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              )}
                             </div>
                           </td>
                         </tr>
@@ -1473,6 +1591,221 @@ export default function AdminDashboardPage() {
                   Update Role
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =================================================================== */}
+      {/* MODAL 4: DELETE PRODUCT CONFIRMATION MODAL                          */}
+      {/* =================================================================== */}
+      {isDeleteProductModalOpen && deletingProduct && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-jenaka-surface border border-jenaka-border rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
+            <div className="bg-jenaka-bg/70 border-b border-jenaka-border p-4 flex items-center justify-between">
+              <div className="flex items-center gap-2 text-jenaka-navy">
+                <Trash2 className="w-5 h-5 text-jenaka-red" />
+                <h3 className="font-black text-base">Hapus Produk</h3>
+              </div>
+              <button
+                onClick={() => {
+                  setIsDeleteProductModalOpen(false);
+                  setDeletingProduct(null);
+                }}
+                className="p-1 hover:bg-jenaka-navy/10 rounded-lg text-jenaka-muted hover:text-jenaka-navy transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-4 text-xs font-sans">
+              <div className="p-3 bg-jenaka-bg/50 border border-jenaka-border rounded-xl">
+                <span className="text-jenaka-muted text-[11px] block">Nama Produk:</span>
+                <span className="font-black text-sm text-jenaka-navy">{deletingProduct.product_name}</span>
+              </div>
+
+              {productTxCount > 0 ? (
+                /* SKENARIO A: PRODUK MEMILIKI HISTORI TRANSAKSI (PROTEKSI KEUANGAN) */
+                <div className="space-y-3">
+                  <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-amber-900 space-y-1.5">
+                    <div className="flex items-center gap-2 font-black text-xs text-amber-800">
+                      <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                      <span>Proteksi Integritas Laporan Keuangan</span>
+                    </div>
+                    <p className="text-[11px] leading-relaxed">
+                      Produk ini tercatat dalam <strong>{productTxCount} transaksi penjualan</strong>.
+                      Demi menjaga keutuhan riwayat audit, laporan pembukuan, dan cetak ulang struk pelanggan, produk ini <strong>tidak dapat dihapus secara permanen</strong> dari basis data.
+                    </p>
+                  </div>
+                  <p className="text-jenaka-muted text-[11px]">
+                    Saran: Nonaktifkan (Off) produk agar tidak lagi muncul di layar kasir POS.
+                  </p>
+                  <div className="pt-2 flex items-center justify-end gap-2 border-t border-jenaka-border">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsDeleteProductModalOpen(false);
+                        setDeletingProduct(null);
+                      }}
+                      className="px-4 py-2 bg-white border border-jenaka-border hover:bg-jenaka-bg rounded-xl font-bold text-jenaka-muted hover:text-jenaka-charcoal transition-colors"
+                    >
+                      Batal
+                    </button>
+                    {deletingProduct.is_available && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          handleToggleProduct(deletingProduct);
+                          setIsDeleteProductModalOpen(false);
+                          setDeletingProduct(null);
+                        }}
+                        className="px-4 py-2 bg-jenaka-navy hover:bg-jenaka-navy-hover text-white rounded-xl font-bold transition-colors shadow-xs"
+                      >
+                        Nonaktifkan Menu Ini (Off)
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                /* SKENARIO B: PRODUK BELUM MEMILIKI TRANSAKSI (AMAN DIHAPUS PERMANEN) */
+                <div className="space-y-3">
+                  <p className="text-jenaka-charcoal leading-relaxed">
+                    Apakah Anda yakin ingin menghapus produk <strong>"{deletingProduct.product_name}"</strong> secara permanen?
+                  </p>
+                  <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-[11px]">
+                    ✓ Produk ini belum memiliki riwayat transaksi, sehingga aman dihapus dari katalog tanpa mempengaruhi data penjualan.
+                  </div>
+                  <div className="pt-2 flex items-center justify-end gap-2 border-t border-jenaka-border">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsDeleteProductModalOpen(false);
+                        setDeletingProduct(null);
+                      }}
+                      className="px-4 py-2 bg-white border border-jenaka-border hover:bg-jenaka-bg rounded-xl font-bold text-jenaka-muted hover:text-jenaka-charcoal transition-colors"
+                    >
+                      Batal
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleConfirmDeleteProduct}
+                      disabled={isDeleting}
+                      className="px-5 py-2 bg-jenaka-red hover:bg-red-700 text-white rounded-xl font-bold transition-colors shadow-xs disabled:opacity-50"
+                    >
+                      {isDeleting ? "Menghapus..." : "Hapus Permanen"}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =================================================================== */}
+      {/* MODAL 5: DELETE STAFF CONFIRMATION MODAL                            */}
+      {/* =================================================================== */}
+      {isDeleteStaffModalOpen && deletingStaff && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-jenaka-surface border border-jenaka-border rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
+            <div className="bg-jenaka-bg/70 border-b border-jenaka-border p-4 flex items-center justify-between">
+              <div className="flex items-center gap-2 text-jenaka-navy">
+                <Trash2 className="w-5 h-5 text-jenaka-red" />
+                <h3 className="font-black text-base">Hapus Akun Staf</h3>
+              </div>
+              <button
+                onClick={() => {
+                  setIsDeleteStaffModalOpen(false);
+                  setDeletingStaff(null);
+                }}
+                className="p-1 hover:bg-jenaka-navy/10 rounded-lg text-jenaka-muted hover:text-jenaka-navy transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-4 text-xs font-sans">
+              <div className="p-3 bg-jenaka-bg/50 border border-jenaka-border rounded-xl">
+                <span className="text-jenaka-muted text-[11px] block">Nama Staf & Peran:</span>
+                <span className="font-black text-sm text-jenaka-navy">
+                  {deletingStaff.full_name} ({deletingStaff.role})
+                </span>
+                <span className="text-[11px] text-jenaka-muted block mt-0.5">{deletingStaff.email}</span>
+              </div>
+
+              {staffTxCount > 0 ? (
+                /* SKENARIO A: STAF MEMILIKI HISTORI TRANSAKSI KASIR */
+                <div className="space-y-3">
+                  <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-amber-900 space-y-1.5">
+                    <div className="flex items-center gap-2 font-black text-xs text-amber-800">
+                      <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                      <span>Proteksi Jejak Audit Kasir</span>
+                    </div>
+                    <p className="text-[11px] leading-relaxed">
+                      Staf ini tercatat sebagai kasir dalam <strong>{staffTxCount} transaksi penjualan</strong>.
+                      Demi menjaga jejak audit kasir pada struk belanja pelanggan dan laporan shift kasir, akun staf <strong>tidak dapat dihapus secara permanen</strong>.
+                    </p>
+                  </div>
+                  <p className="text-jenaka-muted text-[11px]">
+                    Saran: Nonaktifkan (Disable) akun ini agar tidak dapat lagi login ke sistem POS kasir maupun KDS.
+                  </p>
+                  <div className="pt-2 flex items-center justify-end gap-2 border-t border-jenaka-border">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsDeleteStaffModalOpen(false);
+                        setDeletingStaff(null);
+                      }}
+                      className="px-4 py-2 bg-white border border-jenaka-border hover:bg-jenaka-bg rounded-xl font-bold text-jenaka-muted hover:text-jenaka-charcoal transition-colors"
+                    >
+                      Batal
+                    </button>
+                    {deletingStaff.is_active && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          handleToggleStaffActive(deletingStaff);
+                          setIsDeleteStaffModalOpen(false);
+                          setDeletingStaff(null);
+                        }}
+                        className="px-4 py-2 bg-jenaka-navy hover:bg-jenaka-navy-hover text-white rounded-xl font-bold transition-colors shadow-xs"
+                      >
+                        Nonaktifkan Akun (Disable)
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                /* SKENARIO B: STAF BELUM PERNAH MEMPROSES TRANSAKSI (AMAN DIHAPUS PERMANEN) */
+                <div className="space-y-3">
+                  <p className="text-jenaka-charcoal leading-relaxed">
+                    Apakah Anda yakin ingin menghapus akun staf <strong>"{deletingStaff.full_name}"</strong> secara permanen?
+                  </p>
+                  <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-[11px]">
+                    ✓ Akun ini belum pernah memproses transaksi kasir, sehingga profil dan kredensial login aman dihapus seluruhnya dari sistem.
+                  </div>
+                  <div className="pt-2 flex items-center justify-end gap-2 border-t border-jenaka-border">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsDeleteStaffModalOpen(false);
+                        setDeletingStaff(null);
+                      }}
+                      className="px-4 py-2 bg-white border border-jenaka-border hover:bg-jenaka-bg rounded-xl font-bold text-jenaka-muted hover:text-jenaka-charcoal transition-colors"
+                    >
+                      Batal
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleConfirmDeleteStaff}
+                      disabled={isDeleting}
+                      className="px-5 py-2 bg-jenaka-red hover:bg-red-700 text-white rounded-xl font-bold transition-colors shadow-xs disabled:opacity-50"
+                    >
+                      {isDeleting ? "Menghapus..." : "Hapus Permanen"}
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
