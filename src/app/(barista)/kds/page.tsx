@@ -191,11 +191,11 @@ export default function KdsPage() {
   const totalActiveCount = orders.filter((tx) => getTicketStatus(tx) !== "READY").length;
 
   return (
-    <div className="min-h-screen bg-[#FAF6F0] text-stone-900 font-sans flex flex-col">
+    <div className="min-h-screen bg-jenaka-bg text-jenaka-charcoal font-sans flex flex-col">
       {/* 1. TOP HEADER */}
-      <header className="bg-white border-b-2 border-stone-800 px-6 py-4 flex items-center justify-between shadow-xs sticky top-0 z-20">
+      <header className="bg-jenaka-surface border-b border-jenaka-border px-6 py-4 flex items-center justify-between shadow-xs sticky top-0 z-20">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-[#EFEAE2] border-2 border-stone-800 rounded-lg flex items-center justify-center overflow-hidden p-1 shadow-xs">
+          <div className="w-10 h-10 bg-white border border-jenaka-border rounded-xl flex items-center justify-center overflow-hidden p-1 shadow-2xs">
             <img
               src="/images/brand/logo-jenaka.png"
               alt="Jenaka Logo"
@@ -203,25 +203,25 @@ export default function KdsPage() {
             />
           </div>
           <div>
-            <h1 className="text-lg font-extrabold uppercase tracking-wide text-stone-900 leading-none">
+            <h1 className="text-lg font-black uppercase tracking-wide text-jenaka-navy leading-none">
               Jenaka Barista Display
             </h1>
-            <p className="text-xs text-stone-500 font-semibold mt-0.5">Kitchen Display System</p>
+            <p className="text-xs text-jenaka-orange font-bold mt-0.5">Kitchen Display System</p>
           </div>
         </div>
 
         <div className="flex items-center gap-3 text-xs">
           {/* Active Orders Badge */}
-          <div className="flex items-center gap-2 px-3 py-1.5 bg-stone-900 text-white rounded-lg font-bold shadow-xs">
-            <span className="w-5 h-5 bg-amber-400 text-stone-900 rounded-full flex items-center justify-center text-[11px] font-black">
+          <div className="flex items-center gap-2 px-3 py-1.5 bg-jenaka-navy text-white rounded-xl font-bold shadow-xs">
+            <span className="w-5 h-5 bg-jenaka-orange text-white rounded-full flex items-center justify-center text-[11px] font-black">
               {totalActiveCount}
             </span>
             <span>Active Orders</span>
           </div>
 
           {/* Time Badge */}
-          <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-[#FAF6F0] border border-stone-300 rounded-lg font-semibold text-stone-700">
-            <Clock className="w-3.5 h-3.5 text-stone-500" />
+          <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-jenaka-bg/60 border border-jenaka-border rounded-xl font-semibold text-jenaka-charcoal">
+            <Clock className="w-3.5 h-3.5 text-jenaka-muted" />
             <span>{currentTimeStr || "Loading waktu..."}</span>
           </div>
 
@@ -229,7 +229,7 @@ export default function KdsPage() {
           <button
             onClick={fetchActiveOrders}
             title="Refresh Antrean"
-            className="p-2 hover:bg-stone-100 border border-stone-300 rounded-lg text-stone-700 transition-colors"
+            className="p-2 hover:bg-jenaka-bg border border-jenaka-border rounded-xl text-jenaka-muted hover:text-jenaka-navy transition-colors"
           >
             <RotateCw className="w-4 h-4" />
           </button>
@@ -239,13 +239,13 @@ export default function KdsPage() {
             <div className="flex items-center gap-1.5">
               <Link
                 href="/admin"
-                className="px-2.5 py-1.5 bg-white border border-stone-300 hover:border-stone-800 rounded text-stone-700 font-bold"
+                className="px-2.5 py-1.5 bg-white border border-jenaka-border hover:border-jenaka-navy/40 hover:text-jenaka-navy rounded-lg text-jenaka-charcoal font-bold transition-colors"
               >
                 Admin
               </Link>
               <Link
                 href="/pos"
-                className="px-2.5 py-1.5 bg-white border border-stone-300 hover:border-stone-800 rounded text-stone-700 font-bold"
+                className="px-2.5 py-1.5 bg-white border border-jenaka-border hover:border-jenaka-navy/40 hover:text-jenaka-navy rounded-lg text-jenaka-charcoal font-bold transition-colors"
               >
                 POS
               </Link>
@@ -259,7 +259,7 @@ export default function KdsPage() {
               router.push("/login");
             }}
             title="Keluar"
-            className="p-2 hover:bg-red-50 text-stone-600 hover:text-red-700 rounded-lg transition-colors"
+            className="p-2 hover:bg-red-50 text-jenaka-muted hover:text-jenaka-red rounded-xl transition-colors"
           >
             <LogOut className="w-4 h-4" />
           </button>
@@ -267,49 +267,49 @@ export default function KdsPage() {
       </header>
 
       {/* 2. QUEUE STATUS FILTER BAR */}
-      <div className="bg-[#EFEAE2] border-b-2 border-stone-800 px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+      <div className="bg-jenaka-surface/80 border-b border-jenaka-border px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-3 overflow-x-auto w-full sm:w-auto">
-          <span className="font-extrabold uppercase tracking-wider text-stone-700 text-[11px]">
+          <span className="font-bold uppercase tracking-wider text-jenaka-navy text-[11px]">
             Queue Status:
           </span>
 
-          <div className="flex items-center gap-1 bg-white p-1 border border-stone-300 rounded-lg">
+          <div className="flex items-center gap-1 bg-jenaka-bg p-1 border border-jenaka-border rounded-xl">
             <button
               onClick={() => setStatusFilter("ALL")}
-              className={`px-3 py-1 rounded-md font-bold transition-all ${
+              className={`px-3 py-1 rounded-lg font-bold transition-all ${
                 statusFilter === "ALL"
-                  ? "bg-stone-900 text-white shadow-2xs"
-                  : "text-stone-600 hover:text-stone-900"
+                  ? "bg-jenaka-navy text-white shadow-2xs"
+                  : "text-jenaka-muted hover:text-jenaka-navy"
               }`}
             >
               All ({orders.length})
             </button>
             <button
               onClick={() => setStatusFilter("PENDING")}
-              className={`px-3 py-1 rounded-md font-bold transition-all ${
+              className={`px-3 py-1 rounded-lg font-bold transition-all ${
                 statusFilter === "PENDING"
                   ? "bg-amber-500 text-white shadow-2xs"
-                  : "text-stone-600 hover:text-stone-900"
+                  : "text-jenaka-muted hover:text-jenaka-navy"
               }`}
             >
               Pending ({orders.filter((o) => getTicketStatus(o) === "PENDING").length})
             </button>
             <button
               onClick={() => setStatusFilter("IN_PROGRESS")}
-              className={`px-3 py-1 rounded-md font-bold transition-all ${
+              className={`px-3 py-1 rounded-lg font-bold transition-all ${
                 statusFilter === "IN_PROGRESS"
-                  ? "bg-blue-600 text-white shadow-2xs"
-                  : "text-stone-600 hover:text-stone-900"
+                  ? "bg-jenaka-navy text-white shadow-2xs"
+                  : "text-jenaka-muted hover:text-jenaka-navy"
               }`}
             >
               In Progress ({orders.filter((o) => getTicketStatus(o) === "IN_PROGRESS").length})
             </button>
             <button
               onClick={() => setStatusFilter("READY")}
-              className={`px-3 py-1 rounded-md font-bold transition-all ${
+              className={`px-3 py-1 rounded-lg font-bold transition-all ${
                 statusFilter === "READY"
                   ? "bg-emerald-600 text-white shadow-2xs"
-                  : "text-stone-600 hover:text-stone-900"
+                  : "text-jenaka-muted hover:text-jenaka-navy"
               }`}
             >
               Ready ({orders.filter((o) => getTicketStatus(o) === "READY").length})
@@ -317,7 +317,7 @@ export default function KdsPage() {
           </div>
         </div>
 
-        <span className="text-xs text-stone-600 font-semibold">
+        <span className="text-xs text-jenaka-muted font-medium">
           Showing {activeOrders.length} of {orders.length} active orders
         </span>
       </div>
@@ -325,14 +325,14 @@ export default function KdsPage() {
       {/* 3. ORDER CARDS GRID */}
       <main className="flex-1 p-6 overflow-y-auto">
         {loading ? (
-          <div className="flex items-center justify-center h-64 text-stone-500 text-sm font-semibold">
+          <div className="flex items-center justify-center h-64 text-jenaka-muted text-sm font-semibold">
             Menghubungkan ke Supabase Realtime KDS...
           </div>
         ) : activeOrders.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-72 text-stone-400 text-center">
-            <Coffee className="w-16 h-16 text-stone-300 mb-3" />
-            <h3 className="text-base font-extrabold text-stone-600">Tidak ada pesanan pada antrean</h3>
-            <p className="text-xs text-stone-400 mt-1 max-w-sm">
+          <div className="flex flex-col items-center justify-center h-72 text-center">
+            <Coffee className="w-16 h-16 text-jenaka-border mb-3" />
+            <h3 className="text-base font-black text-jenaka-navy">Tidak ada pesanan pada antrean</h3>
+            <p className="text-xs text-jenaka-muted mt-1 max-w-sm">
               Pesanan baru yang berhasil dibayar di Kasir POS akan langsung muncul di sini secara real-time.
             </p>
           </div>
@@ -345,26 +345,26 @@ export default function KdsPage() {
               return (
                 <div
                   key={tx.transaction_id}
-                  className={`bg-white border-2 rounded-2xl flex flex-col justify-between overflow-hidden shadow-xs transition-all ${
+                  className={`bg-jenaka-surface border rounded-2xl flex flex-col justify-between overflow-hidden shadow-xs transition-all ${
                     ticketStatus === "READY"
-                      ? "border-emerald-500 bg-emerald-50/20"
+                      ? "border-emerald-400 bg-emerald-50/20"
                       : ticketStatus === "IN_PROGRESS"
-                      ? "border-blue-600 bg-blue-50/10"
-                      : "border-stone-800"
+                      ? "border-2 border-jenaka-navy bg-jenaka-navy/5"
+                      : "border-jenaka-border hover:border-jenaka-navy/40"
                   }`}
                 >
                   {/* Card Header */}
-                  <div className="p-4 border-b border-stone-200 bg-[#FAF6F0]">
+                  <div className="p-4 border-b border-jenaka-border/60 bg-jenaka-bg/50">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <span className="text-base font-black text-stone-900">
+                        <span className="text-base font-black text-jenaka-navy">
                           Order {tx.ticket_number}
                         </span>
                         <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider ${
+                          className={`px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider ${
                             tx.order_type === "DINE_IN"
-                              ? "bg-stone-800 text-white"
-                              : "bg-white border border-stone-400 text-stone-800"
+                              ? "bg-jenaka-navy text-white"
+                              : "bg-white border border-jenaka-border text-jenaka-charcoal"
                           }`}
                         >
                           {tx.order_type === "DINE_IN" ? "Dine-in" : "Takeaway"}
@@ -372,39 +372,39 @@ export default function KdsPage() {
                       </div>
 
                       {/* Elapsed Time */}
-                      <div className="flex items-center gap-1 px-2 py-0.5 bg-white border border-dashed border-stone-400 rounded text-[11px] font-semibold text-stone-600">
-                        <Clock className="w-3 h-3 text-stone-500" />
+                      <div className="flex items-center gap-1 px-2 py-0.5 bg-white border border-dashed border-jenaka-border rounded-md text-[11px] font-semibold text-jenaka-muted">
+                        <Clock className="w-3 h-3 text-jenaka-muted" />
                         <span>{elapsedStr}</span>
                       </div>
                     </div>
 
                     {/* Customer Name */}
-                    <div className="mt-2 text-xs font-semibold text-stone-600">
-                      Customer: <span className="font-extrabold text-stone-900">{tx.customer_name}</span>
+                    <div className="mt-2 text-xs font-semibold text-jenaka-muted">
+                      Customer: <span className="font-black text-jenaka-navy">{tx.customer_name}</span>
                     </div>
                   </div>
 
                   {/* Items List */}
-                  <div className="p-4 flex-1 space-y-3.5 divide-y divide-stone-100">
+                  <div className="p-4 flex-1 space-y-3.5 divide-y divide-jenaka-border/40">
                     {tx.items?.map((item) => (
                       <div key={item.item_id} className="pt-2.5 first:pt-0 space-y-1">
                         <div className="flex items-start gap-2">
                           {/* Quantity Badge */}
-                          <div className="w-5 h-5 bg-[#EFEAE2] border border-stone-400 rounded flex items-center justify-center font-black text-xs text-stone-800 shrink-0 mt-0.5">
+                          <div className="w-5 h-5 bg-jenaka-bg border border-jenaka-border rounded-md flex items-center justify-center font-black text-xs text-jenaka-navy shrink-0 mt-0.5">
                             {item.quantity}
                           </div>
 
                           <div className="flex-1">
                             <div className="flex items-center justify-between gap-1">
-                              <h4 className="font-extrabold text-xs text-stone-900 leading-tight">
+                              <h4 className="font-bold text-xs text-jenaka-navy leading-tight">
                                 {item.product?.product_name || "Item Pesanan"}
                               </h4>
                               {isFoodOrSnack(item.product) ? (
-                                <span className="px-1.5 py-0.2 bg-amber-100 text-amber-900 border border-amber-300 rounded text-[10px] font-bold">
+                                <span className="px-1.5 py-0.5 bg-jenaka-orange-50 text-jenaka-orange-hover border border-jenaka-orange/20 rounded text-[10px] font-bold">
                                   Kitchen
                                 </span>
                               ) : (
-                                <span className="px-1.5 py-0.2 bg-stone-100 border border-stone-300 rounded text-[10px] font-bold text-stone-700">
+                                <span className="px-1.5 py-0.5 bg-jenaka-bg border border-jenaka-border rounded text-[10px] font-bold text-jenaka-charcoal">
                                   Size: {item.size === "LARGE" ? "L" : "R"}
                                 </span>
                               )}
@@ -412,7 +412,7 @@ export default function KdsPage() {
 
                             {/* Customization Details (Hanya untuk Minuman) */}
                             {!isFoodOrSnack(item.product) && (
-                              <p className="text-[11px] text-stone-600 mt-0.5">
+                              <p className="text-[11px] text-jenaka-muted mt-0.5">
                                 {item.sugar_level === "100%" ? "Normal Sugar" : item.sugar_level === "50%" ? "Less Sugar" : "No Sugar"}
                                 {" · "}
                                 {item.ice_level === "NORMAL" ? "Normal Ice" : item.ice_level === "LESS" ? "Less Ice" : "Extra Ice"}
@@ -421,7 +421,7 @@ export default function KdsPage() {
 
                             {/* Special Notes */}
                             {item.special_notes && (
-                              <p className="text-[10px] text-amber-900 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5 mt-1 italic font-medium">
+                              <p className="text-[10px] text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 mt-1 italic font-medium">
                                 "{item.special_notes}"
                               </p>
                             )}
@@ -432,11 +432,11 @@ export default function KdsPage() {
                   </div>
 
                   {/* Action Buttons (OD-01 & OD-02) */}
-                  <div className="p-3 bg-[#FAF6F0] border-t border-stone-200">
+                  <div className="p-3 bg-jenaka-bg/50 border-t border-jenaka-border/60">
                     {ticketStatus === "PENDING" && (
                       <button
                         onClick={() => handleUpdateOrderStatus(tx, "IN_PROGRESS")}
-                        className="w-full py-2.5 px-4 bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs rounded-xl transition-colors shadow-xs flex items-center justify-center gap-1.5"
+                        className="w-full py-2.5 px-4 bg-jenaka-orange hover:bg-jenaka-orange-hover text-white font-black text-xs rounded-xl transition-colors shadow-xs flex items-center justify-center gap-1.5"
                       >
                         <Play className="w-3.5 h-3.5 fill-current" />
                         <span>Mulai Buat (Start Preparing)</span>
@@ -446,7 +446,7 @@ export default function KdsPage() {
                     {ticketStatus === "IN_PROGRESS" && (
                       <button
                         onClick={() => handleUpdateOrderStatus(tx, "READY")}
-                        className="w-full py-2.5 px-4 bg-[#2B2B2B] hover:bg-black text-white font-extrabold text-xs rounded-xl transition-colors shadow-xs flex items-center justify-center gap-1.5"
+                        className="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs rounded-xl transition-colors shadow-xs flex items-center justify-center gap-1.5"
                       >
                         <Check className="w-4 h-4" />
                         <span>Siap Disajikan (Mark as Ready)</span>
@@ -454,8 +454,8 @@ export default function KdsPage() {
                     )}
 
                     {ticketStatus === "READY" && (
-                      <div className="w-full py-2 px-4 bg-emerald-100 border border-emerald-400 text-emerald-900 font-extrabold text-xs rounded-xl flex items-center justify-center gap-1.5">
-                        <CheckCircle className="w-4 h-4 text-emerald-700" />
+                      <div className="w-full py-2 px-4 bg-emerald-50 border border-emerald-300 text-emerald-800 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5">
+                        <CheckCircle className="w-4 h-4 text-emerald-600" />
                         <span>Pesanan Siap Disajikan</span>
                       </div>
                     )}

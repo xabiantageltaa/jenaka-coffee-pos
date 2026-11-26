@@ -109,11 +109,11 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen w-full flex-col lg:flex-row bg-[#FAF6F0] text-stone-900 font-sans">
+    <div className="flex min-h-screen w-full flex-col lg:flex-row bg-jenaka-bg text-jenaka-charcoal font-sans">
       {/* Panel Kiri: Identitas Jenaka Coffee */}
-      <div className="w-full lg:w-1/2 flex flex-col justify-between p-8 sm:p-12 lg:p-16 border-b lg:border-b-0 lg:border-r border-stone-300">
-        <div className="space-y-6">
-          <div className="w-24 h-24 border-2 border-stone-800 bg-[#EFE9E0] flex items-center justify-center rounded-2xl shadow-sm overflow-hidden p-2">
+      <div className="w-full lg:w-1/2 flex flex-col justify-between p-8 sm:p-12 lg:p-16 border-b lg:border-b-0 lg:border-r border-jenaka-border bg-gradient-to-br from-jenaka-bg via-white/40 to-jenaka-orange-50/30">
+        <div className="space-y-6 max-w-lg">
+          <div className="w-20 h-20 sm:w-24 sm:h-24 bg-jenaka-surface border border-jenaka-border flex items-center justify-center rounded-2xl shadow-xs overflow-hidden p-2">
             <img
               src="/images/brand/logo-jenaka.png"
               alt="Jenaka Coffee Logo"
@@ -122,48 +122,58 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-wide uppercase text-stone-900">
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-jenaka-orange-light text-jenaka-orange rounded-full text-xs font-bold mb-2">
+              <Coffee className="w-3.5 h-3.5" />
+              <span>Jenaka Coffee House of Taste</span>
+            </div>
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-jenaka-navy">
               Jenaka Coffee
             </h1>
-            <p className="text-lg font-bold tracking-widest text-stone-700 uppercase mt-1">
+            <p className="text-sm font-semibold tracking-wider text-jenaka-orange uppercase mt-0.5">
               House of Taste
             </p>
-            <div className="w-16 border-t-2 border-dashed border-stone-500 my-3"></div>
-            <p className="text-stone-600 text-sm font-medium">
-              Point of Sale & Kitchen Display System
+            <div className="w-12 border-t-2 border-jenaka-orange/40 my-3"></div>
+            <p className="text-jenaka-muted text-sm leading-relaxed">
+              Sistem Kasir (Point of Sale) & Kitchen Display System real-time untuk operasional kafe yang hangat, cepat, dan terintegrasi.
             </p>
           </div>
 
-          <div className="space-y-3 pt-4 max-w-md">
-            <div className="p-4 bg-white/70 border border-stone-300 rounded-xl shadow-xs">
-              <div className="flex items-center gap-3">
-                <Store className="w-5 h-5 text-stone-700" />
-                <h3 className="font-bold text-stone-800 text-sm">Cashier POS</h3>
+          <div className="space-y-2.5 pt-2">
+            <div className="p-3.5 bg-jenaka-surface border border-jenaka-border rounded-xl shadow-xs flex items-center gap-3.5 transition-all hover:border-jenaka-navy/20">
+              <div className="w-9 h-9 rounded-lg bg-jenaka-orange-light text-jenaka-orange flex items-center justify-center shrink-0">
+                <Store className="w-4.5 h-4.5" />
               </div>
-              <p className="text-xs text-stone-500 mt-1 pl-8">Order & payment management</p>
+              <div>
+                <h3 className="font-bold text-jenaka-navy text-sm">Cashier POS</h3>
+                <p className="text-xs text-jenaka-muted mt-0.5">Katalog menu, kustomisasi pesanan & checkout instan</p>
+              </div>
             </div>
 
-            <div className="p-4 bg-white/70 border border-stone-300 rounded-xl shadow-xs">
-              <div className="flex items-center gap-3">
-                <MonitorCheck className="w-5 h-5 text-stone-700" />
-                <h3 className="font-bold text-stone-800 text-sm">Barista KDS</h3>
+            <div className="p-3.5 bg-jenaka-surface border border-jenaka-border rounded-xl shadow-xs flex items-center gap-3.5 transition-all hover:border-jenaka-navy/20">
+              <div className="w-9 h-9 rounded-lg bg-jenaka-navy-light text-jenaka-navy flex items-center justify-center shrink-0">
+                <MonitorCheck className="w-4.5 h-4.5" />
               </div>
-              <p className="text-xs text-stone-500 mt-1 pl-8">Kitchen order display</p>
+              <div>
+                <h3 className="font-bold text-jenaka-navy text-sm">Barista KDS</h3>
+                <p className="text-xs text-jenaka-muted mt-0.5">Antrean tiket dapur & pembaruan status real-time</p>
+              </div>
             </div>
 
-            <div className="p-4 bg-white/70 border border-stone-300 rounded-xl shadow-xs">
-              <div className="flex items-center gap-3">
-                <ShieldCheck className="w-5 h-5 text-stone-700" />
-                <h3 className="font-bold text-stone-800 text-sm">Admin Dashboard</h3>
+            <div className="p-3.5 bg-jenaka-surface border border-jenaka-border rounded-xl shadow-xs flex items-center gap-3.5 transition-all hover:border-jenaka-navy/20">
+              <div className="w-9 h-9 rounded-lg bg-amber-50 text-amber-800 flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-4.5 h-4.5" />
               </div>
-              <p className="text-xs text-stone-500 mt-1 pl-8">Reports & management</p>
+              <div>
+                <h3 className="font-bold text-jenaka-navy text-sm">Admin Dashboard</h3>
+                <p className="text-xs text-jenaka-muted mt-0.5">Ringkasan KPI harian, katalog produk, staf & riwayat</p>
+              </div>
             </div>
           </div>
         </div>
 
-        <div className="pt-6">
-          <p className="text-xs text-stone-500">
-            Jenaka Coffee POS v1.0 • Powered by Next.js + Supabase
+        <div className="pt-6 border-t border-jenaka-border/60 mt-6">
+          <p className="text-xs text-jenaka-muted">
+            Jenaka Coffee POS v1.0 • House of Taste
           </p>
         </div>
       </div>
@@ -172,22 +182,24 @@ export default function LoginPage() {
       <div className="w-full lg:w-1/2 flex flex-col justify-center items-center p-6 sm:p-12 lg:p-16">
         <div className="w-full max-w-md space-y-6">
           <div className="text-center sm:text-left">
-            <h2 className="text-3xl font-extrabold text-stone-900">Welcome Back</h2>
-            <p className="text-stone-600 text-sm mt-1">
-              Sign in to your account to continue
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-jenaka-navy tracking-tight">
+              Selamat Datang
+            </h2>
+            <p className="text-jenaka-muted text-sm mt-1">
+              Masuk ke akun staf Anda untuk memulai sesi kerja
             </p>
           </div>
 
           {/* Form Card */}
-          <div className="bg-[#EFE9E0] border-2 border-stone-800 rounded-2xl p-6 sm:p-8 shadow-sm">
+          <div className="bg-jenaka-surface border border-jenaka-border rounded-2xl p-6 sm:p-8 shadow-sm">
             <form onSubmit={handleSubmit} className="space-y-5">
               {/* Email Input */}
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold uppercase tracking-wider text-stone-700">
-                  Email
+                <label className="block text-xs font-bold text-jenaka-charcoal tracking-wide">
+                  Email Staf
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-500">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-jenaka-muted">
                     <Mail className="w-4 h-4" />
                   </div>
                   <input
@@ -196,18 +208,18 @@ export default function LoginPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="cashier@jenaka.com"
-                    className="w-full pl-10 pr-4 py-2.5 bg-white border border-stone-400 rounded-lg text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-800 focus:border-stone-800"
+                    className="w-full pl-10 pr-4 py-2.5 bg-white border border-jenaka-border rounded-lg text-sm text-jenaka-charcoal placeholder-jenaka-muted/50 focus:outline-none focus:ring-2 focus:ring-jenaka-navy/20 focus:border-jenaka-navy transition-all"
                   />
                 </div>
               </div>
 
               {/* Password Input */}
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold uppercase tracking-wider text-stone-700">
-                  Password
+                <label className="block text-xs font-bold text-jenaka-charcoal tracking-wide">
+                  Kata Sandi
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-500">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-jenaka-muted">
                     <Lock className="w-4 h-4" />
                   </div>
                   <input
@@ -216,12 +228,12 @@ export default function LoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full pl-10 pr-20 py-2.5 bg-white border border-stone-400 rounded-lg text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-800 focus:border-stone-800"
+                    className="w-full pl-10 pr-20 py-2.5 bg-white border border-jenaka-border rounded-lg text-sm text-jenaka-charcoal placeholder-jenaka-muted/50 focus:outline-none focus:ring-2 focus:ring-jenaka-navy/20 focus:border-jenaka-navy transition-all"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-xs font-semibold text-stone-600 hover:text-stone-900 px-2"
+                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-xs font-semibold text-jenaka-muted hover:text-jenaka-navy px-2 transition-colors"
                   >
                     {showPassword ? (
                       <span className="flex items-center gap-1">
@@ -238,10 +250,10 @@ export default function LoginPage() {
 
               {/* Error Message Alert */}
               {errorMessage && (
-                <div className="p-3 bg-red-50 border border-dashed border-red-400 rounded-lg flex items-start gap-2.5 text-xs text-red-700">
+                <div className="p-3 bg-red-50 border border-red-200 rounded-lg flex items-start gap-2.5 text-xs text-red-700">
                   <AlertCircle className="w-4 h-4 shrink-0 text-red-600 mt-0.5" />
                   <div>
-                    <span className="font-bold">Error: </span>
+                    <span className="font-bold">Perhatian: </span>
                     {errorMessage}
                   </div>
                 </div>
@@ -251,27 +263,30 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 px-4 bg-[#262626] hover:bg-black text-white font-bold text-sm rounded-lg transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full py-3 px-4 bg-jenaka-navy hover:bg-jenaka-navy-hover active:scale-[0.99] text-white font-bold text-sm rounded-lg transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {loading ? "Memproses Masuk..." : "Sign In"}
+                {loading ? "Memproses Masuk..." : "Masuk ke Sistem"}
               </button>
             </form>
           </div>
 
           {/* Auto Redirect Info Box */}
-          <div className="border border-dashed border-stone-400 rounded-xl p-4 bg-white/40">
-            <p className="text-[11px] font-bold tracking-wider text-stone-600 uppercase mb-2">
-              Auto Redirect After Login:
+          <div className="border border-jenaka-border rounded-xl p-4 bg-jenaka-surface/70 shadow-2xs">
+            <p className="text-[11px] font-bold tracking-wider text-jenaka-muted uppercase mb-2">
+              Pengalihan Otomatis Berdasarkan Peran:
             </p>
             <div className="grid grid-cols-3 gap-2 text-center text-xs">
-              <div className="p-1.5 bg-white border border-stone-300 rounded font-semibold text-stone-800">
-                CASHIER <span className="block text-[10px] text-stone-500 font-normal">/pos</span>
+              <div className="p-2 bg-white border border-jenaka-border rounded-lg font-semibold text-jenaka-charcoal shadow-2xs">
+                <span className="text-jenaka-navy font-bold">CASHIER</span>
+                <span className="block text-[10px] text-jenaka-muted font-normal mt-0.5">/pos</span>
               </div>
-              <div className="p-1.5 bg-white border border-stone-300 rounded font-semibold text-stone-800">
-                BARISTA <span className="block text-[10px] text-stone-500 font-normal">/kds</span>
+              <div className="p-2 bg-white border border-jenaka-border rounded-lg font-semibold text-jenaka-charcoal shadow-2xs">
+                <span className="text-jenaka-orange font-bold">BARISTA</span>
+                <span className="block text-[10px] text-jenaka-muted font-normal mt-0.5">/kds</span>
               </div>
-              <div className="p-1.5 bg-white border border-stone-300 rounded font-semibold text-stone-800">
-                ADMIN <span className="block text-[10px] text-stone-500 font-normal">/admin</span>
+              <div className="p-2 bg-white border border-jenaka-border rounded-lg font-semibold text-jenaka-charcoal shadow-2xs">
+                <span className="text-stone-800 font-bold">ADMIN</span>
+                <span className="block text-[10px] text-jenaka-muted font-normal mt-0.5">/admin</span>
               </div>
             </div>
           </div>

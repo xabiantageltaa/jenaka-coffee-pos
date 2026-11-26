@@ -72,19 +72,19 @@ export default function PaymentCheckoutModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto font-sans">
-      <div className="bg-[#FAF6F0] border-2 border-stone-800 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl my-8">
+      <div className="bg-jenaka-surface border border-jenaka-border rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl my-8">
         {/* Header */}
-        <div className="bg-[#EFEAE2] border-b-2 border-stone-800 p-4 flex items-center justify-between">
+        <div className="bg-jenaka-bg/70 border-b border-jenaka-border p-4 flex items-center justify-between">
           <div>
-            <h2 className="text-base font-extrabold text-stone-900">Select Payment Method</h2>
-            <p className="text-xs text-stone-600 font-medium">
+            <h2 className="text-base font-extrabold text-jenaka-navy">Select Payment Method</h2>
+            <p className="text-xs text-jenaka-muted font-medium">
               Order {orderNumber} • Customer: {customerName || "Pelanggan"} •{" "}
               {orderType === "DINE_IN" ? "Dine-in" : "Takeaway"}
             </p>
           </div>
           <button
             onClick={onClose}
-            className="p-1 hover:bg-stone-300 rounded text-stone-700 transition-colors"
+            className="p-1.5 hover:bg-jenaka-navy/10 rounded-lg text-jenaka-muted hover:text-jenaka-navy transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -92,11 +92,11 @@ export default function PaymentCheckoutModal({
 
         <div className="p-6 space-y-5 text-xs">
           {/* Total Amount Due Display */}
-          <div className="p-4 bg-white border-2 border-stone-800 rounded-xl flex items-center justify-between shadow-xs">
-            <span className="font-extrabold uppercase tracking-wider text-stone-600 text-[11px]">
+          <div className="p-4 bg-jenaka-navy/5 border border-jenaka-navy/20 rounded-xl flex items-center justify-between shadow-xs">
+            <span className="font-extrabold uppercase tracking-wider text-jenaka-navy text-[11px]">
               Total Amount Due
             </span>
-            <span className="text-2xl font-black text-stone-900">
+            <span className="text-2xl font-black text-jenaka-navy">
               {formatRupiah(grandTotal)}
             </span>
           </div>
@@ -109,10 +109,10 @@ export default function PaymentCheckoutModal({
                 setPaymentMethod("CASH");
                 setErrorMessage(null);
               }}
-              className={`p-3 border-2 rounded-xl flex items-center justify-center gap-2 font-bold transition-all ${
+              className={`p-3 border rounded-xl flex items-center justify-center gap-2 font-bold transition-all ${
                 paymentMethod === "CASH"
-                  ? "border-stone-800 bg-[#2B2B2B] text-white shadow-xs"
-                  : "border-stone-300 bg-white text-stone-700 hover:border-stone-400"
+                  ? "border-2 border-jenaka-navy bg-jenaka-navy text-white shadow-xs"
+                  : "border-jenaka-border bg-white text-jenaka-charcoal hover:border-jenaka-navy/40"
               }`}
             >
               <Banknote className="w-4 h-4" />
@@ -125,10 +125,10 @@ export default function PaymentCheckoutModal({
                 setPaymentMethod("QRIS");
                 setErrorMessage(null);
               }}
-              className={`p-3 border-2 rounded-xl flex items-center justify-center gap-2 font-bold transition-all ${
+              className={`p-3 border rounded-xl flex items-center justify-center gap-2 font-bold transition-all ${
                 paymentMethod === "QRIS"
-                  ? "border-stone-800 bg-[#2B2B2B] text-white shadow-xs"
-                  : "border-stone-300 bg-white text-stone-700 hover:border-stone-400"
+                  ? "border-2 border-jenaka-navy bg-jenaka-navy text-white shadow-xs"
+                  : "border-jenaka-border bg-white text-jenaka-charcoal hover:border-jenaka-navy/40"
               }`}
             >
               <QrCode className="w-4 h-4" />
@@ -138,17 +138,17 @@ export default function PaymentCheckoutModal({
 
           {/* Error Message */}
           {errorMessage && (
-            <div className="p-3 bg-red-50 border border-red-300 rounded-lg flex items-center gap-2 text-red-800 text-xs">
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
+            <div className="p-3 bg-red-50 border border-red-200 rounded-lg flex items-center gap-2 text-jenaka-red text-xs">
+              <AlertCircle className="w-4 h-4 shrink-0 text-jenaka-red" />
               <span>{errorMessage}</span>
             </div>
           )}
 
           {/* 1. CASH PAYMENT SECTION */}
           {paymentMethod === "CASH" && (
-            <div className="p-4 bg-white border border-stone-300 rounded-xl space-y-4 shadow-xs">
+            <div className="p-4 bg-white border border-jenaka-border rounded-xl space-y-4 shadow-xs">
               <div className="space-y-1.5">
-                <label className="block text-[11px] font-bold text-stone-700 uppercase tracking-wider">
+                <label className="block text-[11px] font-bold text-jenaka-navy uppercase tracking-wider">
                   Cash Received (Rp)
                 </label>
                 <div className="relative">
@@ -158,9 +158,9 @@ export default function PaymentCheckoutModal({
                     step={1000}
                     value={cashReceived}
                     onChange={(e) => setCashReceived(Number(e.target.value))}
-                    className="w-full pl-3 pr-10 py-2.5 bg-[#FAF6F0] border border-stone-400 rounded-lg text-sm font-bold text-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-800"
+                    className="w-full pl-3 pr-10 py-2.5 bg-jenaka-bg/40 border border-jenaka-border rounded-lg text-sm font-bold text-jenaka-charcoal focus:outline-none focus:ring-2 focus:ring-jenaka-navy/30 focus:border-jenaka-navy"
                   />
-                  <span className="absolute inset-y-0 right-0 pr-3 flex items-center text-xs font-bold text-stone-500">
+                  <span className="absolute inset-y-0 right-0 pr-3 flex items-center text-xs font-bold text-jenaka-muted">
                     Rp
                   </span>
                 </div>
@@ -168,7 +168,7 @@ export default function PaymentCheckoutModal({
 
               {/* Quick Tender Buttons */}
               <div className="space-y-1">
-                <span className="text-[10px] font-bold text-stone-500 uppercase tracking-wider">
+                <span className="text-[10px] font-bold text-jenaka-muted uppercase tracking-wider">
                   Quick Tender
                 </span>
                 <div className="flex flex-wrap gap-2">
@@ -179,8 +179,8 @@ export default function PaymentCheckoutModal({
                       onClick={() => setCashReceived(amount)}
                       className={`px-3 py-1.5 rounded-lg border text-xs font-bold transition-all ${
                         cashReceived === amount
-                          ? "bg-stone-800 text-white border-stone-800"
-                          : "bg-[#FAF6F0] border-stone-300 text-stone-800 hover:border-stone-600"
+                          ? "bg-jenaka-navy text-white border-jenaka-navy"
+                          : "bg-jenaka-bg/60 border-jenaka-border text-jenaka-charcoal hover:border-jenaka-navy/40"
                       }`}
                     >
                       {formatRupiah(amount)}
@@ -190,11 +190,11 @@ export default function PaymentCheckoutModal({
               </div>
 
               {/* Change (Kembalian) Box */}
-              <div className="p-3.5 bg-[#FAF6F0] border border-dashed border-stone-400 rounded-xl flex items-center justify-between">
-                <span className="font-bold text-stone-700">Change (Kembalian):</span>
+              <div className="p-3.5 bg-jenaka-bg/60 border border-dashed border-jenaka-border rounded-xl flex items-center justify-between">
+                <span className="font-bold text-jenaka-muted">Change (Kembalian):</span>
                 <span
                   className={`text-lg font-black ${
-                    isCashSufficient ? "text-stone-900" : "text-red-600"
+                    isCashSufficient ? "text-jenaka-navy" : "text-jenaka-red"
                   }`}
                 >
                   {isCashSufficient ? formatRupiah(changeGiven) : "Uang Kurang"}
@@ -205,21 +205,21 @@ export default function PaymentCheckoutModal({
 
           {/* 2. QRIS SIMULATION SECTION */}
           {paymentMethod === "QRIS" && (
-            <div className="p-5 bg-white border border-stone-300 rounded-xl space-y-4 text-center shadow-xs">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-100 text-amber-900 rounded-full text-[11px] font-extrabold uppercase tracking-wider">
-                <ShieldAlert className="w-3.5 h-3.5 text-amber-700" />
+            <div className="p-5 bg-white border border-jenaka-border rounded-xl space-y-4 text-center shadow-xs">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-jenaka-orange-50 text-jenaka-orange-hover border border-jenaka-orange/20 rounded-full text-[11px] font-bold">
+                <ShieldAlert className="w-3.5 h-3.5 text-jenaka-orange" />
                 <span>Simulasi Pembayaran — Bukan QRIS Aktual</span>
               </div>
 
               {/* Dummy QR Box */}
-              <div className="w-44 h-44 mx-auto border-2 border-dashed border-stone-400 rounded-2xl flex flex-col items-center justify-center p-3 bg-[#FAF6F0]">
-                <QrCode className="w-28 h-28 text-stone-800" />
-                <span className="text-[10px] text-stone-500 font-bold mt-1">
+              <div className="w-44 h-44 mx-auto border-2 border-dashed border-jenaka-border rounded-2xl flex flex-col items-center justify-center p-3 bg-jenaka-bg/40">
+                <QrCode className="w-28 h-28 text-jenaka-navy" />
+                <span className="text-[10px] text-jenaka-muted font-bold mt-1">
                   Scan QRIS to Pay
                 </span>
               </div>
 
-              <p className="text-[11px] text-stone-500">
+              <p className="text-[11px] text-jenaka-muted">
                 {qrisSimulatedSuccess
                   ? "✓ Simulasi pembayaran sukses terverifikasi."
                   : "Menunggu kasir menekan tombol simulasi sukses di bawah..."}
@@ -231,7 +231,7 @@ export default function PaymentCheckoutModal({
                 className={`w-full py-2.5 px-4 rounded-lg font-bold text-xs transition-all flex items-center justify-center gap-2 ${
                   qrisSimulatedSuccess
                     ? "bg-emerald-600 text-white"
-                    : "bg-[#EFEAE2] border border-stone-400 text-stone-800 hover:bg-stone-300"
+                    : "bg-jenaka-navy/10 border border-jenaka-navy/20 text-jenaka-navy hover:bg-jenaka-navy/20"
                 }`}
               >
                 <Check className="w-4 h-4" />
@@ -246,13 +246,13 @@ export default function PaymentCheckoutModal({
         </div>
 
         {/* Footer */}
-        <div className="bg-[#EFEAE2] border-t-2 border-stone-800 p-4 flex items-center justify-between text-xs">
-          <label className="flex items-center gap-2 cursor-pointer font-bold text-stone-700">
+        <div className="bg-jenaka-bg/70 border-t border-jenaka-border p-4 flex items-center justify-between text-xs">
+          <label className="flex items-center gap-2 cursor-pointer font-bold text-jenaka-muted hover:text-jenaka-charcoal">
             <input
               type="checkbox"
               checked={printReceipt}
               onChange={(e) => setPrintReceipt(e.target.checked)}
-              className="w-4 h-4 rounded text-stone-800 focus:ring-stone-800"
+              className="w-4 h-4 rounded border-jenaka-border text-jenaka-navy focus:ring-jenaka-navy accent-jenaka-navy"
             />
             <span>Digital Receipt</span>
           </label>
@@ -262,7 +262,7 @@ export default function PaymentCheckoutModal({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-4 py-2.5 bg-white border border-stone-400 hover:border-stone-800 rounded-lg font-bold text-stone-800 transition-colors"
+              className="px-4 py-2.5 bg-white border border-jenaka-border hover:bg-jenaka-bg rounded-lg font-bold text-jenaka-muted hover:text-jenaka-charcoal transition-colors"
             >
               Cancel
             </button>
@@ -274,7 +274,7 @@ export default function PaymentCheckoutModal({
                 (paymentMethod === "CASH" && !isCashSufficient) ||
                 (paymentMethod === "QRIS" && !qrisSimulatedSuccess)
               }
-              className="px-6 py-2.5 bg-[#2B2B2B] hover:bg-black text-white font-bold rounded-lg transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-6 py-2.5 bg-jenaka-orange hover:bg-jenaka-orange-hover text-white font-bold rounded-lg transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting ? "Menyimpan Transaksi..." : "Confirm & Complete Payment"}
             </button>

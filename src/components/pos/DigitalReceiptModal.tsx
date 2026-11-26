@@ -41,86 +41,86 @@ export default function DigitalReceiptModal({ receipt, onClose }: DigitalReceipt
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-white border-2 border-stone-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl my-8">
+      <div className="bg-jenaka-surface border border-jenaka-border rounded-2xl w-full max-w-md overflow-hidden shadow-2xl my-8">
         {/* Modal Header */}
-        <div className="bg-[#FAF6F0] border-b border-stone-300 p-4 flex items-center justify-between print:hidden">
+        <div className="bg-jenaka-bg/70 border-b border-jenaka-border p-4 flex items-center justify-between print:hidden">
           <div className="flex items-center gap-2 text-emerald-700">
             <CheckCircle className="w-5 h-5 text-emerald-600" />
-            <span className="font-extrabold text-sm text-stone-900">Pembayaran Berhasil</span>
+            <span className="font-extrabold text-sm text-jenaka-navy">Pembayaran Berhasil</span>
           </div>
           <button
             onClick={onClose}
-            className="p-1 hover:bg-stone-200 rounded text-stone-600 transition-colors"
+            className="p-1 hover:bg-jenaka-navy/10 rounded-lg text-jenaka-muted hover:text-jenaka-navy transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Receipt Printable Container */}
-        <div className="p-6 font-mono text-xs text-stone-900 space-y-4 print:p-0">
+        <div className="p-6 font-mono text-xs text-jenaka-charcoal space-y-4 print:p-0">
           {/* Header Struk */}
-          <div className="text-center space-y-1 border-b border-dashed border-stone-400 pb-4">
-            <div className="w-12 h-12 mx-auto bg-stone-50 border border-stone-300 rounded-xl flex items-center justify-center mb-1 overflow-hidden p-1 shadow-2xs">
+          <div className="text-center space-y-1 border-b border-dashed border-jenaka-border pb-4">
+            <div className="w-12 h-12 mx-auto bg-white border border-jenaka-border rounded-xl flex items-center justify-center mb-1 overflow-hidden p-1 shadow-2xs">
               <img
                 src="/images/brand/logo-jenaka.png"
                 alt="Jenaka Coffee Logo"
                 className="w-full h-full object-contain"
               />
             </div>
-            <h2 className="font-extrabold text-base tracking-wider uppercase font-sans">
+            <h2 className="font-black text-base tracking-wider uppercase font-sans text-jenaka-navy">
               Jenaka Coffee
             </h2>
-            <p className="text-[10px] text-stone-600 font-sans uppercase tracking-widest font-bold">
+            <p className="text-[10px] text-jenaka-orange font-sans uppercase tracking-widest font-bold">
               House of Taste
             </p>
-            <p className="text-[10px] text-stone-500 font-sans">
+            <p className="text-[10px] text-jenaka-muted font-sans">
               Sistem Kasir & Kitchen Display System
             </p>
           </div>
 
           {/* Meta Transaksi */}
-          <div className="space-y-1 text-[11px] border-b border-dashed border-stone-300 pb-3">
+          <div className="space-y-1 text-[11px] border-b border-dashed border-jenaka-border pb-3">
             <div className="flex justify-between">
-              <span className="text-stone-500">No. Tiket:</span>
-              <span className="font-bold">{receipt.ticketNumber}</span>
+              <span className="text-jenaka-muted">No. Tiket:</span>
+              <span className="font-bold text-jenaka-navy">{receipt.ticketNumber}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-stone-500">Waktu:</span>
+              <span className="text-jenaka-muted">Waktu:</span>
               <span>{receipt.createdAt}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-stone-500">Kasir:</span>
+              <span className="text-jenaka-muted">Kasir:</span>
               <span>{receipt.cashierName}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-stone-500">Pelanggan:</span>
-              <span className="font-bold">{receipt.customerName}</span>
+              <span className="text-jenaka-muted">Pelanggan:</span>
+              <span className="font-bold text-jenaka-charcoal">{receipt.customerName}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-stone-500">Tipe Pesanan:</span>
-              <span className="font-bold uppercase px-1.5 py-0.2 bg-stone-100 border border-stone-300 rounded">
+              <span className="text-jenaka-muted">Tipe Pesanan:</span>
+              <span className="font-bold uppercase px-1.5 py-0.5 bg-jenaka-navy/10 border border-jenaka-navy/20 text-jenaka-navy rounded text-[10px]">
                 {receipt.orderType === "DINE_IN" ? "Dine-in" : "Takeaway"}
               </span>
             </div>
           </div>
 
           {/* Rincian Item */}
-          <div className="space-y-3 border-b border-dashed border-stone-400 pb-4">
+          <div className="space-y-3 border-b border-dashed border-jenaka-border pb-4">
             {receipt.items.map((item, idx) => (
               <div key={idx} className="space-y-0.5">
                 <div className="flex justify-between font-bold">
-                  <span>
+                  <span className="text-jenaka-navy">
                     {item.quantity}x {item.productName}
                     {!isFoodOrSnack({ product_name: item.productName }) && ` (${item.size})`}
                   </span>
                   <span>{formatRupiah(item.subtotalPrice)}</span>
                 </div>
-                <div className="text-[10px] text-stone-500 pl-4 font-sans">
+                <div className="text-[10px] text-jenaka-muted pl-4 font-sans">
                   {!isFoodOrSnack({ product_name: item.productName }) && (
                     <span>Gula: {item.sugarLevel} · Es: {item.iceLevel}</span>
                   )}
                   {item.specialNotes && (
-                    <span className="block text-stone-600 italic">
+                    <span className="block text-jenaka-charcoal italic">
                       Catatan: {item.specialNotes}
                     </span>
                   )}
@@ -130,16 +130,16 @@ export default function DigitalReceiptModal({ receipt, onClose }: DigitalReceipt
           </div>
 
           {/* Perhitungan Biaya */}
-          <div className="space-y-1.5 text-xs pt-1 border-b border-dashed border-stone-400 pb-4">
-            <div className="flex justify-between text-stone-600">
+          <div className="space-y-1.5 text-xs pt-1 border-b border-dashed border-jenaka-border pb-4">
+            <div className="flex justify-between text-jenaka-muted">
               <span>Subtotal:</span>
               <span>{formatRupiah(receipt.subtotal)}</span>
             </div>
-            <div className="flex justify-between text-stone-600">
+            <div className="flex justify-between text-jenaka-muted">
               <span>Pajak PB1 (10%):</span>
               <span>{formatRupiah(receipt.taxAmount)}</span>
             </div>
-            <div className="flex justify-between font-extrabold text-sm pt-1 border-t border-stone-200">
+            <div className="flex justify-between font-black text-sm pt-1 border-t border-jenaka-border text-jenaka-navy">
               <span>Grand Total:</span>
               <span>{formatRupiah(receipt.grandTotal)}</span>
             </div>
@@ -148,42 +148,42 @@ export default function DigitalReceiptModal({ receipt, onClose }: DigitalReceipt
           {/* Informasi Pembayaran */}
           <div className="space-y-1 text-xs">
             <div className="flex justify-between">
-              <span className="text-stone-500">Metode Bayar:</span>
-              <span className="font-bold">
+              <span className="text-jenaka-muted">Metode Bayar:</span>
+              <span className="font-bold text-jenaka-navy">
                 {receipt.paymentMethod === "CASH" ? "Tunai (Cash)" : "QRIS (Demo Simulasi)"}
               </span>
             </div>
             {receipt.paymentMethod === "CASH" ? (
               <>
-                <div className="flex justify-between text-stone-600">
+                <div className="flex justify-between text-jenaka-muted">
                   <span>Uang Diterima:</span>
                   <span>{formatRupiah(receipt.cashReceived)}</span>
                 </div>
-                <div className="flex justify-between font-bold text-stone-900">
+                <div className="flex justify-between font-bold text-jenaka-navy">
                   <span>Kembalian:</span>
                   <span>{formatRupiah(receipt.changeGiven)}</span>
                 </div>
               </>
             ) : (
-              <div className="p-2 bg-amber-50 border border-dashed border-amber-400 rounded text-[10px] text-amber-800 text-center font-sans font-bold">
+              <div className="p-2 bg-jenaka-orange-50 border border-dashed border-jenaka-orange/30 rounded text-[10px] text-jenaka-orange-hover text-center font-sans font-bold">
                 SIMULASI PEMBAYARAN — BUKAN QRIS AKTUAL
               </div>
             )}
           </div>
 
           {/* Footer Struk */}
-          <div className="text-center pt-4 border-t border-dashed border-stone-300 text-[10px] text-stone-500 font-sans">
+          <div className="text-center pt-4 border-t border-dashed border-jenaka-border text-[10px] text-jenaka-muted font-sans">
             <p>Terima kasih atas kunjungan Anda!</p>
-            <p>Jenaka Coffee — House of Taste</p>
+            <p className="font-bold text-jenaka-navy">Jenaka Coffee — House of Taste</p>
           </div>
         </div>
 
         {/* Modal Action Buttons */}
-        <div className="p-4 bg-[#FAF6F0] border-t border-stone-300 flex items-center justify-end gap-3 print:hidden">
+        <div className="p-4 bg-jenaka-bg/70 border-t border-jenaka-border flex items-center justify-end gap-3 print:hidden">
           <button
             type="button"
             onClick={handlePrint}
-            className="flex items-center gap-1.5 px-4 py-2.5 bg-white border border-stone-400 hover:border-stone-800 rounded-lg text-xs font-bold text-stone-800 transition-colors shadow-xs"
+            className="flex items-center gap-1.5 px-4 py-2.5 bg-white border border-jenaka-border hover:bg-jenaka-bg rounded-lg text-xs font-bold text-jenaka-navy transition-colors shadow-xs"
           >
             <Printer className="w-4 h-4" />
             <span>Simpan / Cetak PDF</span>
@@ -191,7 +191,7 @@ export default function DigitalReceiptModal({ receipt, onClose }: DigitalReceipt
           <button
             type="button"
             onClick={onClose}
-            className="px-6 py-2.5 bg-[#2B2B2B] hover:bg-black text-white font-bold text-xs rounded-lg transition-colors shadow-sm"
+            className="px-6 py-2.5 bg-jenaka-navy hover:bg-jenaka-navy-hover text-white font-bold text-xs rounded-lg transition-colors shadow-sm"
           >
             Selesai / Pesanan Baru
           </button>

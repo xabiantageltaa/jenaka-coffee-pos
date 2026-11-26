@@ -448,13 +448,13 @@ export default function AdminDashboardPage() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#FAF6F0] text-stone-900 font-sans">
+    <div className="flex min-h-screen bg-jenaka-bg text-jenaka-charcoal font-sans">
       {/* 1. SIDEBAR KIRI */}
-      <aside className="w-64 bg-[#EFEAE2] border-r border-stone-300 flex flex-col justify-between shrink-0">
+      <aside className="w-64 bg-jenaka-surface border-r border-jenaka-border flex flex-col justify-between shrink-0 shadow-xs">
         <div>
           {/* Brand Header */}
-          <div className="p-4 border-b border-stone-300 flex items-center gap-3 bg-white/40">
-            <div className="w-10 h-10 bg-[#EFE9E0] border border-stone-800 rounded-lg flex items-center justify-center overflow-hidden p-1 shadow-xs shrink-0">
+          <div className="p-4 border-b border-jenaka-border flex items-center gap-3 bg-jenaka-bg/50">
+            <div className="w-10 h-10 bg-white border border-jenaka-border rounded-xl flex items-center justify-center overflow-hidden p-1 shadow-2xs shrink-0">
               <img
                 src="/images/brand/logo-jenaka.png"
                 alt="Jenaka Logo"
@@ -462,34 +462,34 @@ export default function AdminDashboardPage() {
               />
             </div>
             <div>
-              <h1 className="text-xs font-black uppercase tracking-wider text-stone-900 leading-tight">
+              <h1 className="text-xs font-black uppercase tracking-wider text-jenaka-navy leading-tight">
                 Jenaka Coffee
               </h1>
-              <p className="text-[10px] text-stone-500 font-semibold">House of Taste</p>
+              <p className="text-[10px] text-jenaka-orange font-bold">House of Taste</p>
             </div>
           </div>
 
           {/* Admin Profile Header */}
-          <div className="p-5 border-b border-stone-300 flex items-center gap-3">
-            <div className="w-12 h-12 bg-stone-800 text-amber-50 rounded-lg flex items-center justify-center font-bold text-sm tracking-wider">
+          <div className="p-5 border-b border-jenaka-border flex items-center gap-3 bg-jenaka-surface">
+            <div className="w-12 h-12 bg-jenaka-navy text-white rounded-xl flex items-center justify-center font-bold text-sm tracking-wider shadow-xs">
               {currentUser?.full_name ? currentUser.full_name.substring(0, 2).toUpperCase() : "AVT"}
             </div>
             <div>
-              <h2 className="font-bold text-stone-900 text-sm leading-tight">
+              <h2 className="font-bold text-jenaka-navy text-sm leading-tight">
                 {currentUser?.full_name || "Admin Jenaka"}
               </h2>
-              <span className="inline-block mt-1 px-2 py-0.5 bg-stone-800 text-white text-[10px] font-extrabold tracking-wider rounded">
+              <span className="inline-block mt-1 px-2.5 py-0.5 bg-jenaka-navy/10 text-jenaka-navy border border-jenaka-navy/20 text-[10px] font-black tracking-wider rounded-md">
                 ADMIN
               </span>
             </div>
           </div>
 
           {/* System Status Indicators */}
-          <div className="p-4 border-b border-stone-300">
-            <p className="text-[11px] font-bold text-stone-500 uppercase tracking-wider mb-2">
+          <div className="p-4 border-b border-jenaka-border">
+            <p className="text-[11px] font-bold text-jenaka-muted uppercase tracking-wider mb-2">
               System Status
             </p>
-            <div className="space-y-1.5 text-xs text-stone-700">
+            <div className="space-y-1.5 text-xs text-jenaka-charcoal font-medium">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
                 <span>Database: Connected</span>
@@ -506,8 +506,8 @@ export default function AdminDashboardPage() {
           </div>
 
           {/* Navigation Links */}
-          <div className="p-4 border-b border-stone-300 space-y-1">
-            <p className="text-[11px] font-bold text-stone-500 uppercase tracking-wider mb-2">
+          <div className="p-4 border-b border-jenaka-border space-y-1">
+            <p className="text-[11px] font-bold text-jenaka-muted uppercase tracking-wider mb-2">
               Navigation
             </p>
             <button
@@ -515,10 +515,10 @@ export default function AdminDashboardPage() {
                 setActiveTab("analytics");
                 document.getElementById("daily-kpis")?.scrollIntoView({ behavior: "smooth" });
               }}
-              className={`w-full text-left px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${
+              className={`w-full text-left px-3 py-2 rounded-xl text-sm font-bold transition-all ${
                 activeTab === "analytics"
-                  ? "bg-stone-800 text-white"
-                  : "text-stone-700 hover:bg-stone-200"
+                  ? "bg-jenaka-navy text-white shadow-xs"
+                  : "text-jenaka-charcoal hover:bg-jenaka-bg hover:text-jenaka-navy"
               }`}
             >
               Analytics (KPI Harian)
@@ -528,10 +528,10 @@ export default function AdminDashboardPage() {
                 setActiveTab("products");
                 document.getElementById("product-catalog")?.scrollIntoView({ behavior: "smooth" });
               }}
-              className={`w-full text-left px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${
+              className={`w-full text-left px-3 py-2 rounded-xl text-sm font-bold transition-all ${
                 activeTab === "products"
-                  ? "bg-stone-800 text-white"
-                  : "text-stone-700 hover:bg-stone-200"
+                  ? "bg-jenaka-navy text-white shadow-xs"
+                  : "text-jenaka-charcoal hover:bg-jenaka-bg hover:text-jenaka-navy"
               }`}
             >
               Product Catalog
@@ -541,10 +541,10 @@ export default function AdminDashboardPage() {
                 setActiveTab("users");
                 document.getElementById("user-management")?.scrollIntoView({ behavior: "smooth" });
               }}
-              className={`w-full text-left px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${
+              className={`w-full text-left px-3 py-2 rounded-xl text-sm font-bold transition-all ${
                 activeTab === "users"
-                  ? "bg-stone-800 text-white"
-                  : "text-stone-700 hover:bg-stone-200"
+                  ? "bg-jenaka-navy text-white shadow-xs"
+                  : "text-jenaka-charcoal hover:bg-jenaka-bg hover:text-jenaka-navy"
               }`}
             >
               User Management
@@ -554,10 +554,10 @@ export default function AdminDashboardPage() {
                 setActiveTab("orders");
                 document.getElementById("order-history")?.scrollIntoView({ behavior: "smooth" });
               }}
-              className={`w-full text-left px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${
+              className={`w-full text-left px-3 py-2 rounded-xl text-sm font-bold transition-all ${
                 activeTab === "orders"
-                  ? "bg-stone-800 text-white"
-                  : "text-stone-700 hover:bg-stone-200"
+                  ? "bg-jenaka-navy text-white shadow-xs"
+                  : "text-jenaka-charcoal hover:bg-jenaka-bg hover:text-jenaka-navy"
               }`}
             >
               Order History
@@ -566,37 +566,37 @@ export default function AdminDashboardPage() {
 
           {/* Shortcuts (Disetujui OD-03) */}
           <div className="p-4 space-y-2">
-            <p className="text-[11px] font-bold text-stone-500 uppercase tracking-wider mb-2">
+            <p className="text-[11px] font-bold text-jenaka-muted uppercase tracking-wider mb-2">
               Shortcuts
             </p>
             <Link
               href="/pos"
-              className="flex items-center justify-between p-2.5 bg-white border border-stone-300 rounded-lg text-xs font-bold text-stone-800 hover:border-stone-800 hover:shadow-xs transition-all"
+              className="flex items-center justify-between p-2.5 bg-white border border-jenaka-border hover:border-jenaka-navy/40 hover:bg-jenaka-bg/50 rounded-xl text-xs font-bold text-jenaka-navy shadow-2xs transition-all"
             >
               <div className="flex items-center gap-2">
-                <Store className="w-4 h-4 text-stone-700" />
+                <Store className="w-4 h-4 text-jenaka-navy" />
                 <span>Open POS</span>
               </div>
-              <span className="text-[10px] text-stone-500 font-normal">/pos</span>
+              <span className="text-[10px] text-jenaka-muted font-normal">/pos</span>
             </Link>
             <Link
               href="/kds"
-              className="flex items-center justify-between p-2.5 bg-white border border-stone-300 rounded-lg text-xs font-bold text-stone-800 hover:border-stone-800 hover:shadow-xs transition-all"
+              className="flex items-center justify-between p-2.5 bg-white border border-jenaka-border hover:border-jenaka-navy/40 hover:bg-jenaka-bg/50 rounded-xl text-xs font-bold text-jenaka-navy shadow-2xs transition-all"
             >
               <div className="flex items-center gap-2">
-                <MonitorCheck className="w-4 h-4 text-stone-700" />
+                <MonitorCheck className="w-4 h-4 text-jenaka-navy" />
                 <span>Open KDS</span>
               </div>
-              <span className="text-[10px] text-stone-500 font-normal">/kds</span>
+              <span className="text-[10px] text-jenaka-muted font-normal">/kds</span>
             </Link>
           </div>
         </div>
 
         {/* Logout Button */}
-        <div className="p-4 border-t border-stone-300">
+        <div className="p-4 border-t border-jenaka-border">
           <button
             onClick={handleLogout}
-            className="w-full flex items-center justify-center gap-2 p-2.5 bg-white border border-stone-300 hover:bg-red-50 hover:border-red-300 hover:text-red-700 rounded-lg text-xs font-bold text-stone-700 transition-colors"
+            className="w-full flex items-center justify-center gap-2 p-2.5 bg-white border border-jenaka-border hover:bg-red-50 hover:border-red-300 hover:text-jenaka-red rounded-xl text-xs font-bold text-jenaka-muted transition-colors"
           >
             <LogOut className="w-4 h-4" />
             <span>Logout</span>
@@ -607,9 +607,9 @@ export default function AdminDashboardPage() {
       {/* 2. MAIN CONTENT AREA */}
       <div className="flex-1 flex flex-col min-w-0 overflow-y-auto">
         {/* Top Header */}
-        <header className="bg-white border-b border-stone-300 px-8 py-4 flex items-center justify-between sticky top-0 z-10 shadow-xs">
+        <header className="bg-jenaka-surface border-b border-jenaka-border px-8 py-4 flex items-center justify-between sticky top-0 z-10 shadow-xs">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-[#EFE9E0] border border-stone-800 rounded-lg flex items-center justify-center overflow-hidden p-1 shadow-xs">
+            <div className="w-10 h-10 bg-white border border-jenaka-border rounded-xl flex items-center justify-center overflow-hidden p-1 shadow-2xs">
               <img
                 src="/images/brand/logo-jenaka.png"
                 alt="Jenaka Logo"
@@ -617,19 +617,19 @@ export default function AdminDashboardPage() {
               />
             </div>
             <div>
-              <h1 className="text-lg font-extrabold uppercase tracking-wide text-stone-900 leading-none">
+              <h1 className="text-lg font-black uppercase tracking-wide text-jenaka-navy leading-none">
                 Jenaka Coffee House of Taste
               </h1>
-              <p className="text-xs text-stone-500 font-medium mt-1">Admin Dashboard</p>
+              <p className="text-xs text-jenaka-orange font-bold mt-1">Admin Dashboard</p>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 px-3 py-1.5 bg-[#FAF6F0] border border-stone-300 rounded-md text-xs font-semibold text-stone-700">
-              <Clock className="w-3.5 h-3.5 text-stone-500" />
+            <div className="flex items-center gap-2 px-3 py-1.5 bg-jenaka-bg/60 border border-jenaka-border rounded-lg text-xs font-semibold text-jenaka-charcoal">
+              <Clock className="w-3.5 h-3.5 text-jenaka-muted" />
               <span>{currentTimeStr || "Loading waktu..."}</span>
             </div>
-            <span className="px-2.5 py-1 bg-stone-900 text-white text-xs font-bold rounded">
+            <span className="px-2.5 py-1 bg-jenaka-navy text-white text-xs font-black tracking-wider rounded-lg shadow-xs">
               ADMIN
             </span>
           </div>
@@ -654,62 +654,62 @@ export default function AdminDashboardPage() {
           {/* SECTION 1: DAILY KPIS */}
           <section id="daily-kpis" className="space-y-4">
             <div className="flex items-center gap-3">
-              <h2 className="text-base font-extrabold text-stone-800 tracking-wide">
+              <h2 className="text-base font-black text-jenaka-navy tracking-wide">
                 Daily KPIs — {currentTimeStr ? currentTimeStr.split(",")[1]?.trim() || "Hari Ini" : "Hari Ini"}
               </h2>
-              <div className="flex-1 border-t-2 border-dashed border-stone-300"></div>
+              <div className="flex-1 border-t border-dashed border-jenaka-border"></div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               {/* Card 1: Total Revenue */}
-              <div className="bg-[#EFEAE2] border-2 border-stone-800 rounded-2xl p-5 shadow-xs flex items-center gap-4">
-                <div className="w-14 h-14 bg-white border border-stone-400 rounded-xl flex items-center justify-center shrink-0">
-                  <TrendingUp className="w-7 h-7 text-stone-800" />
+              <div className="bg-jenaka-surface border border-jenaka-border rounded-2xl p-5 shadow-xs flex items-center gap-4 hover:border-jenaka-navy/30 transition-all">
+                <div className="w-14 h-14 bg-jenaka-navy/5 border border-jenaka-navy/15 rounded-xl flex items-center justify-center shrink-0">
+                  <TrendingUp className="w-7 h-7 text-jenaka-navy" />
                 </div>
                 <div>
-                  <p className="text-[11px] font-bold text-stone-600 uppercase tracking-wider">
+                  <p className="text-[11px] font-bold text-jenaka-muted uppercase tracking-wider">
                     Total Revenue
                   </p>
-                  <p className="text-2xl font-black text-stone-900 mt-0.5">
+                  <p className="text-2xl font-black text-jenaka-navy mt-0.5">
                     {formatRupiah(kpiData.totalRevenue)}
                   </p>
-                  <p className="text-xs text-stone-500 mt-1">
+                  <p className="text-xs text-jenaka-muted mt-1">
                     {kpiData.settledCount} settled transactions
                   </p>
                 </div>
               </div>
 
               {/* Card 2: Total Orders */}
-              <div className="bg-[#EFEAE2] border-2 border-stone-800 rounded-2xl p-5 shadow-xs flex items-center gap-4">
-                <div className="w-14 h-14 bg-white border border-stone-400 rounded-xl flex items-center justify-center shrink-0">
-                  <ShoppingBag className="w-7 h-7 text-stone-800" />
+              <div className="bg-jenaka-surface border border-jenaka-border rounded-2xl p-5 shadow-xs flex items-center gap-4 hover:border-jenaka-navy/30 transition-all">
+                <div className="w-14 h-14 bg-jenaka-navy/5 border border-jenaka-navy/15 rounded-xl flex items-center justify-center shrink-0">
+                  <ShoppingBag className="w-7 h-7 text-jenaka-navy" />
                 </div>
                 <div>
-                  <p className="text-[11px] font-bold text-stone-600 uppercase tracking-wider">
+                  <p className="text-[11px] font-bold text-jenaka-muted uppercase tracking-wider">
                     Total Orders
                   </p>
-                  <p className="text-2xl font-black text-stone-900 mt-0.5">
+                  <p className="text-2xl font-black text-jenaka-navy mt-0.5">
                     {kpiData.totalOrders}
                   </p>
-                  <p className="text-xs text-stone-500 mt-1">
+                  <p className="text-xs text-jenaka-muted mt-1">
                     Dine-in: {kpiData.dineInOrders} · Takeaway: {kpiData.takeawayOrders}
                   </p>
                 </div>
               </div>
 
               {/* Card 3: Top Product */}
-              <div className="bg-[#EFEAE2] border-2 border-stone-800 rounded-2xl p-5 shadow-xs flex items-center gap-4">
-                <div className="w-14 h-14 bg-white border border-stone-400 rounded-xl flex items-center justify-center shrink-0">
-                  <Award className="w-7 h-7 text-stone-800" />
+              <div className="bg-jenaka-surface border border-jenaka-border rounded-2xl p-5 shadow-xs flex items-center gap-4 hover:border-jenaka-orange/30 transition-all">
+                <div className="w-14 h-14 bg-jenaka-orange-50 border border-jenaka-orange/20 rounded-xl flex items-center justify-center shrink-0">
+                  <Award className="w-7 h-7 text-jenaka-orange" />
                 </div>
                 <div>
-                  <p className="text-[11px] font-bold text-stone-600 uppercase tracking-wider">
+                  <p className="text-[11px] font-bold text-jenaka-muted uppercase tracking-wider">
                     Top Product
                   </p>
-                  <p className="text-xl font-black text-stone-900 mt-0.5 truncate max-w-[200px]">
+                  <p className="text-xl font-black text-jenaka-navy mt-0.5 truncate max-w-[200px]">
                     {kpiData.topProductName}
                   </p>
-                  <p className="text-xs text-stone-500 mt-1">
+                  <p className="text-xs text-jenaka-muted mt-1">
                     {kpiData.topProductCount} orders today
                   </p>
                 </div>
@@ -721,15 +721,15 @@ export default function AdminDashboardPage() {
           <section id="product-catalog" className="space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3 flex-1 mr-4">
-                <h2 className="text-base font-extrabold text-stone-800 tracking-wide whitespace-nowrap">
+                <h2 className="text-base font-black text-jenaka-navy tracking-wide whitespace-nowrap">
                   Product Catalog
                 </h2>
-                <div className="w-full border-t-2 border-dashed border-stone-300"></div>
+                <div className="w-full border-t border-dashed border-jenaka-border"></div>
               </div>
 
               <button
                 onClick={openAddProductModal}
-                className="px-4 py-2 bg-[#2B2B2B] hover:bg-black text-white text-xs font-bold rounded-lg flex items-center gap-1.5 shadow-sm transition-colors shrink-0"
+                className="px-4 py-2 bg-jenaka-navy hover:bg-jenaka-navy-hover text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-sm transition-colors shrink-0"
               >
                 <Plus className="w-4 h-4" />
                 <span>+ Add New Product</span>
@@ -737,10 +737,10 @@ export default function AdminDashboardPage() {
             </div>
 
             {/* Table */}
-            <div className="bg-white border-2 border-stone-800 rounded-2xl overflow-hidden shadow-xs">
+            <div className="bg-jenaka-surface border border-jenaka-border rounded-2xl overflow-hidden shadow-xs">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#EFEAE2] border-b-2 border-stone-800 text-stone-700 font-extrabold tracking-wider uppercase text-[11px]">
+                  <thead className="bg-jenaka-bg/70 border-b border-jenaka-border text-jenaka-navy font-black tracking-wider uppercase text-[11px]">
                     <tr>
                       <th className="py-3.5 px-4">Product Name</th>
                       <th className="py-3.5 px-4">Category</th>
@@ -751,39 +751,39 @@ export default function AdminDashboardPage() {
                       <th className="py-3.5 px-4 text-center">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-stone-200">
+                  <tbody className="divide-y divide-jenaka-border/60">
                     {loading ? (
                       <tr>
-                        <td colSpan={7} className="py-8 text-center text-stone-500">
+                        <td colSpan={7} className="py-8 text-center text-jenaka-muted font-medium">
                           Memuat data produk dari Supabase...
                         </td>
                       </tr>
                     ) : products.length === 0 ? (
                       <tr>
-                        <td colSpan={7} className="py-8 text-center text-stone-500">
+                        <td colSpan={7} className="py-8 text-center text-jenaka-muted font-medium">
                           Belum ada produk di database. Klik tombol "+ Add New Product" untuk menambahkan.
                         </td>
                       </tr>
                     ) : (
                       products.map((prod) => (
-                        <tr key={prod.product_id} className="hover:bg-stone-50 transition-colors">
-                          <td className="py-3.5 px-4 font-bold text-stone-900">
+                        <tr key={prod.product_id} className="hover:bg-jenaka-bg/40 transition-colors">
+                          <td className="py-3.5 px-4 font-bold text-jenaka-navy">
                             <div className="flex items-center gap-3">
                               {getProductImageUrl(prod) ? (
                                 <img
                                   src={getProductImageUrl(prod)!}
                                   alt={prod.product_name}
-                                  className="w-10 h-10 rounded-lg object-cover border border-stone-300 shrink-0"
+                                  className="w-10 h-10 rounded-lg object-cover border border-jenaka-border shrink-0"
                                 />
                               ) : (
-                                <div className="w-10 h-10 rounded-lg bg-[#EFEAE2] border border-stone-300 flex items-center justify-center shrink-0">
-                                  <Coffee className="w-5 h-5 text-stone-700" />
+                                <div className="w-10 h-10 rounded-lg bg-jenaka-bg border border-jenaka-border flex items-center justify-center shrink-0">
+                                  <Coffee className="w-5 h-5 text-jenaka-navy" />
                                 </div>
                               )}
                               <div>
                                 <div>{prod.product_name}</div>
                                 {prod.description && (
-                                  <div className="text-[10px] text-stone-500 font-normal truncate max-w-xs">
+                                  <div className="text-[10px] text-jenaka-muted font-normal truncate max-w-xs">
                                     {prod.description}
                                   </div>
                                 )}
@@ -791,35 +791,35 @@ export default function AdminDashboardPage() {
                             </div>
                           </td>
                           <td className="py-3.5 px-4">
-                            <span className="px-2.5 py-1 bg-stone-100 border border-stone-300 rounded-md font-medium text-stone-700 text-[11px]">
+                            <span className="px-2.5 py-1 bg-jenaka-bg/80 border border-jenaka-border rounded-lg font-bold text-jenaka-navy text-[11px]">
                               {prod.category?.category_name || "Uncategorized"}
                             </span>
                           </td>
-                          <td className="py-3.5 px-4 font-semibold text-stone-800">
+                          <td className="py-3.5 px-4 font-bold text-jenaka-charcoal">
                             {formatRupiah(prod.price_regular)}
                           </td>
-                          <td className="py-3.5 px-4 font-semibold text-stone-800">
+                          <td className="py-3.5 px-4 font-bold text-jenaka-charcoal">
                             {prod.is_regular_only ? (
-                              <span className="text-stone-400">—</span>
+                              <span className="text-jenaka-muted/50">—</span>
                             ) : (
                               formatRupiah(prod.price_large)
                             )}
                           </td>
                           <td className="py-3.5 px-4 text-center">
                             {prod.is_regular_only ? (
-                              <div className="w-5 h-5 mx-auto bg-stone-800 text-white rounded flex items-center justify-center">
+                              <div className="w-5 h-5 mx-auto bg-jenaka-navy text-white rounded-md flex items-center justify-center">
                                 <Check className="w-3.5 h-3.5" />
                               </div>
                             ) : (
-                              <div className="w-5 h-5 mx-auto border border-stone-300 rounded"></div>
+                              <div className="w-5 h-5 mx-auto border border-jenaka-border rounded-md"></div>
                             )}
                           </td>
                           <td className="py-3.5 px-4 text-center">
                             <span
                               className={`px-2.5 py-1 rounded-md text-[11px] font-bold ${
                                 prod.is_available
-                                  ? "bg-stone-800 text-white"
-                                  : "bg-stone-200 text-stone-500 border border-stone-300"
+                                  ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                  : "bg-stone-100 text-jenaka-muted border border-jenaka-border"
                               }`}
                             >
                               {prod.is_available ? "Active" : "Off"}
@@ -829,13 +829,13 @@ export default function AdminDashboardPage() {
                             <div className="inline-flex items-center gap-2">
                               <button
                                 onClick={() => openEditProductModal(prod)}
-                                className="px-3 py-1 bg-white border border-stone-400 hover:border-stone-800 rounded font-semibold text-stone-800 transition-colors"
+                                className="px-3 py-1 bg-white border border-jenaka-border hover:border-jenaka-navy/40 hover:text-jenaka-navy rounded-lg font-bold text-jenaka-charcoal transition-colors"
                               >
                                 Edit
                               </button>
                               <button
                                 onClick={() => handleToggleProduct(prod)}
-                                className="px-3 py-1 bg-white border border-dashed border-stone-400 hover:border-stone-800 rounded font-semibold text-stone-700 transition-colors"
+                                className="px-3 py-1 bg-white border border-dashed border-jenaka-border hover:border-jenaka-navy/40 hover:text-jenaka-navy rounded-lg font-bold text-jenaka-muted transition-colors"
                               >
                                 Toggle
                               </button>
@@ -854,21 +854,21 @@ export default function AdminDashboardPage() {
           <section id="order-history" className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3 flex-1 mr-4">
-                <h2 className="text-base font-extrabold text-stone-800 tracking-wide whitespace-nowrap">
+                <h2 className="text-base font-black text-jenaka-navy tracking-wide whitespace-nowrap">
                   Order History (Riwayat Transaksi)
                 </h2>
-                <div className="w-full border-t-2 border-dashed border-stone-300"></div>
+                <div className="w-full border-t border-dashed border-jenaka-border"></div>
               </div>
 
               {/* Filter Tabs */}
-              <div className="flex items-center gap-1.5 bg-[#EFEAE2] p-1 border border-stone-300 rounded-xl shrink-0">
+              <div className="flex items-center gap-1.5 bg-jenaka-surface p-1 border border-jenaka-border rounded-xl shrink-0">
                 <button
                   type="button"
                   onClick={() => setHistoryFilter("TODAY")}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                     historyFilter === "TODAY"
-                      ? "bg-stone-900 text-white shadow-2xs"
-                      : "text-stone-700 hover:text-stone-900"
+                      ? "bg-jenaka-navy text-white shadow-2xs"
+                      : "text-jenaka-muted hover:text-jenaka-navy"
                   }`}
                 >
                   Hari Ini
@@ -878,8 +878,8 @@ export default function AdminDashboardPage() {
                   onClick={() => setHistoryFilter("WEEK")}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                     historyFilter === "WEEK"
-                      ? "bg-stone-900 text-white shadow-2xs"
-                      : "text-stone-700 hover:text-stone-900"
+                      ? "bg-jenaka-navy text-white shadow-2xs"
+                      : "text-jenaka-muted hover:text-jenaka-navy"
                   }`}
                 >
                   7 Hari Terakhir
@@ -889,8 +889,8 @@ export default function AdminDashboardPage() {
                   onClick={() => setHistoryFilter("ALL")}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                     historyFilter === "ALL"
-                      ? "bg-stone-900 text-white shadow-2xs"
-                      : "text-stone-700 hover:text-stone-900"
+                      ? "bg-jenaka-navy text-white shadow-2xs"
+                      : "text-jenaka-muted hover:text-jenaka-navy"
                   }`}
                 >
                   Semua
@@ -901,17 +901,17 @@ export default function AdminDashboardPage() {
             {/* Search Bar for History */}
             <div className="flex items-center justify-between gap-4">
               <div className="relative w-full max-w-sm">
-                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400" />
+                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-jenaka-muted" />
                 <input
                   type="text"
                   value={historySearch}
                   onChange={(e) => setHistorySearch(e.target.value)}
                   placeholder="Cari berdasarkan nomor tiket atau nama pelanggan..."
-                  className="w-full pl-9 pr-3 py-2 bg-white border border-stone-300 rounded-lg text-xs font-semibold text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-800"
+                  className="w-full pl-9 pr-3 py-2 bg-white border border-jenaka-border rounded-xl text-xs font-semibold text-jenaka-charcoal placeholder-jenaka-muted/60 focus:outline-none focus:ring-2 focus:ring-jenaka-navy/30 focus:border-jenaka-navy"
                 />
               </div>
 
-              <span className="text-xs font-bold text-stone-500 whitespace-nowrap">
+              <span className="text-xs font-bold text-jenaka-muted whitespace-nowrap">
                 {
                   orderHistory.filter((tx) => {
                     const q = historySearch.toLowerCase().trim();
@@ -927,10 +927,10 @@ export default function AdminDashboardPage() {
             </div>
 
             {/* Table */}
-            <div className="bg-white border-2 border-stone-800 rounded-2xl overflow-hidden shadow-xs">
+            <div className="bg-jenaka-surface border border-jenaka-border rounded-2xl overflow-hidden shadow-xs">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#EFEAE2] border-b-2 border-stone-800 text-stone-700 font-extrabold tracking-wider uppercase text-[11px]">
+                  <thead className="bg-jenaka-bg/70 border-b border-jenaka-border text-jenaka-navy font-black tracking-wider uppercase text-[11px]">
                     <tr>
                       <th className="py-3.5 px-4">Waktu</th>
                       <th className="py-3.5 px-4">No. Tiket</th>
@@ -943,10 +943,10 @@ export default function AdminDashboardPage() {
                       <th className="py-3.5 px-4 text-center">Aksi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-stone-200">
+                  <tbody className="divide-y divide-jenaka-border/60">
                     {orderHistory.length === 0 ? (
                       <tr>
-                        <td colSpan={9} className="py-8 text-center text-stone-500">
+                        <td colSpan={9} className="py-8 text-center text-jenaka-muted font-medium">
                           Tidak ada riwayat transaksi pada periode yang dipilih.
                         </td>
                       </tr>
@@ -961,48 +961,48 @@ export default function AdminDashboardPage() {
                           );
                         })
                         .map((tx) => (
-                          <tr key={tx.transaction_id} className="hover:bg-stone-50 transition-colors">
-                            <td className="py-3.5 px-4 font-mono text-stone-500 text-[11px] whitespace-nowrap">
+                          <tr key={tx.transaction_id} className="hover:bg-jenaka-bg/40 transition-colors">
+                            <td className="py-3.5 px-4 font-mono text-jenaka-muted text-[11px] whitespace-nowrap">
                               {new Intl.DateTimeFormat("id-ID", {
                                 timeZone: "Asia/Jakarta",
                                 dateStyle: "short",
                                 timeStyle: "short",
                               }).format(new Date(tx.created_at))}
                             </td>
-                            <td className="py-3.5 px-4 font-black text-stone-900 whitespace-nowrap">
+                            <td className="py-3.5 px-4 font-black text-jenaka-navy whitespace-nowrap">
                               {tx.ticket_number}
                             </td>
-                            <td className="py-3.5 px-4 font-bold text-stone-800">
+                            <td className="py-3.5 px-4 font-bold text-jenaka-charcoal">
                               {tx.customer_name}
                             </td>
                             <td className="py-3.5 px-4">
                               <span
                                 className={`px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider ${
                                   tx.order_type === "DINE_IN"
-                                    ? "bg-stone-800 text-white"
-                                    : "bg-white border border-stone-400 text-stone-800"
+                                    ? "bg-jenaka-navy text-white"
+                                    : "bg-jenaka-bg/60 border border-jenaka-border text-jenaka-charcoal"
                                 }`}
                               >
                                 {tx.order_type === "DINE_IN" ? "Dine-in" : "Takeaway"}
                               </span>
                             </td>
-                            <td className="py-3.5 px-4 text-stone-600 font-medium">
+                            <td className="py-3.5 px-4 text-jenaka-muted font-medium">
                               {tx.cashier?.full_name || "Kasir"}
                             </td>
                             <td className="py-3.5 px-4">
-                              <span className="px-2 py-0.5 bg-amber-50 border border-amber-300 rounded text-[10px] font-bold text-amber-900">
+                              <span className="px-2 py-0.5 bg-jenaka-orange-50 border border-jenaka-orange/20 rounded text-[10px] font-bold text-jenaka-orange-hover">
                                 {tx.payment_method === "CASH" ? "Cash" : "QRIS"}
                               </span>
                             </td>
-                            <td className="py-3.5 px-4 font-bold text-stone-900 whitespace-nowrap">
+                            <td className="py-3.5 px-4 font-black text-jenaka-navy whitespace-nowrap">
                               {formatRupiah(tx.grand_total)}
                             </td>
                             <td className="py-3.5 px-4 text-center">
                               <span
                                 className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                                   tx.transaction_status === "PAID"
-                                    ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                                    : "bg-red-100 text-red-800 border border-red-300"
+                                    ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                    : "bg-red-50 text-jenaka-red border border-red-200"
                                 }`}
                               >
                                 {tx.transaction_status}
@@ -1040,9 +1040,9 @@ export default function AdminDashboardPage() {
                                   };
                                   setActiveReceipt(formattedReceipt);
                                 }}
-                                className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#FAF6F0] hover:bg-stone-200 border border-stone-400 hover:border-stone-800 rounded font-bold text-stone-800 transition-colors shadow-2xs"
+                                className="inline-flex items-center gap-1.5 px-3 py-1 bg-jenaka-bg/60 hover:bg-jenaka-navy/10 border border-jenaka-border hover:border-jenaka-navy/30 rounded-lg font-bold text-jenaka-navy transition-colors shadow-2xs"
                               >
-                                <Printer className="w-3.5 h-3.5 text-stone-700" />
+                                <Printer className="w-3.5 h-3.5 text-jenaka-navy" />
                                 <span>Lihat Struk</span>
                               </button>
                             </td>
@@ -1054,18 +1054,19 @@ export default function AdminDashboardPage() {
               </div>
             </div>
           </section>
+
           <section id="user-management" className="space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3 flex-1 mr-4">
-                <h2 className="text-base font-extrabold text-stone-800 tracking-wide whitespace-nowrap">
+                <h2 className="text-base font-black text-jenaka-navy tracking-wide whitespace-nowrap">
                   User & Role Management
                 </h2>
-                <div className="w-full border-t-2 border-dashed border-stone-300"></div>
+                <div className="w-full border-t border-dashed border-jenaka-border"></div>
               </div>
 
               <button
                 onClick={() => setIsStaffModalOpen(true)}
-                className="px-4 py-2 bg-[#2B2B2B] hover:bg-black text-white text-xs font-bold rounded-lg flex items-center gap-1.5 shadow-sm transition-colors shrink-0"
+                className="px-4 py-2 bg-jenaka-navy hover:bg-jenaka-navy-hover text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-sm transition-colors shrink-0"
               >
                 <Plus className="w-4 h-4" />
                 <span>+ Add New Staff</span>
@@ -1073,10 +1074,10 @@ export default function AdminDashboardPage() {
             </div>
 
             {/* Table */}
-            <div className="bg-white border-2 border-stone-800 rounded-2xl overflow-hidden shadow-xs">
+            <div className="bg-jenaka-surface border border-jenaka-border rounded-2xl overflow-hidden shadow-xs">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#EFEAE2] border-b-2 border-stone-800 text-stone-700 font-extrabold tracking-wider uppercase text-[11px]">
+                  <thead className="bg-jenaka-bg/70 border-b border-jenaka-border text-jenaka-navy font-black tracking-wider uppercase text-[11px]">
                     <tr>
                       <th className="py-3.5 px-4">Full Name</th>
                       <th className="py-3.5 px-4">Email</th>
@@ -1085,30 +1086,30 @@ export default function AdminDashboardPage() {
                       <th className="py-3.5 px-4 text-center">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-stone-200">
+                  <tbody className="divide-y divide-jenaka-border/60">
                     {loading ? (
                       <tr>
-                        <td colSpan={5} className="py-8 text-center text-stone-500">
+                        <td colSpan={5} className="py-8 text-center text-jenaka-muted font-medium">
                           Memuat data staf dari Supabase...
                         </td>
                       </tr>
                     ) : staffList.length === 0 ? (
                       <tr>
-                        <td colSpan={5} className="py-8 text-center text-stone-500">
+                        <td colSpan={5} className="py-8 text-center text-jenaka-muted font-medium">
                           Belum ada data staf terdaftar.
                         </td>
                       </tr>
                     ) : (
                       staffList.map((staff) => (
-                        <tr key={staff.id} className="hover:bg-stone-50 transition-colors">
-                          <td className="py-3.5 px-4 font-bold text-stone-900">
+                        <tr key={staff.id} className="hover:bg-jenaka-bg/40 transition-colors">
+                          <td className="py-3.5 px-4 font-bold text-jenaka-navy">
                             {staff.full_name}
                           </td>
-                          <td className="py-3.5 px-4 font-mono text-stone-600 text-[11px]">
+                          <td className="py-3.5 px-4 font-mono text-jenaka-muted text-[11px]">
                             {staff.email}
                           </td>
                           <td className="py-3.5 px-4 text-center">
-                            <span className="px-2.5 py-1 bg-white border border-stone-800 rounded font-bold text-stone-800 text-[11px]">
+                            <span className="px-2.5 py-1 bg-white border border-jenaka-border rounded-lg font-bold text-jenaka-navy text-[11px]">
                               {staff.role}
                             </span>
                           </td>
@@ -1116,8 +1117,8 @@ export default function AdminDashboardPage() {
                             <span
                               className={`px-2.5 py-1 rounded-md text-[11px] font-bold ${
                                 staff.is_active
-                                  ? "bg-stone-800 text-white"
-                                  : "bg-stone-200 text-stone-500 border border-stone-300"
+                                  ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                  : "bg-stone-100 text-stone-500 border border-jenaka-border"
                               }`}
                             >
                               {staff.is_active ? "Active" : "Inactive"}
@@ -1130,13 +1131,13 @@ export default function AdminDashboardPage() {
                                   setEditingRoleUser(staff);
                                   setNewSelectedRole(staff.role);
                                 }}
-                                className="px-3 py-1 bg-white border border-stone-400 hover:border-stone-800 rounded font-semibold text-stone-800 transition-colors"
+                                className="px-3 py-1 bg-white border border-jenaka-border hover:border-jenaka-navy/40 hover:text-jenaka-navy rounded-lg font-bold text-jenaka-charcoal transition-colors"
                               >
                                 Edit Role
                               </button>
                               <button
                                 onClick={() => handleToggleStaffActive(staff)}
-                                className="px-3 py-1 bg-white border border-dashed border-stone-400 hover:border-stone-800 rounded font-semibold text-stone-700 transition-colors"
+                                className="px-3 py-1 bg-white border border-dashed border-jenaka-border hover:border-jenaka-navy/40 hover:text-jenaka-navy rounded-lg font-bold text-jenaka-muted transition-colors"
                               >
                                 {staff.is_active ? "Disable" : "Activate"}
                               </button>
@@ -1158,23 +1159,23 @@ export default function AdminDashboardPage() {
       {/* =================================================================== */}
       {isProductModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-[#FAF6F0] border-2 border-stone-800 rounded-2xl w-full max-w-xl overflow-hidden shadow-2xl">
-            <div className="bg-[#EFEAE2] border-b-2 border-stone-800 p-4 flex items-center justify-between">
-              <h3 className="font-extrabold text-stone-900 text-base">
+          <div className="bg-jenaka-surface border border-jenaka-border rounded-2xl w-full max-w-xl overflow-hidden shadow-2xl">
+            <div className="bg-jenaka-bg/70 border-b border-jenaka-border p-4 flex items-center justify-between">
+              <h3 className="font-black text-jenaka-navy text-base">
                 {editingProduct ? "Edit Product" : "+ Add New Product — Modal Preview"}
               </h3>
               <button
                 onClick={() => setIsProductModalOpen(false)}
-                className="p-1 hover:bg-stone-200 rounded"
+                className="p-1 hover:bg-jenaka-navy/10 rounded-lg text-jenaka-muted hover:text-jenaka-navy transition-colors"
               >
-                <X className="w-5 h-5 text-stone-700" />
+                <X className="w-5 h-5" />
               </button>
             </div>
 
             <form onSubmit={handleSaveProduct} className="p-6 space-y-4 text-xs font-semibold">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="block text-stone-700 uppercase tracking-wider text-[11px]">
+                  <label className="block text-jenaka-navy uppercase tracking-wider text-[11px] font-bold">
                     Product Name
                   </label>
                   <input
@@ -1185,12 +1186,12 @@ export default function AdminDashboardPage() {
                       setProductForm({ ...productForm, product_name: e.target.value })
                     }
                     placeholder="Contoh: Caramel Latte"
-                    className="w-full p-2.5 bg-white border border-stone-400 rounded-lg text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-800"
+                    className="w-full p-2.5 bg-white border border-jenaka-border rounded-xl text-sm text-jenaka-charcoal focus:outline-none focus:ring-2 focus:ring-jenaka-navy/30 focus:border-jenaka-navy"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-stone-700 uppercase tracking-wider text-[11px]">
+                  <label className="block text-jenaka-navy uppercase tracking-wider text-[11px] font-bold">
                     Category
                   </label>
                   <select
@@ -1199,7 +1200,7 @@ export default function AdminDashboardPage() {
                     onChange={(e) =>
                       setProductForm({ ...productForm, category_id: e.target.value })
                     }
-                    className="w-full p-2.5 bg-white border border-stone-400 rounded-lg text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-800"
+                    className="w-full p-2.5 bg-white border border-jenaka-border rounded-xl text-sm text-jenaka-charcoal focus:outline-none focus:ring-2 focus:ring-jenaka-navy/30 focus:border-jenaka-navy"
                   >
                     {categories.map((cat) => (
                       <option key={cat.category_id} value={cat.category_id}>
@@ -1211,7 +1212,7 @@ export default function AdminDashboardPage() {
               </div>
 
               <div className="space-y-1">
-                <label className="block text-stone-700 uppercase tracking-wider text-[11px]">
+                <label className="block text-jenaka-navy uppercase tracking-wider text-[11px] font-bold">
                   Description
                 </label>
                 <textarea
@@ -1221,13 +1222,13 @@ export default function AdminDashboardPage() {
                     setProductForm({ ...productForm, description: e.target.value })
                   }
                   placeholder="Deskripsi singkat minuman..."
-                  className="w-full p-2.5 bg-white border border-stone-400 rounded-lg text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-800"
+                  className="w-full p-2.5 bg-white border border-jenaka-border rounded-xl text-sm text-jenaka-charcoal focus:outline-none focus:ring-2 focus:ring-jenaka-navy/30 focus:border-jenaka-navy"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="block text-stone-700 uppercase tracking-wider text-[11px]">
+                  <label className="block text-jenaka-navy uppercase tracking-wider text-[11px] font-bold">
                     Regular Price (Rp)
                   </label>
                   <input
@@ -1242,12 +1243,12 @@ export default function AdminDashboardPage() {
                         price_regular: Number(e.target.value),
                       })
                     }
-                    className="w-full p-2.5 bg-white border border-stone-400 rounded-lg text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-800"
+                    className="w-full p-2.5 bg-white border border-jenaka-border rounded-xl text-sm text-jenaka-charcoal focus:outline-none focus:ring-2 focus:ring-jenaka-navy/30 focus:border-jenaka-navy"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-stone-700 uppercase tracking-wider text-[11px]">
+                  <label className="block text-jenaka-navy uppercase tracking-wider text-[11px] font-bold">
                     Large Price (Rp)
                   </label>
                   <input
@@ -1262,7 +1263,7 @@ export default function AdminDashboardPage() {
                         price_large: Number(e.target.value),
                       })
                     }
-                    className="w-full p-2.5 bg-white border border-stone-400 rounded-lg text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-800 disabled:bg-stone-100 disabled:text-stone-400"
+                    className="w-full p-2.5 bg-white border border-jenaka-border rounded-xl text-sm text-jenaka-charcoal focus:outline-none focus:ring-2 focus:ring-jenaka-navy/30 focus:border-jenaka-navy disabled:bg-stone-100 disabled:text-jenaka-muted/50"
                   />
                 </div>
               </div>
@@ -1278,9 +1279,9 @@ export default function AdminDashboardPage() {
                         is_regular_only: e.target.checked,
                       })
                     }
-                    className="w-4 h-4 rounded text-stone-800 focus:ring-stone-800"
+                    className="w-4 h-4 rounded border-jenaka-border text-jenaka-navy focus:ring-jenaka-navy accent-jenaka-navy"
                   />
-                  <span className="text-stone-800">Regular Only (disable Large size)</span>
+                  <span className="text-jenaka-charcoal font-medium">Regular Only (disable Large size)</span>
                 </label>
 
                 <label className="flex items-center gap-2 cursor-pointer">
@@ -1293,23 +1294,23 @@ export default function AdminDashboardPage() {
                         is_available: e.target.checked,
                       })
                     }
-                    className="w-4 h-4 rounded text-stone-800 focus:ring-stone-800"
+                    className="w-4 h-4 rounded border-jenaka-border text-jenaka-navy focus:ring-jenaka-navy accent-jenaka-navy"
                   />
-                  <span className="text-stone-800">Available (visible in POS menu)</span>
+                  <span className="text-jenaka-charcoal font-medium">Available (visible in POS menu)</span>
                 </label>
               </div>
 
-              <div className="pt-4 flex items-center justify-end gap-3 border-t border-stone-300">
+              <div className="pt-4 flex items-center justify-end gap-3 border-t border-jenaka-border">
                 <button
                   type="button"
                   onClick={() => setIsProductModalOpen(false)}
-                  className="px-4 py-2.5 bg-white border border-stone-400 hover:border-stone-800 rounded-lg text-stone-800 font-bold text-xs"
+                  className="px-4 py-2.5 bg-white border border-jenaka-border hover:bg-jenaka-bg rounded-xl text-jenaka-muted hover:text-jenaka-charcoal font-bold text-xs transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 bg-[#2B2B2B] hover:bg-black text-white font-bold text-xs rounded-lg transition-colors shadow-sm"
+                  className="px-6 py-2.5 bg-jenaka-navy hover:bg-jenaka-navy-hover text-white font-bold text-xs rounded-xl transition-colors shadow-sm"
                 >
                   Save Product
                 </button>
@@ -1324,20 +1325,20 @@ export default function AdminDashboardPage() {
       {/* =================================================================== */}
       {isStaffModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-[#FAF6F0] border-2 border-stone-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
-            <div className="bg-[#EFEAE2] border-b-2 border-stone-800 p-4 flex items-center justify-between">
-              <h3 className="font-extrabold text-stone-900 text-base">+ Add New Staff</h3>
+          <div className="bg-jenaka-surface border border-jenaka-border rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
+            <div className="bg-jenaka-bg/70 border-b border-jenaka-border p-4 flex items-center justify-between">
+              <h3 className="font-black text-jenaka-navy text-base">+ Add New Staff</h3>
               <button
                 onClick={() => setIsStaffModalOpen(false)}
-                className="p-1 hover:bg-stone-200 rounded"
+                className="p-1 hover:bg-jenaka-navy/10 rounded-lg text-jenaka-muted hover:text-jenaka-navy transition-colors"
               >
-                <X className="w-5 h-5 text-stone-700" />
+                <X className="w-5 h-5" />
               </button>
             </div>
 
             <form onSubmit={handleCreateStaff} className="p-6 space-y-4 text-xs font-semibold">
               <div className="space-y-1">
-                <label className="block text-stone-700 uppercase tracking-wider text-[11px]">
+                <label className="block text-jenaka-navy uppercase tracking-wider text-[11px] font-bold">
                   Full Name
                 </label>
                 <input
@@ -1348,12 +1349,12 @@ export default function AdminDashboardPage() {
                     setStaffForm({ ...staffForm, full_name: e.target.value })
                   }
                   placeholder="Contoh: Dewi Rahayu"
-                  className="w-full p-2.5 bg-white border border-stone-400 rounded-lg text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-800"
+                  className="w-full p-2.5 bg-white border border-jenaka-border rounded-xl text-sm text-jenaka-charcoal focus:outline-none focus:ring-2 focus:ring-jenaka-navy/30 focus:border-jenaka-navy"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="block text-stone-700 uppercase tracking-wider text-[11px]">
+                <label className="block text-jenaka-navy uppercase tracking-wider text-[11px] font-bold">
                   Email
                 </label>
                 <input
@@ -1364,12 +1365,12 @@ export default function AdminDashboardPage() {
                     setStaffForm({ ...staffForm, email: e.target.value })
                   }
                   placeholder="dewi@jenaka.com"
-                  className="w-full p-2.5 bg-white border border-stone-400 rounded-lg text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-800"
+                  className="w-full p-2.5 bg-white border border-jenaka-border rounded-xl text-sm text-jenaka-charcoal focus:outline-none focus:ring-2 focus:ring-jenaka-navy/30 focus:border-jenaka-navy"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="block text-stone-700 uppercase tracking-wider text-[11px]">
+                <label className="block text-jenaka-navy uppercase tracking-wider text-[11px] font-bold">
                   Password
                 </label>
                 <input
@@ -1381,12 +1382,12 @@ export default function AdminDashboardPage() {
                     setStaffForm({ ...staffForm, password: e.target.value })
                   }
                   placeholder="Minimal 6 karakter"
-                  className="w-full p-2.5 bg-white border border-stone-400 rounded-lg text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-800"
+                  className="w-full p-2.5 bg-white border border-jenaka-border rounded-xl text-sm text-jenaka-charcoal focus:outline-none focus:ring-2 focus:ring-jenaka-navy/30 focus:border-jenaka-navy"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="block text-stone-700 uppercase tracking-wider text-[11px]">
+                <label className="block text-jenaka-navy uppercase tracking-wider text-[11px] font-bold">
                   Role
                 </label>
                 <select
@@ -1394,7 +1395,7 @@ export default function AdminDashboardPage() {
                   onChange={(e) =>
                     setStaffForm({ ...staffForm, role: e.target.value as UserRole })
                   }
-                  className="w-full p-2.5 bg-white border border-stone-400 rounded-lg text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-800"
+                  className="w-full p-2.5 bg-white border border-jenaka-border rounded-xl text-sm text-jenaka-charcoal focus:outline-none focus:ring-2 focus:ring-jenaka-navy/30 focus:border-jenaka-navy font-semibold"
                 >
                   <option value="CASHIER">CASHIER (Kasir POS)</option>
                   <option value="BARISTA">BARISTA (Layar KDS)</option>
@@ -1402,17 +1403,17 @@ export default function AdminDashboardPage() {
                 </select>
               </div>
 
-              <div className="pt-4 flex items-center justify-end gap-3 border-t border-stone-300">
+              <div className="pt-4 flex items-center justify-end gap-3 border-t border-jenaka-border">
                 <button
                   type="button"
                   onClick={() => setIsStaffModalOpen(false)}
-                  className="px-4 py-2.5 bg-white border border-stone-400 hover:border-stone-800 rounded-lg text-stone-800 font-bold text-xs"
+                  className="px-4 py-2.5 bg-white border border-jenaka-border hover:bg-jenaka-bg rounded-xl text-jenaka-muted hover:text-jenaka-charcoal font-bold text-xs transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 bg-[#2B2B2B] hover:bg-black text-white font-bold text-xs rounded-lg transition-colors shadow-sm"
+                  className="px-6 py-2.5 bg-jenaka-navy hover:bg-jenaka-navy-hover text-white font-bold text-xs rounded-xl transition-colors shadow-sm"
                 >
                   Save Staff
                 </button>
@@ -1427,28 +1428,28 @@ export default function AdminDashboardPage() {
       {/* =================================================================== */}
       {editingRoleUser && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-[#FAF6F0] border-2 border-stone-800 rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl">
-            <div className="bg-[#EFEAE2] border-b-2 border-stone-800 p-4 flex items-center justify-between">
-              <h3 className="font-extrabold text-stone-900 text-sm">
+          <div className="bg-jenaka-surface border border-jenaka-border rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl">
+            <div className="bg-jenaka-bg/70 border-b border-jenaka-border p-4 flex items-center justify-between">
+              <h3 className="font-black text-jenaka-navy text-sm">
                 Edit Role: {editingRoleUser.full_name}
               </h3>
               <button
                 onClick={() => setEditingRoleUser(null)}
-                className="p-1 hover:bg-stone-200 rounded"
+                className="p-1 hover:bg-jenaka-navy/10 rounded-lg text-jenaka-muted hover:text-jenaka-navy transition-colors"
               >
-                <X className="w-4 h-4 text-stone-700" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="p-6 space-y-4">
               <div className="space-y-1">
-                <label className="block text-stone-700 uppercase tracking-wider text-[11px] font-bold">
+                <label className="block text-jenaka-navy uppercase tracking-wider text-[11px] font-bold">
                   Pilih Peran Baru
                 </label>
                 <select
                   value={newSelectedRole}
                   onChange={(e) => setNewSelectedRole(e.target.value as UserRole)}
-                  className="w-full p-2.5 bg-white border border-stone-400 rounded-lg text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-800 font-semibold"
+                  className="w-full p-2.5 bg-white border border-jenaka-border rounded-xl text-sm text-jenaka-charcoal focus:outline-none focus:ring-2 focus:ring-jenaka-navy/30 focus:border-jenaka-navy font-semibold"
                 >
                   <option value="CASHIER">CASHIER</option>
                   <option value="BARISTA">BARISTA</option>
@@ -1456,18 +1457,18 @@ export default function AdminDashboardPage() {
                 </select>
               </div>
 
-              <div className="pt-3 flex items-center justify-end gap-2 border-t border-stone-300">
+              <div className="pt-3 flex items-center justify-end gap-2 border-t border-jenaka-border">
                 <button
                   type="button"
                   onClick={() => setEditingRoleUser(null)}
-                  className="px-3 py-2 bg-white border border-stone-400 rounded-lg text-xs font-bold"
+                  className="px-3 py-2 bg-white border border-jenaka-border hover:bg-jenaka-bg rounded-xl text-xs font-bold text-jenaka-muted hover:text-jenaka-charcoal transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
                   onClick={handleSaveStaffRole}
-                  className="px-5 py-2 bg-stone-900 text-white rounded-lg text-xs font-bold hover:bg-black transition-colors"
+                  className="px-5 py-2 bg-jenaka-navy hover:bg-jenaka-navy-hover text-white rounded-xl text-xs font-bold transition-colors shadow-xs"
                 >
                   Update Role
                 </button>

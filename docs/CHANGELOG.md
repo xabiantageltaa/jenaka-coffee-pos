@@ -4,7 +4,61 @@ Seluruh perubahan, keputusan arsitektur, dan penambahan fitur pada proyek dicata
 
 ---
 
-## [2026-11-26] - Pengalihan Rute Utama (/) Langsung ke Halaman Login
+## [2026-11-26] - Redesain Visual Lengkap Sesuai PANDUAN_REDESAIN_JENAKA.md
+
+### Ringkasan Redesain Visual
+Implementasi penuh perubahan visual (layout, warna brand, tipografi, spacing, dan komponen) pada seluruh antarmuka aplikasi Jenaka Coffee POS & KDS berdasarkan panduan desain `jenaka-redesign-kit/PANDUAN_REDESAIN_JENAKA.md` dan referensi palet warna brand resmi. Seluruh business logic, alur data Supabase, autentikasi, perhitungan kasir, real-time KDS, dan skema database dipertahankan 100% tanpa perubahan logika.
+
+### 1. Fondasi Token Desain & Palet Warna Resmi ([tailwind.config.ts](file:///c:/Users/Satlazr/CPP101/tailwind.config.ts), [src/app/globals.css](file:///c:/Users/Satlazr/CPP101/src/app/globals.css), [src/app/layout.tsx](file:///c:/Users/Satlazr/CPP101/src/app/layout.tsx))
+- **Krem Utama (`#FEF9F2` - `jenaka-bg`):** Latar belakang utama aplikasi yang hangat dan ramah, menggantikan warna abu-abu generik.
+- **Putih Lembut (`#FFFDF9` - `jenaka-surface`):** Latar permukaan kartu, kontainer, dan modal dengan kontras lembut.
+- **Navy Jenaka (`#1B2A6B` - `jenaka-navy`):** Warna identitas utama untuk judul besar, brand header, pill kategori aktif, dan tombol aksi utama.
+- **Oranye Jenaka (`#F4821F` - `jenaka-orange`):** Aksen hangat untuk badge pesanan aktif, highlight diskon/porsi, serta tombol *Process Payment* dan *Start Preparing*.
+- **Oranye Logo (`#FA6803` - `jenaka-logo`):** Warna turunan logo untuk aksen grafis.
+- **Merah Aksen (`#E7372B` - `jenaka-red`):** Warna peringatan dan indikator error validasi kasir.
+- **Arang Hangat (`#2C2C2C` - `jenaka-charcoal`):** Teks utama dengan tingkat keterbacaan tinggi.
+- **Cokelat Keabu-abuan (`#6E625B` - `jenaka-muted`):** Teks sekunder, label pembantu, dan placeholder.
+- **Garis Lembut (`#E7DDD2` - `jenaka-border`):** Border halus elegan untuk menggantikan seluruh garis hitam tebal `border-2 border-stone-800`.
+
+### 2. Halaman Login ([src/app/(auth)/login/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(auth)/login/page.tsx))
+- Redesain panel kiri dengan gradien hangat krem-oranye (`#FEF9F2` ke `#FEF3E9`) dan aksen lingkaran navy/oranye lembut.
+- Menghilangkan stroke hitam tebal 2px; menggantinya dengan kartu putih lembut berbayang halus (*soft elevation*).
+- Tombol *Sign In* menggunakan Navy Jenaka (`#1B2A6B`) dengan efek hover dinamis.
+- Pill status pengalihan otomatis peran staf didesain elegan dengan outline navy halus.
+
+### 3. Kasir POS ([src/app/(cashier)/pos/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(cashier)/pos/page.tsx))
+- **Header Atas:** Latar putih lembut (`#FFFDF9`), judul Navy Jenaka, aksen oranye, badge kasir berlatar navy/oranye, dan tombol riwayat pesanan dengan border halus.
+- **Filter Kategori:** Pill kategori aktif berwarna Navy Jenaka dengan teks putih; kategori tidak aktif berlatar putih lembut dengan border halus krem.
+- **Katalog Produk:** Kartu produk modern dengan sudut melengkung halus (`rounded-2xl`), kontainer gambar berlatar krem lembut, nama produk navy tebal, dan label harga oranye jenaka.
+- **Panel Keranjang (Current Order):** Sidebar pesanan rapi dengan toggle Dine-in/Takeaway berlatar navy, kartu item pesanan dengan border lembut, rincian subtotal & pajak PB1 10%, serta tombol utama *Process Payment* berwarna oranye Jenaka (`#F4821F`).
+
+### 4. Seluruh Modal Kasir POS ([src/components/pos/](file:///c:/Users/Satlazr/CPP101/src/components/pos/))
+- **CustomizeOrderModal ([src/components/pos/CustomizeOrderModal.tsx](file:///c:/Users/Satlazr/CPP101/src/components/pos/CustomizeOrderModal.tsx)):** Kontainer putih lembut bergaris halus, pill ukuran Regular/Large dengan aksen navy, selektor Sugar/Ice berlatar navy halus saat aktif, input catatan dengan fokus navy, dan tombol *Add to Order* navy.
+- **PaymentCheckoutModal ([src/components/pos/PaymentCheckoutModal.tsx](file:///c:/Users/Satlazr/CPP101/src/components/pos/PaymentCheckoutModal.tsx)):** Tampilan total tagihan berlatar navy 5%, tab metode bayar Tunai/QRIS dengan selektor navy, tombol quick tender krem/navy, kotak kembalian bersih, dummy QRIS bertema navy/oranye, dan tombol konfirmasi oranye Jenaka.
+- **DigitalReceiptModal ([src/components/pos/DigitalReceiptModal.tsx](file:///c:/Users/Satlazr/CPP101/src/components/pos/DigitalReceiptModal.tsx)):** Desain struk elegan dengan logo resmi Jenaka Coffee, tipografi rapi, pembatas putus-putus lembut, dan tombol simpan/cetak PDF beraksen navy.
+- **OrderHistoryModal ([src/components/pos/OrderHistoryModal.tsx](file:///c:/Users/Satlazr/CPP101/src/components/pos/OrderHistoryModal.tsx)):** Modal riwayat pesanan dengan kolom pencarian modern, kartu riwayat transaksi bergaris halus, badge metode bayar oranye, dan tombol cetak ulang struk.
+
+### 5. Admin Dashboard ([src/app/(admin)/admin/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(admin)/admin/page.tsx))
+- **Sidebar Navigasi:** Latar putih lembut dengan border kanan halus, logo resmi, avatar admin navy, status sistem berindikator hijau, tautan navigasi aktif navy, dan kartu shortcut cepat ke `/pos` dan `/kds`.
+- **Top Header:** Header sticky bersih dengan jam langsung dan badge peran admin.
+- **Daily KPIs:** Kartu KPI berlatar putih lembut dengan ikon berlatar navy 5% dan oranye 5%, angka nilai besar navy jenaka, dan teks pembantu arang/muted.
+- **Tabel Katalog Produk & Riwayat Pesanan:** Header tabel navy dengan latar krem lembut (`#FEF9F2`), pemisah baris halus, status produk aktif hijau zamrud lembut, dan tombol aksi terstruktur rapi.
+- **Modals Admin:** Modal tambah/edit produk, tambah staf baru, dan ganti peran staf diselaraskan dengan palet putih lembut dan tombol aksi navy.
+
+### 6. Layar Antrean Dapur Barista KDS ([src/app/(barista)/kds/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(barista)/kds/page.tsx))
+- **Header KDS:** Logo resmi, judul navy, badge jumlah pesanan aktif dengan counter oranye, dan jam real-time.
+- **Bilah Filter Status Antrean:** Pill filter *All*, *Pending*, *In Progress*, dan *Ready* dengan palet warna brand terkoordinasi.
+- **Kartu Tiket Pesanan:** Kartu putih lembut dengan header tiket krem, nomor pesanan navy tebal, badge tipe pesanan, rincian kustomisasi item rapi, catatan dapur berlatar amber lembut, serta tombol alur kerja:
+  - Tombol *Mulai Buat (Start Preparing)* berwarna Oranye Jenaka (`#F4821F`).
+  - Tombol *Siap Disajikan (Mark as Ready)* berwarna Hijau Zamrud (`#059669`).
+  - Status *Ready* berlatar hijau zamrud lembut dengan ikon centang terverifikasi.
+- **Empty State:** Desain tampilan antrean kosong yang bersih dan ramah tanpa balok abu-abu kaku.
+
+### 7. Hasil Pengujian & Kompilasi
+- Verifikasi build Next.js (`npm run build`) berhasil 100% tanpa error kompilasi, tipe, atau webpack.
+- Seluruh 4 layar utama (Login, Admin Dashboard, Cashier POS, Barista KDS) terverifikasi berjalan mulus.
+
+---
 
 ### Fitur Baru & Pembaruan
 - **Pembersihan Halaman Landing Page Publik ([src/app/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/page.tsx)):**
