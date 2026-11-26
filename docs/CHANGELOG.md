@@ -4,6 +4,18 @@ Seluruh perubahan, keputusan arsitektur, dan penambahan fitur pada proyek dicata
 
 ---
 
+## [2026-11-26] - Penggantian Font Global ke Poppins (Google Fonts)
+
+### Fitur Baru & Pembaruan Tipografi
+- **Integrasi Font Resmi Poppins ([src/app/layout.tsx](file:///c:/Users/Satlazr/CPP101/src/app/layout.tsx), [src/app/globals.css](file:///c:/Users/Satlazr/CPP101/src/app/globals.css), [tailwind.config.ts](file:///c:/Users/Satlazr/CPP101/tailwind.config.ts)):**
+  - Mengonfigurasi seluruh antarmuka aplikasi Jenaka Coffee POS & KDS agar menggunakan jenis huruf **Poppins** (bobot 300, 400, 500, 600, 700, 800, 900).
+  - Menambahkan *pre-connect* dan *stylesheet CDN* Google Fonts berkinerja tinggi pada `<head>` di `layout.tsx` serta aturan `@import` di `globals.css`.
+  - Mengonfigurasi `theme.extend.fontFamily.sans` di `tailwind.config.ts` dengan nilai awal `'Poppins', sans-serif`, sehingga seluruh kelas utilitas teks dan komponen (`font-sans`, heading, tombol, tabel, dan kartu) otomatis menggunakan Poppins.
+  - Mengatur `font-family: 'Poppins', sans-serif` pada elemen `body` dasar.
+- Verifikasi build Next.js (`npm run build`) sukses 100% tanpa error (*Compiled in 6.0s*).
+
+---
+
 ## [2026-11-26] - Fitur Safe Delete (Hapus Aman) Produk & Staf di Admin Dashboard
 
 ### Fitur Baru & Keputusan Arsitektur
