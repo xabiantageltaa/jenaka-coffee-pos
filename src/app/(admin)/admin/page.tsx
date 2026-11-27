@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useTransition } from "react";
+import React, { useState, useEffect, useTransition, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -26,6 +26,9 @@ import {
   Search,
   Trash2,
   AlertTriangle,
+  UploadCloud,
+  ImageIcon,
+  Loader2,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Product, Category, UserProfile, UserRole } from "@/types";
@@ -79,7 +82,14 @@ export default function AdminDashboardPage() {
     price_large: 22000,
     is_regular_only: false,
     is_available: true,
+    image_url: "",
   });
+
+  // State upload foto produk
+  const [selectedImageFile, setSelectedImageFile] = useState<File | null>(null);
+  const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [isStaffModalOpen, setIsStaffModalOpen] = useState(false);
   const [staffForm, setStaffForm] = useState({
@@ -332,6 +342,38 @@ export default function AdminDashboardPage() {
     }
   };
 
+  // Handler pemilihan foto produk
+  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+      setErrorMsg("Ukuran foto maksimal 5 MB.");
+      return;
+    }
+
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/jpg"];
+    if (!allowedTypes.includes(file.type)) {
+      setErrorMsg("Format foto harus JPG, PNG, atau WEBP.");
+      return;
+    }
+
+    setErrorMsg(null);
+    setSelectedImageFile(file);
+    const objectUrl = URL.createObjectURL(file);
+    setImagePreviewUrl(objectUrl);
+  };
+
+  // Handler menghapus foto yang dipilih atau mengosongkan foto produk
+  const handleRemoveSelectedImage = () => {
+    setSelectedImageFile(null);
+    setImagePreviewUrl(null);
+    setProductForm((prev) => ({ ...prev, image_url: "" }));
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
   // Open Add Product Modal
   const openAddProductModal = () => {
     setEditingProduct(null);
@@ -343,7 +385,10 @@ export default function AdminDashboardPage() {
       price_large: 22000,
       is_regular_only: false,
       is_available: true,
+      image_url: "",
     });
+    setSelectedImageFile(null);
+    setImagePreviewUrl(null);
     setIsProductModalOpen(true);
   };
 
@@ -358,7 +403,11 @@ export default function AdminDashboardPage() {
       price_large: product.price_large,
       is_regular_only: product.is_regular_only,
       is_available: product.is_available,
+      image_url: product.image_url || "",
     });
+    setSelectedImageFile(null);
+    const existingImg = getProductImageUrl(product);
+    setImagePreviewUrl(existingImg || null);
     setIsProductModalOpen(true);
   };
 
@@ -368,6 +417,27 @@ export default function AdminDashboardPage() {
     setErrorMsg(null);
 
     try {
+      let finalImageUrl: string | null = productForm.image_url.trim() ? productForm.image_url : null;
+
+      // Unggah foto jika ada file baru yang dipilih
+      if (selectedImageFile) {
+        setIsUploadingImage(true);
+        const uploadData = new FormData();
+        uploadData.append("file", selectedImageFile);
+
+        const res = await fetch("/api/admin/product/image", {
+          method: "POST",
+          body: uploadData,
+        });
+
+        const uploadRes = await res.json();
+        if (!res.ok) {
+          throw new Error(uploadRes.error || "Gagal mengunggah foto produk.");
+        }
+
+        finalImageUrl = uploadRes.imageUrl;
+      }
+
       if (editingProduct) {
         // Update
         const { error } = await supabase
@@ -382,6 +452,7 @@ export default function AdminDashboardPage() {
               : Number(productForm.price_large),
             is_regular_only: productForm.is_regular_only,
             is_available: productForm.is_available,
+            image_url: finalImageUrl,
           })
           .eq("product_id", editingProduct.product_id);
 
@@ -399,6 +470,7 @@ export default function AdminDashboardPage() {
             : Number(productForm.price_large),
           is_regular_only: productForm.is_regular_only,
           is_available: productForm.is_available,
+          image_url: finalImageUrl,
         });
 
         if (error) throw error;
@@ -406,10 +478,14 @@ export default function AdminDashboardPage() {
       }
 
       setIsProductModalOpen(false);
+      setSelectedImageFile(null);
+      setImagePreviewUrl(null);
       fetchData();
       setTimeout(() => setSuccessMsg(null), 3000);
     } catch (err: any) {
       setErrorMsg(err.message || "Gagal menyimpan produk.");
+    } finally {
+      setIsUploadingImage(false);
     }
   };
 
@@ -1304,8 +1380,8 @@ export default function AdminDashboardPage() {
       {/* =================================================================== */}
       {isProductModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-jenaka-surface border border-jenaka-border rounded-2xl w-full max-w-xl overflow-hidden shadow-2xl">
-            <div className="bg-jenaka-bg/70 border-b border-jenaka-border p-4 flex items-center justify-between">
+          <div className="bg-jenaka-surface border border-jenaka-border rounded-2xl w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+            <div className="bg-jenaka-bg/70 border-b border-jenaka-border p-4 flex items-center justify-between shrink-0">
               <h3 className="font-black text-jenaka-navy text-base">
                 {editingProduct ? "Edit Product" : "+ Add New Product — Modal Preview"}
               </h3>
@@ -1317,7 +1393,73 @@ export default function AdminDashboardPage() {
               </button>
             </div>
 
-            <form onSubmit={handleSaveProduct} className="p-6 space-y-4 text-xs font-semibold">
+            <form onSubmit={handleSaveProduct} className="p-6 space-y-4 text-xs font-semibold overflow-y-auto flex-1">
+              {/* Upload Foto Produk */}
+              <div className="space-y-1.5">
+                <label className="block text-jenaka-navy uppercase tracking-wider text-[11px] font-bold">
+                  Foto Produk
+                </label>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/png, image/jpeg, image/webp"
+                  onChange={handleImageFileChange}
+                  className="hidden"
+                />
+
+                {imagePreviewUrl ? (
+                  <div className="flex items-center gap-4 p-3 bg-white border border-jenaka-border rounded-xl">
+                    <img
+                      src={imagePreviewUrl}
+                      alt="Preview Produk"
+                      className="w-16 h-16 rounded-xl object-cover border border-jenaka-border shrink-0 shadow-2xs"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-bold text-jenaka-navy truncate">
+                        {selectedImageFile ? selectedImageFile.name : (editingProduct ? editingProduct.product_name : "Foto Produk")}
+                      </p>
+                      <p className="text-[11px] text-jenaka-muted mt-0.5">
+                        {selectedImageFile
+                          ? `${(selectedImageFile.size / 1024).toFixed(0)} KB • Siap diunggah ke storage`
+                          : "Foto aktif saat ini"}
+                      </p>
+                      <div className="flex items-center gap-3 mt-2">
+                        <button
+                          type="button"
+                          onClick={() => fileInputRef.current?.click()}
+                          className="text-[11px] font-bold text-jenaka-navy hover:text-jenaka-orange transition-colors underline"
+                        >
+                          Ganti Foto
+                        </button>
+                        <span className="text-jenaka-border">•</span>
+                        <button
+                          type="button"
+                          onClick={handleRemoveSelectedImage}
+                          className="text-[11px] font-bold text-red-600 hover:text-red-700 transition-colors underline"
+                        >
+                          Hapus Foto
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div
+                    onClick={() => fileInputRef.current?.click()}
+                    className="border-2 border-dashed border-jenaka-border hover:border-jenaka-navy/40 bg-jenaka-bg/40 hover:bg-jenaka-bg/80 rounded-xl p-4 flex flex-col items-center justify-center cursor-pointer transition-all group"
+                  >
+                    <div className="w-10 h-10 rounded-full bg-jenaka-surface border border-jenaka-border flex items-center justify-center text-jenaka-muted group-hover:text-jenaka-navy group-hover:scale-105 transition-all mb-2 shadow-2xs">
+                      <UploadCloud className="w-5 h-5" />
+                    </div>
+                    <p className="text-xs font-bold text-jenaka-navy text-center">
+                      Klik untuk pilih foto produk
+                    </p>
+                    <p className="text-[11px] text-jenaka-muted text-center mt-0.5">
+                      Format JPG, PNG, atau WEBP (Maksimal 5 MB)
+                    </p>
+                  </div>
+                )}
+              </div>
+
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <label className="block text-jenaka-navy uppercase tracking-wider text-[11px] font-bold">
@@ -1445,19 +1587,22 @@ export default function AdminDashboardPage() {
                 </label>
               </div>
 
-              <div className="pt-4 flex items-center justify-end gap-3 border-t border-jenaka-border">
+              <div className="pt-4 flex items-center justify-end gap-3 border-t border-jenaka-border shrink-0">
                 <button
                   type="button"
                   onClick={() => setIsProductModalOpen(false)}
-                  className="px-4 py-2.5 bg-white border border-jenaka-border hover:bg-jenaka-bg rounded-xl text-jenaka-muted hover:text-jenaka-charcoal font-bold text-xs transition-colors"
+                  disabled={isUploadingImage}
+                  className="px-4 py-2.5 bg-white border border-jenaka-border hover:bg-jenaka-bg rounded-xl text-jenaka-muted hover:text-jenaka-charcoal font-bold text-xs transition-colors disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 bg-jenaka-navy hover:bg-jenaka-navy-hover text-white font-bold text-xs rounded-xl transition-colors shadow-sm"
+                  disabled={isUploadingImage}
+                  className="px-6 py-2.5 bg-jenaka-navy hover:bg-jenaka-navy-hover text-white font-bold text-xs rounded-xl transition-colors shadow-sm flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  Save Product
+                  {isUploadingImage && <Loader2 className="w-4 h-4 animate-spin" />}
+                  {isUploadingImage ? "Menyimpan & Mengunggah..." : "Save Product"}
                 </button>
               </div>
             </form>

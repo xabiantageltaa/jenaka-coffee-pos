@@ -4,6 +4,34 @@ Seluruh perubahan, keputusan arsitektur, dan penambahan fitur pada proyek dicata
 
 ---
 
+## [2026-11-27] - Fitur Upload & Edit Foto Produk Dinamis via Supabase Storage
+
+### Masalah & Latar Belakang
+- Sebelumnya, foto produk dikelola secara statis melalui pemetaan nama file fisik di folder `public/images/menu/`.
+- Ketika admin ingin menambahkan menu baru atau mengubah foto minuman/makanan yang ada, admin tidak memiliki antarmuka untuk mengunggah gambar sendiri secara langsung, melainkan harus mengubah kode sumber aplikasi.
+
+### Solusi & Implementasi
+- **Database & Storage Migration ([supabase/add_product_images_storage.sql](file:///c:/Users/Satlazr/CPP101/supabase/add_product_images_storage.sql)):**
+  - Menambahkan kolom `image_url TEXT` pada tabel `public.products`.
+  - Mengonfigurasi Storage Bucket `product-images` sebagai *public bucket* di Supabase Storage.
+  - Mengatur kebijakan Row Level Security (RLS) agar publik, kasir POS, dan barista KDS dapat membaca foto tanpa batasan, serta akses upload untuk admin.
+- **Server API Endpoint ([src/app/api/admin/product/image/route.ts](file:///c:/Users/Satlazr/CPP101/src/app/api/admin/product/image/route.ts)):**
+  - Endpoint `POST /api/admin/product/image` menggunakan `SUPABASE_SERVICE_ROLE_KEY` untuk mengunggah file gambar ke Supabase Storage secara aman.
+  - Memvalidasi ukuran file (maksimal 5MB) dan tipe berkas yang diizinkan (`image/jpeg`, `image/png`, `image/webp`).
+  - Secara otomatis mendeteksi dan membuat bucket `product-images` jika belum tersedia di Supabase proyek.
+  - Menghasilkan nama file unik terindeks waktu dan mengembalikan `publicUrl` dari gambar yang baru diunggah.
+- **Integrasi Antarmuka Admin ([src/app/(admin)/admin/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(admin)/admin/page.tsx)):**
+  - Menambahkan bagian unggah foto di dalam modal "Add New Product" dan "Edit Product" dengan gaya visual hangat khas Jenaka Coffee.
+  - Menyediakan *dropzone* unggah foto dengan ikon awan (`UploadCloud`), preview instan thumbnail saat memilih file dari laptop, serta tombol "Ganti Foto" dan "Hapus Foto".
+  - State indikator loading (`Loader2`) pada tombol "Save Product" saat gambar sedang diunggah ke storage.
+  - Modal didesain responsif dengan scroll internal (`max-h-[92vh]`) agar nyaman digunakan di berbagai ukuran layar.
+- **Kompatibilitas Penuh (Backward Compatibility) ([src/lib/utils/productImages.ts](file:///c:/Users/Satlazr/CPP101/src/lib/utils/productImages.ts)):**
+  - Utilitas `getProductImageUrl` memprioritaskan URL dinamis dari database `product.image_url`.
+  - Jika produk belum memiliki `image_url` kustom, sistem secara mulus beralih ke 30 foto menu lokal bawaan di `public/images/menu/`.
+- Verifikasi build Next.js (`npm run build`) sukses 100% tanpa error (*Compiled in 21.9s*).
+
+---
+
 ## [2026-11-27] - Peningkatan Keamanan Sesi: Wajib Login Ulang Khusus Akun Admin (Opsi 1)
 
 ### Masalah & Latar Belakang
