@@ -132,8 +132,8 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen w-full flex-col lg:flex-row bg-jenaka-bg text-jenaka-charcoal font-sans">
-      {/* Panel Kiri: Identitas Jenaka Coffee */}
-      <div className="w-full lg:w-1/2 flex flex-col justify-between p-8 sm:p-12 lg:p-16 border-b lg:border-b-0 lg:border-r border-jenaka-border bg-gradient-to-br from-jenaka-bg via-white/40 to-jenaka-orange-50/30">
+      {/* Panel Kiri: Identitas Jenaka Coffee (Desktop & Tablet Landscape) */}
+      <div className="hidden lg:flex w-full lg:w-1/2 flex-col justify-between p-8 sm:p-12 lg:p-16 border-b lg:border-b-0 lg:border-r border-jenaka-border bg-gradient-to-br from-jenaka-bg via-white/40 to-jenaka-orange-50/30">
         <div className="space-y-6 max-w-lg">
           <div className="w-20 h-20 sm:w-24 sm:h-24 bg-jenaka-surface border border-jenaka-border flex items-center justify-center rounded-2xl shadow-xs overflow-hidden p-2">
             <img
@@ -201,8 +201,27 @@ export default function LoginPage() {
       </div>
 
       {/* Panel Kanan: Form Login */}
-      <div className="w-full lg:w-1/2 flex flex-col justify-center items-center p-6 sm:p-12 lg:p-16">
+      <div className="w-full lg:w-1/2 flex flex-col justify-center items-center p-4 sm:p-12 lg:p-16">
         <div className="w-full max-w-md space-y-6">
+          {/* Header Identitas Brand Khusus Mobile (< lg) */}
+          <div className="lg:hidden flex items-center justify-center gap-3 pt-4 sm:pt-0">
+            <div className="w-11 h-11 bg-jenaka-surface border border-jenaka-border rounded-xl flex items-center justify-center overflow-hidden p-1 shadow-xs shrink-0">
+              <img
+                src="/images/brand/logo-jenaka.png"
+                alt="Jenaka Logo"
+                className="w-full h-full object-contain"
+              />
+            </div>
+            <div>
+              <h1 className="text-xl font-extrabold text-jenaka-navy tracking-tight leading-none">
+                Jenaka Coffee
+              </h1>
+              <p className="text-[10px] text-jenaka-orange font-bold uppercase tracking-wider mt-0.5">
+                House of Taste
+              </p>
+            </div>
+          </div>
+
           <div className="text-center sm:text-left">
             <h2 className="text-2xl sm:text-3xl font-extrabold text-jenaka-navy tracking-tight">
               Selamat Datang

@@ -40,10 +40,10 @@ export default function DigitalReceiptModal({ receipt, onClose }: DigitalReceipt
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-jenaka-surface border border-jenaka-border rounded-2xl w-full max-w-md overflow-hidden shadow-2xl my-8">
+    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+      <div className="bg-jenaka-surface border border-jenaka-border rounded-2xl w-full max-w-md max-h-[92vh] flex flex-col overflow-hidden shadow-2xl my-auto">
         {/* Modal Header */}
-        <div className="bg-jenaka-bg/70 border-b border-jenaka-border p-4 flex items-center justify-between print:hidden">
+        <div className="bg-jenaka-bg/70 border-b border-jenaka-border p-3.5 sm:p-4 flex items-center justify-between shrink-0 print:hidden">
           <div className="flex items-center gap-2 text-emerald-700">
             <CheckCircle className="w-5 h-5 text-emerald-600" />
             <span className="font-extrabold text-sm text-jenaka-navy">Pembayaran Berhasil</span>
@@ -57,7 +57,7 @@ export default function DigitalReceiptModal({ receipt, onClose }: DigitalReceipt
         </div>
 
         {/* Receipt Printable Container */}
-        <div className="p-6 font-mono text-xs text-jenaka-charcoal space-y-4 print:p-0">
+        <div className="p-4 sm:p-6 font-mono text-xs text-jenaka-charcoal space-y-4 overflow-y-auto flex-1 print:p-0 print:overflow-visible">
           {/* Header Struk */}
           <div className="text-center space-y-1 border-b border-dashed border-jenaka-border pb-4">
             <div className="w-12 h-12 mx-auto bg-white border border-jenaka-border rounded-xl flex items-center justify-center mb-1 overflow-hidden p-1 shadow-2xs">
@@ -179,11 +179,11 @@ export default function DigitalReceiptModal({ receipt, onClose }: DigitalReceipt
         </div>
 
         {/* Modal Action Buttons */}
-        <div className="p-4 bg-jenaka-bg/70 border-t border-jenaka-border flex items-center justify-end gap-3 print:hidden">
+        <div className="p-3.5 sm:p-4 bg-jenaka-bg/70 border-t border-jenaka-border flex flex-col xs:flex-row items-stretch xs:items-center justify-end gap-2.5 sm:gap-3 shrink-0 print:hidden">
           <button
             type="button"
             onClick={handlePrint}
-            className="flex items-center gap-1.5 px-4 py-2.5 bg-white border border-jenaka-border hover:bg-jenaka-bg rounded-lg text-xs font-bold text-jenaka-navy transition-colors shadow-xs"
+            className="flex items-center justify-center gap-1.5 px-4 py-2.5 bg-white border border-jenaka-border hover:bg-jenaka-bg rounded-lg text-xs font-bold text-jenaka-navy transition-colors shadow-xs"
           >
             <Printer className="w-4 h-4" />
             <span>Simpan / Cetak PDF</span>
@@ -191,7 +191,7 @@ export default function DigitalReceiptModal({ receipt, onClose }: DigitalReceipt
           <button
             type="button"
             onClick={onClose}
-            className="px-6 py-2.5 bg-jenaka-navy hover:bg-jenaka-navy-hover text-white font-bold text-xs rounded-lg transition-colors shadow-sm"
+            className="px-5 sm:px-6 py-2.5 bg-jenaka-navy hover:bg-jenaka-navy-hover text-white font-bold text-xs rounded-lg transition-colors shadow-sm text-center"
           >
             Selesai / Pesanan Baru
           </button>

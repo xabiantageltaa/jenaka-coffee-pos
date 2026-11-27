@@ -29,6 +29,7 @@ import {
   UploadCloud,
   ImageIcon,
   Loader2,
+  Menu,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Product, Category, UserProfile, UserRole } from "@/types";
@@ -70,6 +71,7 @@ export default function AdminDashboardPage() {
 
   // Live formatted time
   const [currentTimeStr, setCurrentTimeStr] = useState<string>("");
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
   // Modals state
   const [isProductModalOpen, setIsProductModalOpen] = useState(false);
@@ -684,24 +686,45 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="flex min-h-screen bg-jenaka-bg text-jenaka-charcoal font-sans">
+      {/* Mobile Backdrop */}
+      {isMobileNavOpen && (
+        <div
+          className="fixed inset-0 bg-black/60 z-40 lg:hidden backdrop-blur-2xs transition-opacity"
+          onClick={() => setIsMobileNavOpen(false)}
+        />
+      )}
+
       {/* 1. SIDEBAR KIRI */}
-      <aside className="w-64 bg-jenaka-surface border-r border-jenaka-border flex flex-col justify-between shrink-0 shadow-xs">
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 w-64 bg-jenaka-surface border-r border-jenaka-border flex flex-col justify-between shrink-0 shadow-2xl transition-transform duration-300 lg:static lg:translate-x-0 lg:shadow-xs ${
+          isMobileNavOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+        }`}
+      >
         <div>
           {/* Brand Header */}
-          <div className="p-4 border-b border-jenaka-border flex items-center gap-3 bg-jenaka-bg/50">
-            <div className="w-10 h-10 bg-white border border-jenaka-border rounded-xl flex items-center justify-center overflow-hidden p-1 shadow-2xs shrink-0">
-              <img
-                src="/images/brand/logo-jenaka.png"
-                alt="Jenaka Logo"
-                className="w-full h-full object-contain"
-              />
+          <div className="p-4 border-b border-jenaka-border flex items-center justify-between bg-jenaka-bg/50">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-white border border-jenaka-border rounded-xl flex items-center justify-center overflow-hidden p-1 shadow-2xs shrink-0">
+                <img
+                  src="/images/brand/logo-jenaka.png"
+                  alt="Jenaka Logo"
+                  className="w-full h-full object-contain"
+                />
+              </div>
+              <div>
+                <h1 className="text-xs font-black uppercase tracking-wider text-jenaka-navy leading-tight">
+                  Jenaka Coffee
+                </h1>
+                <p className="text-[10px] text-jenaka-orange font-bold">House of Taste</p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-xs font-black uppercase tracking-wider text-jenaka-navy leading-tight">
-                Jenaka Coffee
-              </h1>
-              <p className="text-[10px] text-jenaka-orange font-bold">House of Taste</p>
-            </div>
+            <button
+              onClick={() => setIsMobileNavOpen(false)}
+              className="lg:hidden p-1.5 hover:bg-jenaka-navy/10 rounded-lg text-jenaka-muted hover:text-jenaka-navy transition-colors"
+              title="Tutup Menu"
+            >
+              <X className="w-5 h-5" />
+            </button>
           </div>
 
           {/* Admin Profile Header */}
@@ -748,6 +771,7 @@ export default function AdminDashboardPage() {
             <button
               onClick={() => {
                 setActiveTab("analytics");
+                setIsMobileNavOpen(false);
                 document.getElementById("daily-kpis")?.scrollIntoView({ behavior: "smooth" });
               }}
               className={`w-full text-left px-3 py-2 rounded-xl text-sm font-bold transition-all ${
@@ -761,6 +785,7 @@ export default function AdminDashboardPage() {
             <button
               onClick={() => {
                 setActiveTab("products");
+                setIsMobileNavOpen(false);
                 document.getElementById("product-catalog")?.scrollIntoView({ behavior: "smooth" });
               }}
               className={`w-full text-left px-3 py-2 rounded-xl text-sm font-bold transition-all ${
@@ -774,6 +799,7 @@ export default function AdminDashboardPage() {
             <button
               onClick={() => {
                 setActiveTab("users");
+                setIsMobileNavOpen(false);
                 document.getElementById("user-management")?.scrollIntoView({ behavior: "smooth" });
               }}
               className={`w-full text-left px-3 py-2 rounded-xl text-sm font-bold transition-all ${
@@ -787,6 +813,7 @@ export default function AdminDashboardPage() {
             <button
               onClick={() => {
                 setActiveTab("orders");
+                setIsMobileNavOpen(false);
                 document.getElementById("order-history")?.scrollIntoView({ behavior: "smooth" });
               }}
               className={`w-full text-left px-3 py-2 rounded-xl text-sm font-bold transition-all ${
@@ -842,9 +869,18 @@ export default function AdminDashboardPage() {
       {/* 2. MAIN CONTENT AREA */}
       <div className="flex-1 flex flex-col min-w-0 overflow-y-auto">
         {/* Top Header */}
-        <header className="bg-jenaka-surface border-b border-jenaka-border px-8 py-4 flex items-center justify-between sticky top-0 z-10 shadow-xs">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white border border-jenaka-border rounded-xl flex items-center justify-center overflow-hidden p-1 shadow-2xs">
+        <header className="bg-jenaka-surface border-b border-jenaka-border px-4 sm:px-8 py-3.5 sm:py-4 flex items-center justify-between sticky top-0 z-10 shadow-xs">
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            {/* Hamburger button on mobile */}
+            <button
+              onClick={() => setIsMobileNavOpen(true)}
+              className="lg:hidden p-2 rounded-xl border border-jenaka-border bg-white text-jenaka-navy hover:bg-jenaka-bg transition-colors shadow-2xs"
+              title="Buka Navigasi"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+
+            <div className="w-9 h-9 sm:w-10 sm:h-10 bg-white border border-jenaka-border rounded-xl flex items-center justify-center overflow-hidden p-1 shadow-2xs shrink-0">
               <img
                 src="/images/brand/logo-jenaka.png"
                 alt="Jenaka Logo"
@@ -852,26 +888,26 @@ export default function AdminDashboardPage() {
               />
             </div>
             <div>
-              <h1 className="text-lg font-black uppercase tracking-wide text-jenaka-navy leading-none">
-                Jenaka Coffee House of Taste
+              <h1 className="text-sm sm:text-base lg:text-lg font-black uppercase tracking-wide text-jenaka-navy leading-none">
+                Jenaka Coffee
               </h1>
-              <p className="text-xs text-jenaka-orange font-bold mt-1">Admin Dashboard</p>
+              <p className="text-[10px] sm:text-xs text-jenaka-orange font-bold mt-0.5 sm:mt-1">Admin Dashboard</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 px-3 py-1.5 bg-jenaka-bg/60 border border-jenaka-border rounded-lg text-xs font-semibold text-jenaka-charcoal">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-jenaka-bg/60 border border-jenaka-border rounded-lg text-xs font-semibold text-jenaka-charcoal">
               <Clock className="w-3.5 h-3.5 text-jenaka-muted" />
               <span>{currentTimeStr || "Loading waktu..."}</span>
             </div>
-            <span className="px-2.5 py-1 bg-jenaka-navy text-white text-xs font-black tracking-wider rounded-lg shadow-xs">
+            <span className="px-2.5 py-1 bg-jenaka-navy text-white text-[11px] sm:text-xs font-black tracking-wider rounded-lg shadow-xs">
               ADMIN
             </span>
           </div>
         </header>
 
         {/* Body Container */}
-        <main className="p-8 space-y-10 max-w-7xl mx-auto w-full">
+        <main className="p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-8 lg:space-y-10 max-w-7xl mx-auto w-full">
           {/* Notifications */}
           {errorMsg && (
             <div className="p-4 bg-red-50 border border-red-300 rounded-xl flex items-center gap-3 text-sm text-red-800">
@@ -954,8 +990,8 @@ export default function AdminDashboardPage() {
 
           {/* SECTION 2: PRODUCT CATALOG */}
           <section id="product-catalog" className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3 flex-1 mr-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-3 flex-1">
                 <h2 className="text-base font-black text-jenaka-navy tracking-wide whitespace-nowrap">
                   Product Catalog
                 </h2>
@@ -964,7 +1000,7 @@ export default function AdminDashboardPage() {
 
               <button
                 onClick={openAddProductModal}
-                className="px-4 py-2 bg-jenaka-navy hover:bg-jenaka-navy-hover text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-sm transition-colors shrink-0"
+                className="px-4 py-2 bg-jenaka-navy hover:bg-jenaka-navy-hover text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 shadow-sm transition-colors shrink-0"
               >
                 <Plus className="w-4 h-4" />
                 <span>+ Add New Product</span>
@@ -974,7 +1010,7 @@ export default function AdminDashboardPage() {
             {/* Table */}
             <div className="bg-jenaka-surface border border-jenaka-border rounded-2xl overflow-hidden shadow-xs">
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
+                <table className="w-full text-left text-xs min-w-[680px]">
                   <thead className="bg-jenaka-bg/70 border-b border-jenaka-border text-jenaka-navy font-black tracking-wider uppercase text-[11px]">
                     <tr>
                       <th className="py-3.5 px-4">Product Name</th>
@@ -1141,19 +1177,19 @@ export default function AdminDashboardPage() {
             </div>
 
             {/* Search Bar for History */}
-            <div className="flex items-center justify-between gap-4">
-              <div className="relative w-full max-w-sm">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="relative w-full sm:max-w-sm">
                 <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-jenaka-muted" />
                 <input
                   type="text"
                   value={historySearch}
                   onChange={(e) => setHistorySearch(e.target.value)}
-                  placeholder="Cari berdasarkan nomor tiket atau nama pelanggan..."
+                  placeholder="Cari nomor tiket atau pelanggan..."
                   className="w-full pl-9 pr-3 py-2 bg-white border border-jenaka-border rounded-xl text-xs font-semibold text-jenaka-charcoal placeholder-jenaka-muted/60 focus:outline-none focus:ring-2 focus:ring-jenaka-navy/30 focus:border-jenaka-navy"
                 />
               </div>
 
-              <span className="text-xs font-bold text-jenaka-muted whitespace-nowrap">
+              <span className="text-xs font-bold text-jenaka-muted whitespace-nowrap text-right sm:text-left">
                 {
                   orderHistory.filter((tx) => {
                     const q = historySearch.toLowerCase().trim();
@@ -1171,7 +1207,7 @@ export default function AdminDashboardPage() {
             {/* Table */}
             <div className="bg-jenaka-surface border border-jenaka-border rounded-2xl overflow-hidden shadow-xs">
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
+                <table className="w-full text-left text-xs min-w-[760px]">
                   <thead className="bg-jenaka-bg/70 border-b border-jenaka-border text-jenaka-navy font-black tracking-wider uppercase text-[11px]">
                     <tr>
                       <th className="py-3.5 px-4">Waktu</th>
@@ -1298,8 +1334,8 @@ export default function AdminDashboardPage() {
           </section>
 
           <section id="user-management" className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3 flex-1 mr-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-3 flex-1">
                 <h2 className="text-base font-black text-jenaka-navy tracking-wide whitespace-nowrap">
                   User & Role Management
                 </h2>
@@ -1308,7 +1344,7 @@ export default function AdminDashboardPage() {
 
               <button
                 onClick={() => setIsStaffModalOpen(true)}
-                className="px-4 py-2 bg-jenaka-navy hover:bg-jenaka-navy-hover text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-sm transition-colors shrink-0"
+                className="px-4 py-2 bg-jenaka-navy hover:bg-jenaka-navy-hover text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 shadow-sm transition-colors shrink-0"
               >
                 <Plus className="w-4 h-4" />
                 <span>+ Add New Staff</span>
@@ -1318,7 +1354,7 @@ export default function AdminDashboardPage() {
             {/* Table */}
             <div className="bg-jenaka-surface border border-jenaka-border rounded-2xl overflow-hidden shadow-xs">
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
+                <table className="w-full text-left text-xs min-w-[600px]">
                   <thead className="bg-jenaka-bg/70 border-b border-jenaka-border text-jenaka-navy font-black tracking-wider uppercase text-[11px]">
                     <tr>
                       <th className="py-3.5 px-4">Full Name</th>

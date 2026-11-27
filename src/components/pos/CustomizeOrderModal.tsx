@@ -50,13 +50,13 @@ export default function CustomizeOrderModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-jenaka-surface border border-jenaka-border rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl my-8 font-sans">
+    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+      <div className="bg-jenaka-surface border border-jenaka-border rounded-2xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden shadow-2xl my-auto font-sans">
         {/* Header */}
-        <div className="bg-jenaka-bg/70 border-b border-jenaka-border p-4 flex items-center justify-between">
+        <div className="bg-jenaka-bg/70 border-b border-jenaka-border p-3.5 sm:p-4 flex items-center justify-between shrink-0">
           <div>
-            <h2 className="text-base font-extrabold text-jenaka-navy">Customize Order</h2>
-            <p className="text-xs text-jenaka-muted font-medium">{product.product_name}</p>
+            <h2 className="text-sm sm:text-base font-extrabold text-jenaka-navy">Customize Order</h2>
+            <p className="text-[11px] sm:text-xs text-jenaka-muted font-medium">{product.product_name}</p>
           </div>
           <button
             onClick={onClose}
@@ -66,7 +66,7 @@ export default function CustomizeOrderModal({
           </button>
         </div>
 
-        <div className="p-6 space-y-6 max-h-[80vh] overflow-y-auto text-xs">
+        <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 overflow-y-auto flex-1 text-xs">
           {/* Product Summary Preview */}
           <div className="p-4 bg-white border border-jenaka-border rounded-xl flex items-center gap-4 shadow-xs">
             {getProductImageUrl(product) ? (
@@ -280,25 +280,25 @@ export default function CustomizeOrderModal({
         </div>
 
         {/* Modal Footer */}
-        <div className="bg-jenaka-bg/70 border-t border-jenaka-border p-4 flex items-center justify-between">
+        <div className="bg-jenaka-bg/70 border-t border-jenaka-border p-3.5 sm:p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 shrink-0">
           {/* Quantity Selector */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-between sm:justify-start gap-2">
             <span className="font-bold text-jenaka-muted text-xs">Qty:</span>
             <div className="flex items-center border border-jenaka-border rounded-lg bg-white overflow-hidden shadow-xs">
               <button
                 type="button"
                 onClick={() => setQuantity((prev) => Math.max(1, prev - 1))}
-                className="p-1.5 hover:bg-jenaka-bg text-jenaka-navy transition-colors"
+                className="p-2 sm:p-1.5 hover:bg-jenaka-bg text-jenaka-navy transition-colors"
               >
                 <Minus className="w-3.5 h-3.5" />
               </button>
-              <span className="px-3 py-1 font-extrabold text-sm text-jenaka-navy min-w-[32px] text-center">
+              <span className="px-3 py-1 font-extrabold text-sm text-jenaka-navy min-w-[36px] text-center">
                 {quantity}
               </span>
               <button
                 type="button"
                 onClick={() => setQuantity((prev) => prev + 1)}
-                className="p-1.5 hover:bg-jenaka-bg text-jenaka-navy transition-colors"
+                className="p-2 sm:p-1.5 hover:bg-jenaka-bg text-jenaka-navy transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
               </button>
@@ -310,14 +310,14 @@ export default function CustomizeOrderModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 bg-white border border-jenaka-border hover:bg-jenaka-bg rounded-lg text-xs font-bold text-jenaka-muted hover:text-jenaka-charcoal transition-colors"
+              className="flex-1 sm:flex-none px-4 py-2.5 bg-white border border-jenaka-border hover:bg-jenaka-bg rounded-lg text-xs font-bold text-jenaka-muted hover:text-jenaka-charcoal transition-colors text-center"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleAdd}
-              className="px-6 py-2.5 bg-jenaka-navy hover:bg-jenaka-navy-hover text-white font-bold text-xs rounded-lg transition-colors shadow-sm flex items-center gap-2"
+              className="flex-2 sm:flex-none px-5 sm:px-6 py-2.5 bg-jenaka-navy hover:bg-jenaka-navy-hover text-white font-bold text-xs rounded-lg transition-colors shadow-sm flex items-center justify-center gap-2"
             >
               <span>Add to Order</span>
               <span>•</span>

@@ -17,6 +17,7 @@ import {
   ShieldCheck,
   CheckCircle,
   History,
+  X,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Product, Category, CartItem, OrderType, UserProfile } from "@/types";
@@ -47,6 +48,7 @@ export default function PosPage() {
   const [customerName, setCustomerName] = useState<string>("");
   const [orderType, setOrderType] = useState<OrderType>("DINE_IN");
   const [orderNumber, setOrderNumber] = useState<string>("#001");
+  const [isMobileCartOpen, setIsMobileCartOpen] = useState(false);
 
   // Modals State
   const [customizingProduct, setCustomizingProduct] = useState<Product | null>(null);
@@ -356,9 +358,9 @@ export default function PosPage() {
       {/* =================================================================== */}
       <div className="flex-1 flex flex-col h-full overflow-hidden border-r border-jenaka-border">
         {/* Top Header */}
-        <header className="bg-jenaka-surface border-b border-jenaka-border px-6 py-3.5 flex items-center justify-between shrink-0 shadow-2xs">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white border border-jenaka-border rounded-xl flex items-center justify-center overflow-hidden p-1 shadow-2xs">
+        <header className="bg-jenaka-surface border-b border-jenaka-border px-3.5 sm:px-6 py-2.5 sm:py-3.5 flex items-center justify-between shrink-0 shadow-2xs">
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 bg-white border border-jenaka-border rounded-xl flex items-center justify-center overflow-hidden p-1 shadow-2xs shrink-0">
               <img
                 src="/images/brand/logo-jenaka.png"
                 alt="Jenaka Logo"
@@ -366,53 +368,69 @@ export default function PosPage() {
               />
             </div>
             <div>
-              <h1 className="text-base font-extrabold tracking-tight text-jenaka-navy leading-none">
+              <h1 className="text-sm sm:text-base font-extrabold tracking-tight text-jenaka-navy leading-none">
                 Jenaka Coffee
               </h1>
-              <p className="text-[11px] text-jenaka-orange font-semibold tracking-wider uppercase mt-0.5">
-                Point of Sale System
+              <p className="text-[10px] sm:text-[11px] text-jenaka-orange font-semibold tracking-wider uppercase mt-0.5">
+                Point of Sale
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 text-xs">
+          <div className="flex items-center gap-1.5 sm:gap-3 text-xs">
             {/* Cashier Badge */}
-            <div className="px-3 py-1.5 bg-white border border-jenaka-border rounded-lg font-medium text-jenaka-charcoal shadow-2xs">
-              Kasir: <span className="font-bold text-jenaka-navy">{currentUser?.full_name || "Alex"}</span>
+            <div className="hidden xs:block px-2.5 sm:px-3 py-1.5 bg-white border border-jenaka-border rounded-lg font-medium text-jenaka-charcoal shadow-2xs text-[11px] sm:text-xs">
+              <span className="hidden sm:inline">Kasir: </span>
+              <span className="font-bold text-jenaka-navy">{currentUser?.full_name || "Kasir"}</span>
             </div>
 
             {/* Order History Button */}
             <button
               onClick={() => setIsOrderHistoryOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-jenaka-border hover:border-jenaka-navy/40 hover:text-jenaka-navy rounded-lg font-semibold text-jenaka-charcoal transition-all shadow-2xs"
+              className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 bg-white border border-jenaka-border hover:border-jenaka-navy/40 hover:text-jenaka-navy rounded-lg font-semibold text-jenaka-charcoal transition-all shadow-2xs text-[11px] sm:text-xs"
             >
-              <History className="w-3.5 h-3.5 text-jenaka-orange" />
-              <span>Order History</span>
+              <History className="w-3.5 h-3.5 text-jenaka-orange shrink-0" />
+              <span className="hidden sm:inline">Order History</span>
             </button>
 
             {/* Live Time */}
-            <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-white border border-jenaka-border rounded-lg font-medium text-jenaka-muted shadow-2xs">
-              <Clock className="w-3.5 h-3.5 text-jenaka-muted" />
-              <span>{currentTimeStr || "Loading waktu..."}</span>
+            <div className="hidden md:flex items-center gap-1.5 px-3 py-1.5 bg-white border border-jenaka-border rounded-lg font-medium text-jenaka-muted shadow-2xs">
+              <Clock className="w-3.5 h-3.5 text-jenaka-muted shrink-0" />
+              <span className="truncate max-w-[130px]">{currentTimeStr || "Loading waktu..."}</span>
             </div>
 
             {/* Shortcuts for Admin */}
             {currentUser?.role === "ADMIN" && (
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1">
                 <Link
                   href="/admin"
-                  className="px-2.5 py-1.5 bg-white border border-jenaka-border hover:border-jenaka-navy hover:text-jenaka-navy rounded-lg text-jenaka-charcoal font-semibold shadow-2xs transition-colors"
+                  className="px-2 sm:px-2.5 py-1.5 bg-white border border-jenaka-border hover:border-jenaka-navy hover:text-jenaka-navy rounded-lg text-jenaka-charcoal font-semibold shadow-2xs transition-colors text-[11px] sm:text-xs"
                 >
                   Admin
                 </Link>
                 <Link
                   href="/kds"
-                  className="px-2.5 py-1.5 bg-white border border-jenaka-border hover:border-jenaka-navy hover:text-jenaka-navy rounded-lg text-jenaka-charcoal font-semibold shadow-2xs transition-colors"
+                  className="px-2 sm:px-2.5 py-1.5 bg-white border border-jenaka-border hover:border-jenaka-navy hover:text-jenaka-navy rounded-lg text-jenaka-charcoal font-semibold shadow-2xs transition-colors text-[11px] sm:text-xs"
                 >
                   KDS
                 </Link>
               </div>
             )}
+
+            {/* Tombol Buka Keranjang Khusus Layar Tablet & Mobile */}
+            <button
+              type="button"
+              onClick={() => setIsMobileCartOpen(true)}
+              className="lg:hidden relative p-2 bg-jenaka-navy hover:bg-jenaka-navy-hover text-white rounded-lg flex items-center justify-center shadow-xs transition-colors"
+              title="Buka Keranjang Pesanan"
+            >
+              <ShoppingBag className="w-4 h-4 text-jenaka-orange" />
+              {cart.length > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 bg-jenaka-orange text-white text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center border-2 border-white shadow-2xs">
+                  {cart.reduce((s, i) => s + i.quantity, 0)}
+                </span>
+              )}
+            </button>
 
             <button
               onClick={async () => {
@@ -428,9 +446,9 @@ export default function PosPage() {
         </header>
 
         {/* Sub-header Filter & Search Bar */}
-        <div className="bg-jenaka-bg border-b border-jenaka-border p-4 flex flex-col sm:flex-row items-center gap-3 shrink-0">
+        <div className="bg-jenaka-bg border-b border-jenaka-border p-3 sm:p-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 shrink-0">
           {/* Search Box */}
-          <div className="relative w-full sm:w-72">
+          <div className="relative w-full sm:w-64 md:w-72 shrink-0">
             <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-jenaka-muted" />
             <input
               type="text"
@@ -442,10 +460,10 @@ export default function PosPage() {
           </div>
 
           {/* Category Filter Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto w-full pb-1 sm:pb-0">
+          <div className="flex items-center gap-2 overflow-x-auto w-full pb-1 sm:pb-0 scrollbar-none">
             <button
               onClick={() => setSelectedCategory("ALL")}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
+              className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
                 selectedCategory === "ALL"
                   ? "bg-jenaka-navy text-white shadow-xs"
                   : "bg-white border border-jenaka-border text-jenaka-charcoal hover:border-jenaka-navy/40 shadow-2xs"
@@ -457,7 +475,7 @@ export default function PosPage() {
               <button
                 key={cat.category_id}
                 onClick={() => setSelectedCategory(cat.category_id)}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
+                className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
                   selectedCategory === cat.category_id
                     ? "bg-jenaka-navy text-white shadow-xs"
                     : "bg-white border border-jenaka-border text-jenaka-charcoal hover:border-jenaka-navy/40 shadow-2xs"
@@ -470,7 +488,7 @@ export default function PosPage() {
         </div>
 
         {/* Product Cards Catalog Grid */}
-        <div className="flex-1 p-6 overflow-y-auto">
+        <div className="flex-1 p-3 sm:p-6 overflow-y-auto">
           {loading ? (
             <div className="flex items-center justify-center h-64 text-jenaka-muted text-sm font-medium">
               Memuat menu Jenaka Coffee...
@@ -484,7 +502,7 @@ export default function PosPage() {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-4">
               {filteredProducts.map((product) => {
                 const imgUrl = getProductImageUrl(product);
                 return (
@@ -494,7 +512,7 @@ export default function PosPage() {
                     className="bg-jenaka-surface border border-jenaka-border rounded-2xl overflow-hidden hover:border-jenaka-orange/60 hover:shadow-md transition-all cursor-pointer flex flex-col justify-between group shadow-2xs"
                   >
                     {/* Thumbnail Image / Placeholder */}
-                    <div className="h-36 bg-[#F5ECE1] border-b border-jenaka-border relative overflow-hidden flex items-center justify-center">
+                    <div className="h-28 sm:h-36 bg-[#F5ECE1] border-b border-jenaka-border relative overflow-hidden flex items-center justify-center">
                       {imgUrl ? (
                         <img
                           src={imgUrl}
@@ -503,29 +521,29 @@ export default function PosPage() {
                           loading="lazy"
                         />
                       ) : (
-                        <div className="w-14 h-14 bg-white/80 border border-jenaka-border rounded-xl flex items-center justify-center shadow-2xs group-hover:scale-105 transition-transform">
-                          <Coffee className="w-8 h-8 text-jenaka-orange" />
+                        <div className="w-12 h-12 sm:w-14 sm:h-14 bg-white/80 border border-jenaka-border rounded-xl flex items-center justify-center shadow-2xs group-hover:scale-105 transition-transform">
+                          <Coffee className="w-6 h-6 sm:w-8 sm:h-8 text-jenaka-orange" />
                         </div>
                       )}
                     </div>
 
                     {/* Product Details */}
-                    <div className="p-3.5 space-y-1.5 flex-1 flex flex-col justify-between">
+                    <div className="p-2.5 sm:p-3.5 space-y-1.5 flex-1 flex flex-col justify-between">
                       <div>
-                        <h3 className="font-bold text-sm text-jenaka-charcoal group-hover:text-jenaka-navy transition-colors leading-tight">
+                        <h3 className="font-bold text-xs sm:text-sm text-jenaka-charcoal group-hover:text-jenaka-navy transition-colors leading-tight line-clamp-1">
                           {product.product_name}
                         </h3>
-                        <p className="text-[11px] text-jenaka-muted line-clamp-2 mt-1 leading-snug">
+                        <p className="text-[10px] sm:text-[11px] text-jenaka-muted line-clamp-2 mt-0.5 sm:mt-1 leading-snug">
                           {product.description || "Menu pilihan Jenaka Coffee House of Taste"}
                         </p>
                       </div>
 
                       <div className="pt-2 border-t border-jenaka-border/60 flex items-center justify-between">
-                        <span className="font-extrabold text-xs text-jenaka-navy">
+                        <span className="font-extrabold text-[11px] sm:text-xs text-jenaka-navy">
                           {isFoodOrSnack(product)
                             ? formatRupiah(product.price_regular)
                             : product.is_regular_only
-                            ? `Regular: ${formatRupiah(product.price_regular)}`
+                            ? `R: ${formatRupiah(product.price_regular)}`
                             : `R: ${formatRupiah(product.price_regular)} | L: ${formatRupiah(product.price_large)}`}
                         </span>
                         <span className="text-[10px] font-bold text-jenaka-orange group-hover:underline">
@@ -539,19 +557,63 @@ export default function PosPage() {
             </div>
           )}
         </div>
+
+        {/* Sticky Mobile/Tablet Bottom Bar when cart has items */}
+        {cart.length > 0 && (
+          <div className="lg:hidden bg-jenaka-surface border-t border-jenaka-border px-4 py-3 flex items-center justify-between shadow-lg shrink-0 z-20">
+            <div>
+              <p className="text-[11px] font-bold text-jenaka-muted">
+                {cart.reduce((sum, item) => sum + item.quantity, 0)} Item • Order {orderNumber}
+              </p>
+              <p className="text-sm font-black text-jenaka-orange">
+                {formatRupiah(grandTotal)}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsMobileCartOpen(true)}
+              className="px-4 py-2.5 bg-jenaka-navy hover:bg-jenaka-navy-hover text-white rounded-xl font-bold text-xs flex items-center gap-2 shadow-xs transition-colors"
+            >
+              <ShoppingBag className="w-4 h-4 text-jenaka-orange" />
+              <span>Lihat Pesanan</span>
+            </button>
+          </div>
+        )}
       </div>
+
+      {/* Mobile Drawer Overlay */}
+      {isMobileCartOpen && (
+        <div
+          className="fixed inset-0 bg-black/60 z-40 lg:hidden backdrop-blur-2xs transition-opacity"
+          onClick={() => setIsMobileCartOpen(false)}
+        />
+      )}
 
       {/* =================================================================== */}
       {/* 2. RIGHT SIDEBAR: CURRENT ORDER (CART)                             */}
       {/* =================================================================== */}
-      <aside className="w-80 lg:w-96 bg-jenaka-surface flex flex-col justify-between h-full shrink-0 shadow-lg border-l border-jenaka-border">
+      <aside
+        className={`fixed inset-y-0 right-0 z-50 w-full sm:w-96 bg-jenaka-surface flex flex-col justify-between h-full shadow-2xl border-l border-jenaka-border transition-transform duration-300 lg:static lg:translate-x-0 lg:w-80 xl:w-96 lg:shadow-lg ${
+          isMobileCartOpen ? "translate-x-0" : "translate-x-full lg:translate-x-0"
+        }`}
+      >
         {/* Cart Header */}
         <div className="p-4 border-b border-jenaka-border">
           <div className="flex items-center justify-between">
-            <h2 className="font-extrabold text-base text-jenaka-navy">Current Order</h2>
-            <span className="text-xs font-bold text-jenaka-orange bg-jenaka-orange-50 px-2.5 py-0.5 rounded-full border border-jenaka-orange/30 font-mono">
-              Order {orderNumber}
-            </span>
+            <div className="flex items-center gap-2">
+              <h2 className="font-extrabold text-base text-jenaka-navy">Current Order</h2>
+              <span className="text-xs font-bold text-jenaka-orange bg-jenaka-orange-50 px-2.5 py-0.5 rounded-full border border-jenaka-orange/30 font-mono">
+                Order {orderNumber}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsMobileCartOpen(false)}
+              className="lg:hidden p-1.5 hover:bg-jenaka-navy/10 rounded-lg text-jenaka-muted hover:text-jenaka-navy transition-colors"
+              title="Tutup Keranjang"
+            >
+              <X className="w-5 h-5" />
+            </button>
           </div>
 
           {/* Customer Name Input */}
@@ -717,7 +779,10 @@ export default function PosPage() {
 
             <button
               type="button"
-              onClick={() => setIsCheckoutOpen(true)}
+              onClick={() => {
+                setIsMobileCartOpen(false);
+                setIsCheckoutOpen(true);
+              }}
               disabled={cart.length === 0}
               className="py-2.5 px-3 bg-jenaka-orange hover:bg-jenaka-orange-hover active:scale-[0.99] text-white font-extrabold text-xs rounded-xl transition-all shadow-sm disabled:opacity-40 disabled:cursor-not-allowed"
             >

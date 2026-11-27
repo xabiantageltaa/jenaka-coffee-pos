@@ -4,6 +4,34 @@ Seluruh perubahan, keputusan arsitektur, dan penambahan fitur pada proyek dicata
 
 ---
 
+## [2026-11-27] - Desain Responsif Menyeluruh (Laptop, Tablet, Smartphone) untuk Admin, Kasir & Barista
+
+### Masalah & Latar Belakang
+- Sebelumnya, tata letak antarmuka dirancang optimal terutama untuk resolusi layar desktop/laptop (`lg:flex`, static sidebars), sehingga saat dibuka pada perangkat tablet (seperti iPad / Android tablet) atau smartphone (layar vertikal/mobile), komponen antarmuka mengalami penyempitan, teks terpotong, atau sidebar menutupi area konten utama.
+
+### Solusi & Implementasi
+- **Kasir POS ([src/app/(cashier)/pos/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(cashier)/pos/page.tsx)):**
+  - **Keranjang Pesanan Slide-Over Drawer:** Pada layar tablet dan smartphone (`< lg:`), keranjang pesanan bertransformasi menjadi *slide-over drawer* dengan animasi mulus dan backdrop gelap, dilengkapi tombol tutup silang (`X`).
+  - **Tombol Cepat & Sticky Bottom Bar:** Ditambahkan tombol keranjang dengan badge jumlah item pada header, serta *sticky bottom bar* yang menampilkan ringkasan belanja dan tombol *"Lihat Pesanan"* saat keranjang terisi di layar mobile.
+  - **Grid Katalog Menu Dinamis:** Menggunakan grid adaptif (`grid-cols-2 md:grid-cols-3 xl:grid-cols-4`) dengan thumbnail gambar dan kartu yang nyaman disentuh.
+  - **Filter & Pencarian:** Input pencarian dan deretan tombol kategori mendukung *horizontal touch swipe* tanpa scrollbar kaku.
+- **Barista KDS ([src/app/(barista)/kds/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(barista)/kds/page.tsx)):**
+  - Header adaptif dengan badge *Active Orders* yang fleksibel pada layar portrait tablet maupun smartphone.
+  - Status antrean (*Queue Status*) mendukung *horizontal swipe* untuk memudahkan pergantian filter status tiket (Pending, In Progress, Ready).
+  - Kartu pesanan menggunakan grid adaptif (`grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4`) dengan target sentuh tombol aksi yang lebar dan responsif (`min-h-[42px]`).
+- **Admin Dashboard ([src/app/(admin)/admin/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(admin)/admin/page.tsx)):**
+  - **Mobile Off-Canvas Navigation:** Sidebar navigasi admin bertransformasi menjadi *off-canvas drawer* pada layar mobile/tablet, dibuka melalui tombol hamburger menu di header dan otomatis menutup saat link navigasi ditekan.
+  - **KPI Cards Adaptif:** Kartu indikator kinerja harian menyesuaikan dari 1 kolom di smartphone hingga 3 kolom di laptop/desktop.
+  - **Tabel Responsif:** Seluruh tabel (Katalog Produk, Manajemen Staf, Riwayat Transaksi) dibungkus dengan kontainer *horizontal smooth scroll* dengan `min-w` yang menjaga keterbacaan data.
+  - **Header Seksi Fleksibel:** Tombol *"Tambah Produk"* dan *"Tambah Staf"* berpindah rapi ke bawah judul pada layar sempit tanpa memotong teks.
+- **Halaman Login ([src/app/(auth)/login/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(auth)/login/page.tsx)):**
+  - Menampilkan panel informasi dua kolom pada desktop/laptop, dan secara otomatis menyajikan *compact mobile brand header* pada smartphone sehingga pengguna tidak perlu menggulir layar panjang hanya untuk mengisi form login.
+- **Modal & Dialog Kasir:**
+  - `CustomizeOrderModal`, `PaymentCheckoutModal`, `DigitalReceiptModal`, dan `OrderHistoryModal` dilengkapi scroll internal (`max-h-[90vh]`) serta tombol aksi footer yang otomatis menyesuaikan tumpukan (*stacking*) pada layar sempit.
+- Verifikasi build Next.js (`npm run build`) sukses 100% tanpa error (*Compiled in 4.6s*).
+
+---
+
 ## [2026-11-27] - Penomoran Order Harian Berurutan (#001, #002, ...) — Opsi A
 
 ### Masalah & Latar Belakang

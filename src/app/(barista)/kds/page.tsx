@@ -193,9 +193,9 @@ export default function KdsPage() {
   return (
     <div className="min-h-screen bg-jenaka-bg text-jenaka-charcoal font-sans flex flex-col">
       {/* 1. TOP HEADER */}
-      <header className="bg-jenaka-surface border-b border-jenaka-border px-6 py-4 flex items-center justify-between shadow-xs sticky top-0 z-20">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-white border border-jenaka-border rounded-xl flex items-center justify-center overflow-hidden p-1 shadow-2xs">
+      <header className="bg-jenaka-surface border-b border-jenaka-border px-3.5 sm:px-6 py-2.5 sm:py-3.5 flex items-center justify-between shadow-xs sticky top-0 z-20">
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 bg-white border border-jenaka-border rounded-xl flex items-center justify-center overflow-hidden p-1 shadow-2xs shrink-0">
             <img
               src="/images/brand/logo-jenaka.png"
               alt="Jenaka Logo"
@@ -203,24 +203,24 @@ export default function KdsPage() {
             />
           </div>
           <div>
-            <h1 className="text-lg font-black uppercase tracking-wide text-jenaka-navy leading-none">
+            <h1 className="text-sm sm:text-base md:text-lg font-black uppercase tracking-wide text-jenaka-navy leading-none">
               Jenaka Barista Display
             </h1>
-            <p className="text-xs text-jenaka-orange font-bold mt-0.5">Kitchen Display System</p>
+            <p className="text-[10px] sm:text-xs text-jenaka-orange font-bold mt-0.5">Kitchen Display System</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 text-xs">
+        <div className="flex items-center gap-2 sm:gap-3 text-xs">
           {/* Active Orders Badge */}
-          <div className="flex items-center gap-2 px-3 py-1.5 bg-jenaka-navy text-white rounded-xl font-bold shadow-xs">
-            <span className="w-5 h-5 bg-jenaka-orange text-white rounded-full flex items-center justify-center text-[11px] font-black">
+          <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 bg-jenaka-navy text-white rounded-xl font-bold shadow-xs text-[11px] sm:text-xs">
+            <span className="w-5 h-5 bg-jenaka-orange text-white rounded-full flex items-center justify-center text-[10px] sm:text-[11px] font-black">
               {totalActiveCount}
             </span>
-            <span>Active Orders</span>
+            <span className="hidden xs:inline">Active Orders</span>
           </div>
 
           {/* Time Badge */}
-          <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-jenaka-bg/60 border border-jenaka-border rounded-xl font-semibold text-jenaka-charcoal">
+          <div className="hidden md:flex items-center gap-1.5 px-3 py-1.5 bg-jenaka-bg/60 border border-jenaka-border rounded-xl font-semibold text-jenaka-charcoal">
             <Clock className="w-3.5 h-3.5 text-jenaka-muted" />
             <span>{currentTimeStr || "Loading waktu..."}</span>
           </div>
@@ -229,23 +229,23 @@ export default function KdsPage() {
           <button
             onClick={fetchActiveOrders}
             title="Refresh Antrean"
-            className="p-2 hover:bg-jenaka-bg border border-jenaka-border rounded-xl text-jenaka-muted hover:text-jenaka-navy transition-colors"
+            className="p-1.5 sm:p-2 hover:bg-jenaka-bg border border-jenaka-border rounded-xl text-jenaka-muted hover:text-jenaka-navy transition-colors"
           >
             <RotateCw className="w-4 h-4" />
           </button>
 
           {/* Admin Navigation Shortcuts */}
           {currentUser?.role === "ADMIN" && (
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1">
               <Link
                 href="/admin"
-                className="px-2.5 py-1.5 bg-white border border-jenaka-border hover:border-jenaka-navy/40 hover:text-jenaka-navy rounded-lg text-jenaka-charcoal font-bold transition-colors"
+                className="px-2 sm:px-2.5 py-1.5 bg-white border border-jenaka-border hover:border-jenaka-navy/40 hover:text-jenaka-navy rounded-lg text-jenaka-charcoal font-bold transition-colors text-[11px] sm:text-xs"
               >
                 Admin
               </Link>
               <Link
                 href="/pos"
-                className="px-2.5 py-1.5 bg-white border border-jenaka-border hover:border-jenaka-navy/40 hover:text-jenaka-navy rounded-lg text-jenaka-charcoal font-bold transition-colors"
+                className="px-2 sm:px-2.5 py-1.5 bg-white border border-jenaka-border hover:border-jenaka-navy/40 hover:text-jenaka-navy rounded-lg text-jenaka-charcoal font-bold transition-colors text-[11px] sm:text-xs"
               >
                 POS
               </Link>
@@ -259,7 +259,7 @@ export default function KdsPage() {
               router.push("/login");
             }}
             title="Keluar"
-            className="p-2 hover:bg-red-50 text-jenaka-muted hover:text-jenaka-red rounded-xl transition-colors"
+            className="p-1.5 sm:p-2 hover:bg-red-50 text-jenaka-muted hover:text-jenaka-red rounded-xl transition-colors"
           >
             <LogOut className="w-4 h-4" />
           </button>
@@ -267,16 +267,16 @@ export default function KdsPage() {
       </header>
 
       {/* 2. QUEUE STATUS FILTER BAR */}
-      <div className="bg-jenaka-surface/80 border-b border-jenaka-border px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-        <div className="flex items-center gap-3 overflow-x-auto w-full sm:w-auto">
-          <span className="font-bold uppercase tracking-wider text-jenaka-navy text-[11px]">
-            Queue Status:
+      <div className="bg-jenaka-surface/80 border-b border-jenaka-border px-3.5 sm:px-6 py-2.5 sm:py-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3 text-xs">
+        <div className="flex items-center gap-2 sm:gap-3 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0 scrollbar-none">
+          <span className="font-bold uppercase tracking-wider text-jenaka-navy text-[10px] sm:text-[11px] shrink-0">
+            Queue:
           </span>
 
-          <div className="flex items-center gap-1 bg-jenaka-bg p-1 border border-jenaka-border rounded-xl">
+          <div className="flex items-center gap-1 bg-jenaka-bg p-1 border border-jenaka-border rounded-xl shrink-0">
             <button
               onClick={() => setStatusFilter("ALL")}
-              className={`px-3 py-1 rounded-lg font-bold transition-all ${
+              className={`px-2.5 sm:px-3 py-1 rounded-lg font-bold text-[11px] sm:text-xs transition-all ${
                 statusFilter === "ALL"
                   ? "bg-jenaka-navy text-white shadow-2xs"
                   : "text-jenaka-muted hover:text-jenaka-navy"
@@ -286,7 +286,7 @@ export default function KdsPage() {
             </button>
             <button
               onClick={() => setStatusFilter("PENDING")}
-              className={`px-3 py-1 rounded-lg font-bold transition-all ${
+              className={`px-2.5 sm:px-3 py-1 rounded-lg font-bold text-[11px] sm:text-xs transition-all ${
                 statusFilter === "PENDING"
                   ? "bg-amber-500 text-white shadow-2xs"
                   : "text-jenaka-muted hover:text-jenaka-navy"
@@ -296,7 +296,7 @@ export default function KdsPage() {
             </button>
             <button
               onClick={() => setStatusFilter("IN_PROGRESS")}
-              className={`px-3 py-1 rounded-lg font-bold transition-all ${
+              className={`px-2.5 sm:px-3 py-1 rounded-lg font-bold text-[11px] sm:text-xs transition-all ${
                 statusFilter === "IN_PROGRESS"
                   ? "bg-jenaka-navy text-white shadow-2xs"
                   : "text-jenaka-muted hover:text-jenaka-navy"
@@ -306,7 +306,7 @@ export default function KdsPage() {
             </button>
             <button
               onClick={() => setStatusFilter("READY")}
-              className={`px-3 py-1 rounded-lg font-bold transition-all ${
+              className={`px-2.5 sm:px-3 py-1 rounded-lg font-bold text-[11px] sm:text-xs transition-all ${
                 statusFilter === "READY"
                   ? "bg-emerald-600 text-white shadow-2xs"
                   : "text-jenaka-muted hover:text-jenaka-navy"
@@ -317,13 +317,13 @@ export default function KdsPage() {
           </div>
         </div>
 
-        <span className="text-xs text-jenaka-muted font-medium">
+        <span className="text-[11px] sm:text-xs text-jenaka-muted font-medium text-right sm:text-left">
           Showing {activeOrders.length} of {orders.length} active orders
         </span>
       </div>
 
       {/* 3. ORDER CARDS GRID */}
-      <main className="flex-1 p-6 overflow-y-auto">
+      <main className="flex-1 p-3 sm:p-6 overflow-y-auto">
         {loading ? (
           <div className="flex items-center justify-center h-64 text-jenaka-muted text-sm font-semibold">
             Menghubungkan ke Supabase Realtime KDS...
@@ -337,7 +337,7 @@ export default function KdsPage() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-5">
             {activeOrders.map((tx) => {
               const ticketStatus = getTicketStatus(tx);
               const elapsedStr = getElapsedTimeStr(tx.created_at);

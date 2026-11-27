@@ -71,13 +71,13 @@ export default function PaymentCheckoutModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto font-sans">
-      <div className="bg-jenaka-surface border border-jenaka-border rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl my-8">
+    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto font-sans">
+      <div className="bg-jenaka-surface border border-jenaka-border rounded-2xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden shadow-2xl my-auto">
         {/* Header */}
-        <div className="bg-jenaka-bg/70 border-b border-jenaka-border p-4 flex items-center justify-between">
+        <div className="bg-jenaka-bg/70 border-b border-jenaka-border p-3.5 sm:p-4 flex items-center justify-between shrink-0">
           <div>
-            <h2 className="text-base font-extrabold text-jenaka-navy">Select Payment Method</h2>
-            <p className="text-xs text-jenaka-muted font-medium">
+            <h2 className="text-sm sm:text-base font-extrabold text-jenaka-navy">Select Payment Method</h2>
+            <p className="text-[11px] sm:text-xs text-jenaka-muted font-medium">
               Order {orderNumber} • Customer: {customerName || "Pelanggan"} •{" "}
               {orderType === "DINE_IN" ? "Dine-in" : "Takeaway"}
             </p>
@@ -90,7 +90,7 @@ export default function PaymentCheckoutModal({
           </button>
         </div>
 
-        <div className="p-6 space-y-5 text-xs">
+        <div className="p-4 sm:p-6 space-y-4 sm:space-y-5 overflow-y-auto flex-1 text-xs">
           {/* Total Amount Due Display */}
           <div className="p-4 bg-jenaka-navy/5 border border-jenaka-navy/20 rounded-xl flex items-center justify-between shadow-xs">
             <span className="font-extrabold uppercase tracking-wider text-jenaka-navy text-[11px]">
@@ -246,7 +246,7 @@ export default function PaymentCheckoutModal({
         </div>
 
         {/* Footer */}
-        <div className="bg-jenaka-bg/70 border-t border-jenaka-border p-4 flex items-center justify-between text-xs">
+        <div className="bg-jenaka-bg/70 border-t border-jenaka-border p-3.5 sm:p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 text-xs shrink-0">
           <label className="flex items-center gap-2 cursor-pointer font-bold text-jenaka-muted hover:text-jenaka-charcoal">
             <input
               type="checkbox"
@@ -262,7 +262,7 @@ export default function PaymentCheckoutModal({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-4 py-2.5 bg-white border border-jenaka-border hover:bg-jenaka-bg rounded-lg font-bold text-jenaka-muted hover:text-jenaka-charcoal transition-colors"
+              className="flex-1 sm:flex-none px-4 py-2.5 bg-white border border-jenaka-border hover:bg-jenaka-bg rounded-lg font-bold text-jenaka-muted hover:text-jenaka-charcoal transition-colors text-center"
             >
               Cancel
             </button>
@@ -274,7 +274,7 @@ export default function PaymentCheckoutModal({
                 (paymentMethod === "CASH" && !isCashSufficient) ||
                 (paymentMethod === "QRIS" && !qrisSimulatedSuccess)
               }
-              className="px-6 py-2.5 bg-jenaka-orange hover:bg-jenaka-orange-hover text-white font-bold rounded-lg transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex-2 sm:flex-none px-5 sm:px-6 py-2.5 bg-jenaka-orange hover:bg-jenaka-orange-hover text-white font-bold rounded-lg transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed text-center"
             >
               {isSubmitting ? "Menyimpan Transaksi..." : "Confirm & Complete Payment"}
             </button>
