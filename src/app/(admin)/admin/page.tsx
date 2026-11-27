@@ -144,9 +144,33 @@ export default function AdminDashboardPage() {
         .eq("id", authData.user.id)
         .single();
 
-      if (userProfile) {
-        setCurrentUser(userProfile);
+      if (!userProfile || !userProfile.is_active) {
+        await supabase.auth.signOut();
+        router.push("/login");
+        return;
       }
+
+      // 2b. Proteksi Keamanan Khusus Admin: Pastikan sesi browser aktif terverifikasi (bukan sisa cookie setelah shutdown)
+      if (userProfile.role === "ADMIN") {
+        const isVerified =
+          typeof window !== "undefined" &&
+          sessionStorage.getItem("jenaka_admin_session_verified") === "true";
+
+        if (!isVerified) {
+          if (typeof window !== "undefined") {
+            sessionStorage.removeItem("jenaka_admin_session_verified");
+          }
+          await supabase.auth.signOut();
+          router.push("/login?notice=admin_reauth");
+          return;
+        }
+      } else {
+        // Jika staf non-admin mencoba membuka /admin, redirect ke halaman perannya
+        router.push(userProfile.role === "BARISTA" ? "/kds" : "/pos");
+        return;
+      }
+
+      setCurrentUser(userProfile);
 
       // 3. Fetch Categories
       const { data: catData, error: catError } = await supabase
@@ -278,6 +302,9 @@ export default function AdminDashboardPage() {
 
   // Handle Logout
   const handleLogout = async () => {
+    if (typeof window !== "undefined") {
+      sessionStorage.removeItem("jenaka_admin_session_verified");
+    }
     await supabase.auth.signOut();
     router.push("/login");
   };

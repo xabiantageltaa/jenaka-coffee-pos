@@ -13,9 +13,18 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [sessionNotice, setSessionNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
+  // Periksa parameter notice dari URL jika ada pengalihan keamanan
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.location.search.includes("notice=admin_reauth")) {
+      setSessionNotice("Sesi Admin telah berakhir atau browser baru dibuka. Demi keamanan data, silakan masukkan password Anda kembali.");
+    }
+  }, []);
+
   // Jika sudah memiliki sesi login aktif, langsung arahkan ke halaman sesuai role
+  // Khusus role ADMIN: tidak auto-redirect saat browser/laptop baru dinyalakan demi keamanan data sensitif
   useEffect(() => {
     const checkActiveSession = async () => {
       try {
@@ -28,17 +37,25 @@ export default function LoginPage() {
             .single();
 
           if (profile && profile.is_active) {
-            switch (profile.role) {
-              case "ADMIN":
+            if (profile.role === "ADMIN") {
+              // Verifikasi apakah admin berada dalam sesi browser yang aktif dan terverifikasi
+              const isVerified =
+                typeof window !== "undefined" &&
+                sessionStorage.getItem("jenaka_admin_session_verified") === "true";
+
+              if (isVerified) {
                 router.push("/admin");
-                break;
-              case "BARISTA":
-                router.push("/kds");
-                break;
-              case "CASHIER":
-              default:
-                router.push("/pos");
-                break;
+              } else {
+                // Sesi browser baru / laptop baru nyala: bersihkan sesi admin lama agar wajib ketik password
+                await supabase.auth.signOut();
+                if (typeof window !== "undefined") {
+                  sessionStorage.removeItem("jenaka_admin_session_verified");
+                }
+              }
+            } else if (profile.role === "BARISTA") {
+              router.push("/kds");
+            } else {
+              router.push("/pos");
             }
           }
         }
@@ -52,6 +69,7 @@ export default function LoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
+    setSessionNotice(null);
     setLoading(true);
 
     try {
@@ -91,6 +109,10 @@ export default function LoginPage() {
       // 4. Role-based auto redirect
       switch (profile.role) {
         case "ADMIN":
+          // Tandai sesi browser admin aktif terverifikasi
+          if (typeof window !== "undefined") {
+            sessionStorage.setItem("jenaka_admin_session_verified", "true");
+          }
           router.push("/admin");
           break;
         case "BARISTA":
@@ -247,6 +269,17 @@ export default function LoginPage() {
                   </button>
                 </div>
               </div>
+
+              {/* Session Notice Alert */}
+              {sessionNotice && (
+                <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg flex items-start gap-2.5 text-xs text-amber-800">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-amber-600 mt-0.5" />
+                  <div>
+                    <span className="font-bold">Keamanan Akun: </span>
+                    {sessionNotice}
+                  </div>
+                </div>
+              )}
 
               {/* Error Message Alert */}
               {errorMessage && (

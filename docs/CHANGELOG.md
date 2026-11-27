@@ -4,6 +4,27 @@ Seluruh perubahan, keputusan arsitektur, dan penambahan fitur pada proyek dicata
 
 ---
 
+## [2026-11-27] - Peningkatan Keamanan Sesi: Wajib Login Ulang Khusus Akun Admin (Opsi 1)
+
+### Masalah & Latar Belakang
+- Ketika admin selesai bertugas tanpa menekan tombol logout dan laptop dimatikan (*shutdown*), saat laptop dinyalakan kembali dan membuka aplikasi (`localhost:3000`), sistem secara otomatis langsung masuk ke dashboard Admin karena sisa cookie Supabase yang masih aktif (*long-lived cookie*).
+- Hal ini berpotensi membahayakan data keuangan dan konfigurasi kafe apabila perangkat digunakan bersama (*shared device*) oleh staf kasir atau barista di shift berikutnya.
+
+### Solusi & Implementasi (Opsi 1)
+- **Verifikasi Sesi Browser Admin ([src/app/(auth)/login/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(auth)/login/page.tsx) & [src/app/(admin)/admin/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(admin)/admin/page.tsx)):**
+  - Mengimplementasikan mekanisme verifikasi sesi per siklus browser (`sessionStorage.getItem("jenaka_admin_session_verified")`) khusus untuk akun ber-role `ADMIN`.
+  - **Saat Laptop Baru Dinyalakan / Browser Baru Dibuka:**
+    - Nilai `sessionStorage` otomatis kosong (`null`) karena siklus browser sebelumnya telah berakhir.
+    - Sistem di `/login` mendeteksi akun Admin dan **menolak auto-redirect**, kemudian secara otomatis membersihkan sisa sesi login (`supabase.auth.signOut()`).
+    - Admin **diwajibkan mengetikkan email & password kembali** untuk masuk ke sistem.
+  - **Proteksi Akses Langsung URL `/admin`:**
+    - Jika seseorang mencoba mengetikkan URL `localhost:3000/admin` secara langsung tanpa verifikasi sesi browser, sistem di `admin/page.tsx` akan langsung memblokir, membersihkan sesi, dan mengalihkan ke `/login?notice=admin_reauth` disertai pesan peringatan keamanan: *"Sesi Admin telah berakhir atau browser baru dibuka. Demi keamanan data, silakan masukkan password Anda kembali."*.
+  - **Kelancaran Operasional Kasir & Barista Tetap Terjaga:**
+    - Akun ber-role `CASHIER` dan `BARISTA` tetap mendapatkan kenyamanan *auto-redirect* langsung ke `/pos` dan `/kds` tanpa terganggu, sehingga operasional pagi hari kafe tetap cepat dan efisien.
+- Verifikasi build Next.js (`npm run build`) sukses 100% tanpa error (*Compiled in 4.6s*).
+
+---
+
 ## [2026-11-26] - Penggantian Font Global ke Poppins (Google Fonts)
 
 ### Fitur Baru & Pembaruan Tipografi
