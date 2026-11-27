@@ -4,6 +4,24 @@ Seluruh perubahan, keputusan arsitektur, dan penambahan fitur pada proyek dicata
 
 ---
 
+## [2026-11-27] - Fitur Auto-Cleanup Gambar di Supabase Storage (Hapus Bersih Otomatis)
+
+### Masalah & Latar Belakang
+- Ketika admin menghapus produk dari katalog atau mengganti foto lama dengan foto baru, berkas fisik gambar di bucket Supabase Storage (`product-images`) berpotensi tertinggal sebagai *orphan file* jika tidak dihapus, sehingga menumpuk dan memboroskan kuota penyimpanan cloud.
+
+### Solusi & Implementasi
+- **API Endpoint DELETE Auto-Cleanup ([src/app/api/admin/product/image/route.ts](file:///c:/Users/Satlazr/CPP101/src/app/api/admin/product/image/route.ts)):**
+  - Menambahkan handler `DELETE` pada API route `/api/admin/product/image`.
+  - Menerima `imageUrl`, mengekstrak path internal di dalam bucket (misal: `products/prod_123.jpg`), dan memvalidasi bahwa berkas memang berasal dari bucket `product-images`.
+  - Secara otomatis melewati (*safe skip*) jika gambar merupakan berkas lokal (`/images/menu/...`) sehingga aset menu bawaan tetap terlindungi 100%.
+  - Menghapus berkas dari Supabase Storage menggunakan `supabaseAdmin.storage.from("product-images").remove([filePath])`.
+- **Integrasi Otomatis di Dashboard Admin ([src/app/(admin)/admin/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(admin)/admin/page.tsx)):**
+  - **Saat Hapus Produk (Hard Delete):** Pada `handleConfirmDeleteProduct`, sistem secara otomatis memanggil API `DELETE` sebelum menghapus baris produk dari database.
+  - **Saat Ganti / Hapus Foto Produk:** Pada `handleSaveProduct`, jika produk sedang diedit dan fotonya diperbarui atau dihapus (`editingProduct.image_url !== finalImageUrl`), sistem secara otomatis menghapus foto lama dari Supabase Storage.
+- Verifikasi build Next.js (`npm run build`) sukses 100% tanpa error (*Compiled in 3.5s*).
+
+---
+
 ## [2026-11-27] - Fitur Upload & Edit Foto Produk Dinamis via Supabase Storage
 
 ### Masalah & Latar Belakang

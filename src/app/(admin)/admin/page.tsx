@@ -439,6 +439,22 @@ export default function AdminDashboardPage() {
       }
 
       if (editingProduct) {
+        // Jika foto diganti atau dihapus, bersihkan foto lama dari Supabase Storage
+        if (
+          editingProduct.image_url &&
+          editingProduct.image_url !== finalImageUrl
+        ) {
+          try {
+            await fetch("/api/admin/product/image", {
+              method: "DELETE",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ imageUrl: editingProduct.image_url }),
+            });
+          } catch (cleanupErr) {
+            console.warn("Gagal membersihkan foto lama:", cleanupErr);
+          }
+        }
+
         // Update
         const { error } = await supabase
           .from("products")
@@ -585,6 +601,20 @@ export default function AdminDashboardPage() {
     if (!deletingProduct) return;
     setIsDeleting(true);
     try {
+      // 1. Bersihkan foto produk dari Supabase Storage jika ada
+      if (deletingProduct.image_url) {
+        try {
+          await fetch("/api/admin/product/image", {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ imageUrl: deletingProduct.image_url }),
+          });
+        } catch (cleanupErr) {
+          console.warn("Gagal auto-cleanup foto produk:", cleanupErr);
+        }
+      }
+
+      // 2. Hapus data produk dari tabel database
       const { error } = await supabase
         .from("products")
         .delete()
