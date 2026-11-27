@@ -202,11 +202,38 @@ export default function PosPage() {
     const activeUserId = authData.user?.id || currentUser?.id;
     if (!activeUserId) throw new Error("Sesi kasir tidak valid atau telah kedaluwarsa.");
 
-    const ticketNumber = `T-${Date.now().toString().slice(-6)}`;
+    // Generate nomor antrean harian berurutan (#001, #002, dst.) yang me-reset setiap hari
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    // Ambil transaksi terakhir hari ini untuk memastikan nomor urut selalu berurutan naik
+    const { data: latestTodayTx } = await supabase
+      .from("transactions")
+      .select("ticket_number")
+      .gte("created_at", today.toISOString())
+      .order("created_at", { ascending: false })
+      .limit(1);
+
+    let nextQueueNum = 1;
+    if (latestTodayTx && latestTodayTx.length > 0 && latestTodayTx[0].ticket_number?.startsWith("#")) {
+      const parsed = parseInt(latestTodayTx[0].ticket_number.replace("#", ""), 10);
+      if (!isNaN(parsed)) {
+        nextQueueNum = parsed + 1;
+      }
+    } else {
+      // Jika belum ada pesanan berformat '#' hari ini, gunakan total pesanan hari ini + 1
+      const { count } = await supabase
+        .from("transactions")
+        .select("*", { count: "exact", head: true })
+        .gte("created_at", today.toISOString());
+      nextQueueNum = (count || 0) + 1;
+    }
+
+    let ticketNumber = `#${String(nextQueueNum).padStart(3, "0")}`;
     const custName = customerName.trim() || "Pelanggan";
 
     // 1. Insert Transaction Header
-    const { data: tx, error: txError } = await supabase
+    let { data: tx, error: txError } = await supabase
       .from("transactions")
       .insert({
         cashier_id: activeUserId,
@@ -223,6 +250,33 @@ export default function PosPage() {
       })
       .select()
       .single();
+
+    // Fallback otomatis jika terjadi benturan nomor tiket
+    if (txError && txError.code === "23505") {
+      ticketNumber = `#${String(nextQueueNum + 1).padStart(3, "0")}`;
+      const retryResult = await supabase
+        .from("transactions")
+        .insert({
+          cashier_id: activeUserId,
+          ticket_number: ticketNumber,
+          customer_name: custName,
+          order_type: orderType,
+          subtotal,
+          tax_amount: taxAmount,
+          grand_total: grandTotal,
+          payment_method: details.paymentMethod,
+          cash_received: details.cashReceived,
+          change_given: details.changeGiven,
+          transaction_status: "PAID",
+        })
+        .select()
+        .single();
+
+      if (!retryResult.error && retryResult.data) {
+        tx = retryResult.data;
+        txError = null;
+      }
+    }
 
     if (txError || !tx) throw txError;
 
