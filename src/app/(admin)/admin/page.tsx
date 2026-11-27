@@ -715,7 +715,7 @@ export default function AdminDashboardPage() {
                 <h1 className="text-xs font-black uppercase tracking-wider text-jenaka-navy leading-tight">
                   Jenaka Coffee
                 </h1>
-                <p className="text-[10px] text-jenaka-orange font-bold">House of Taste</p>
+                <p className="text-[10px] text-jenaka-orange font-bold">Admin Dashboard</p>
               </div>
             </div>
             <button
@@ -725,21 +725,6 @@ export default function AdminDashboardPage() {
             >
               <X className="w-5 h-5" />
             </button>
-          </div>
-
-          {/* Admin Profile Header */}
-          <div className="p-5 border-b border-jenaka-border flex items-center gap-3 bg-jenaka-surface">
-            <div className="w-12 h-12 bg-jenaka-navy text-white rounded-xl flex items-center justify-center font-bold text-sm tracking-wider shadow-xs">
-              {currentUser?.full_name ? currentUser.full_name.substring(0, 2).toUpperCase() : "AVT"}
-            </div>
-            <div>
-              <h2 className="font-bold text-jenaka-navy text-sm leading-tight">
-                {currentUser?.full_name || "Admin Jenaka"}
-              </h2>
-              <span className="inline-block mt-1 px-2.5 py-0.5 bg-jenaka-navy/10 text-jenaka-navy border border-jenaka-navy/20 text-[10px] font-black tracking-wider rounded-md">
-                ADMIN
-              </span>
-            </div>
           </div>
 
           {/* System Status Indicators */}
@@ -880,13 +865,6 @@ export default function AdminDashboardPage() {
               <Menu className="w-5 h-5" />
             </button>
 
-            <div className="w-9 h-9 sm:w-10 sm:h-10 bg-white border border-jenaka-border rounded-xl flex items-center justify-center overflow-hidden p-1 shadow-2xs shrink-0">
-              <img
-                src="/images/brand/logo-jenaka.png"
-                alt="Jenaka Logo"
-                className="w-full h-full object-contain"
-              />
-            </div>
             <div>
               <h1 className="text-sm sm:text-base lg:text-lg font-black uppercase tracking-wide text-jenaka-navy leading-none">
                 Jenaka Coffee

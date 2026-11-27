@@ -4,6 +4,28 @@ Seluruh perubahan, keputusan arsitektur, dan penambahan fitur pada proyek dicata
 
 ---
 
+## [2026-11-27] - Penyederhanaan & Pembersihan Header & Sidebar Admin Dashboard
+
+### Masalah & Latar Belakang
+- Pada tampilan Admin Dashboard, terdapat inkonsistensi dan redundansi visual:
+  1. Teks identitas di pojok kiri atas sidebar sebelumnya bertuliskan *"Jenaka Coffee - House of Taste"*, sedangkan di header utama sebelah kanan bertuliskan *"Jenaka Coffee - Admin Dashboard"*.
+  2. Terdapat kartu profil staf `[AD] Admin Jenaka ADMIN` di bawah header sidebar yang memakan ruang vertikal dan terasa redundan karena indikator hak akses ADMIN sudah tersemat rapi di header utama.
+  3. Terdapat logo Jenaka Coffee ganda (satu di pojok kiri atas sidebar dan satu lagi di sebelah kanan pada header utama), membuat antarmuka tampak padat dan kurang bersih (*cluttered*).
+
+### Solusi & Implementasi
+- **Penyesuaian Sidebar Brand Header ([src/app/(admin)/admin/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(admin)/admin/page.tsx)):**
+  - Mengubah subjudul pada brand header pojok kiri atas dari *"House of Taste"* menjadi **"Admin Dashboard"** (`<p className="text-[10px] text-jenaka-orange font-bold">Admin Dashboard</p>`).
+  - Menjadikan identitas visual di pojok kiri atas jelas dan terpadu: **Jenaka Coffee - Admin Dashboard**.
+- **Penghapusan Kartu Profil Redundan:**
+  - Menghapus blok `{/* Admin Profile Header */}` yang menampilkan avatar inisial `[AD]`, nama admin, dan badge perantara, sehingga navigasi dan status sistem langsung terlihat rapi di bagian atas sidebar.
+- **Pembersihan Header Utama (Pemberantasan Logo Duplikat):**
+  - Menghapus elemen gambar logo `/images/brand/logo-jenaka.png` dari header utama sebelah kanan.
+  - Memastikan hanya ada **1 logo Jenaka Coffee** di seluruh halaman Admin (yaitu di pojok kiri atas sidebar) untuk menciptakan tampilan yang jauh lebih bersih (*clean & modern*).
+  - Tombol hamburger navigasi untuk perangkat tablet/smartphone tetap dipertahankan dengan rapi di sebelah teks judul.
+- Verifikasi build Next.js (`npm run build`) sukses 100% tanpa error (*Compiled successfully*).
+
+---
+
 ## [2026-11-27] - Desain Responsif Menyeluruh (Laptop, Tablet, Smartphone) untuk Admin, Kasir & Barista
 
 ### Masalah & Latar Belakang
