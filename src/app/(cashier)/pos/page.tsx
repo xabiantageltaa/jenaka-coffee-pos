@@ -46,7 +46,7 @@ export default function PosPage() {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [customerName, setCustomerName] = useState<string>("");
   const [orderType, setOrderType] = useState<OrderType>("DINE_IN");
-  const [orderNumber, setOrderNumber] = useState<string>("#0042");
+  const [orderNumber, setOrderNumber] = useState<string>("#001");
 
   // Modals State
   const [customizingProduct, setCustomizingProduct] = useState<Product | null>(null);
@@ -76,6 +76,42 @@ export default function PosPage() {
     const interval = setInterval(updateTime, 30000);
     return () => clearInterval(interval);
   }, []);
+
+  // Helper untuk mendapatkan nomor antrean harian sekuensial (#001, #002, dst.)
+  const fetchNextQueueNumber = async (): Promise<string> => {
+    try {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      // Ambil transaksi terakhir hari ini untuk memastikan nomor urut selalu berurutan naik
+      const { data: latestTodayTx } = await supabase
+        .from("transactions")
+        .select("ticket_number")
+        .gte("created_at", today.toISOString())
+        .order("created_at", { ascending: false })
+        .limit(1);
+
+      let nextQueueNum = 1;
+      if (latestTodayTx && latestTodayTx.length > 0 && latestTodayTx[0].ticket_number?.startsWith("#")) {
+        const parsed = parseInt(latestTodayTx[0].ticket_number.replace("#", ""), 10);
+        if (!isNaN(parsed)) {
+          nextQueueNum = parsed + 1;
+        }
+      } else {
+        // Jika belum ada pesanan berformat '#' hari ini, gunakan total pesanan hari ini + 1
+        const { count } = await supabase
+          .from("transactions")
+          .select("*", { count: "exact", head: true })
+          .gte("created_at", today.toISOString());
+        nextQueueNum = (count || 0) + 1;
+      }
+
+      return `#${String(nextQueueNum).padStart(3, "0")}`;
+    } catch (err) {
+      console.error("Gagal mendapatkan nomor antrean:", err);
+      return "#001";
+    }
+  };
 
   // Fetch initial data
   useEffect(() => {
@@ -114,9 +150,9 @@ export default function PosPage() {
 
         setProducts(prodData || []);
 
-        // Generate initial ticket number
-        const randomNum = Math.floor(1000 + Math.random() * 9000);
-        setOrderNumber(`#${randomNum}`);
+        // Dapatkan nomor antrean harian sekuensial (#001, #002, dst.)
+        const initialOrderNumber = await fetchNextQueueNumber();
+        setOrderNumber(initialOrderNumber);
       } catch (err) {
         console.error("Error loading POS:", err);
       } finally {
@@ -202,34 +238,8 @@ export default function PosPage() {
     const activeUserId = authData.user?.id || currentUser?.id;
     if (!activeUserId) throw new Error("Sesi kasir tidak valid atau telah kedaluwarsa.");
 
-    // Generate nomor antrean harian berurutan (#001, #002, dst.) yang me-reset setiap hari
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    // Ambil transaksi terakhir hari ini untuk memastikan nomor urut selalu berurutan naik
-    const { data: latestTodayTx } = await supabase
-      .from("transactions")
-      .select("ticket_number")
-      .gte("created_at", today.toISOString())
-      .order("created_at", { ascending: false })
-      .limit(1);
-
-    let nextQueueNum = 1;
-    if (latestTodayTx && latestTodayTx.length > 0 && latestTodayTx[0].ticket_number?.startsWith("#")) {
-      const parsed = parseInt(latestTodayTx[0].ticket_number.replace("#", ""), 10);
-      if (!isNaN(parsed)) {
-        nextQueueNum = parsed + 1;
-      }
-    } else {
-      // Jika belum ada pesanan berformat '#' hari ini, gunakan total pesanan hari ini + 1
-      const { count } = await supabase
-        .from("transactions")
-        .select("*", { count: "exact", head: true })
-        .gte("created_at", today.toISOString());
-      nextQueueNum = (count || 0) + 1;
-    }
-
-    let ticketNumber = `#${String(nextQueueNum).padStart(3, "0")}`;
+    // Dapatkan nomor antrean harian berurutan (#001, #002, dst.) yang me-reset setiap hari
+    let ticketNumber = await fetchNextQueueNumber();
     const custName = customerName.trim() || "Pelanggan";
 
     // 1. Insert Transaction Header
@@ -253,7 +263,8 @@ export default function PosPage() {
 
     // Fallback otomatis jika terjadi benturan nomor tiket
     if (txError && txError.code === "23505") {
-      ticketNumber = `#${String(nextQueueNum + 1).padStart(3, "0")}`;
+      const parsed = parseInt(ticketNumber.replace("#", ""), 10) || 1;
+      ticketNumber = `#${String(parsed + 1).padStart(3, "0")}`;
       const retryResult = await supabase
         .from("transactions")
         .insert({
@@ -329,11 +340,12 @@ export default function PosPage() {
       })),
     };
 
-    // Close checkout, reset cart, show receipt
+    // Close checkout, reset cart, perbarui nomor antrean ke nomor berikutnya
     setIsCheckoutOpen(false);
     setCart([]);
     setCustomerName("");
-    setOrderNumber(`#${Math.floor(1000 + Math.random() * 9000)}`);
+    const nextTicket = await fetchNextQueueNumber();
+    setOrderNumber(nextTicket);
     setActiveReceipt(receipt);
   };
 

@@ -8,22 +8,28 @@ Seluruh perubahan, keputusan arsitektur, dan penambahan fitur pada proyek dicata
 
 ### Masalah & Latar Belakang
 - Sebelumnya, nomor tiket order (`ticket_number`) di-generate menggunakan 6 digit timestamp acak (`T-${Date.now().toString().slice(-6)}`).
-- Hal ini menghasilkan nomor yang melompat-lompat dan tidak teratur (seperti `T-834921`), membuat barista canggung saat memanggil nama/nomor antrean pelanggan, serta menyulitkan kasir untuk mengetahui estimasi jumlah antrean harian secara sekilas.
+- Selain itu, badge `Current Order` pada sidebar kasir POS dan modal checkout sebelumnya masih menggunakan fungsi acak `Math.floor(1000 + Math.random() * 9000)` (misal: `#8072`).
+- Hal ini membuat tampilan nomor pesanan tidak sinkron dan melompat-lompat, membuat barista canggung saat memanggil nama/nomor antrean pelanggan, serta membingungkan kasir.
 
 ### Solusi & Implementasi (Opsi A)
+- **Sinkronisasi Total Badge Sidebar POS ([src/app/(cashier)/pos/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(cashier)/pos/page.tsx)):**
+  - Mengganti seluruh fungsi acak `Math.floor` dengan fungsi helper `fetchNextQueueNumber()`.
+  - Saat kasir membuka layar POS, badge di sidebar samping tulisan `Current Order` langsung menampilkan nomor urut harian riil (misal: `Order #001`).
+  - Setelah transaksi selesai dibayar, keranjang di-reset dan badge `Current Order` otomatis maju ke nomor antrean berikutnya (misal: `Order #002`).
 - **Database Migration ([supabase/daily_ticket_number_migration.sql](file:///c:/Users/Satlazr/CPP101/supabase/daily_ticket_number_migration.sql)):**
   - Menghapus batasan `UNIQUE` global pada kolom `ticket_number` di tabel `transactions` (`DROP CONSTRAINT transactions_ticket_number_key`) agar nomor antrean harian (`#001`, `#002`, dst.) dapat berulang secara teratur setiap hari baru tanpa menimbulkan konflik duplikasi data.
 - **Logika Sekuensial Harian POS ([src/app/(cashier)/pos/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(cashier)/pos/page.tsx)):**
-  - Saat kasir melakukan checkout pesanan, sistem secara otomatis memeriksa riwayat transaksi hari ini (mulai pukul `00:00:00` waktu lokal).
   - Mengambil nomor pesanan terakhir yang masuk hari ini untuk mendapatkan urutan berikutnya (`nextQueueNum = latestNumber + 1`).
   - Memformat nomor tiket menjadi 3 digit berawalan `#` (contoh: `#001`, `#002`, ..., `#050`).
   - Dilengkapi mekanisme *auto-retry* jika terjadi benturan nomor tiket secara bersamaan.
-  - Setiap pergantian hari, nomor antrean secara otomatis me-reset kembali ke **`#001`**.
+  - Setiap pergantian hari (pukul 00:00), nomor antrean secara otomatis me-reset kembali ke **`#001`**.
 - **Tampilan Konsisten Seluruh Platform:**
+  - **Sidebar Kasir POS:** Menampilkan `Current Order: Order #001`.
+  - **Modal Checkout Bayar:** Menampilkan `Order #001`.
   - **Barista KDS ([src/app/(barista)/kds/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(barista)/kds/page.tsx)):** Menampilkan `Order #001`, `Order #002` yang sangat mudah dan jelas dipanggil oleh barista.
   - **Struk Digital ([src/components/pos/DigitalReceiptModal.tsx](file:///c:/Users/Satlazr/CPP101/src/components/pos/DigitalReceiptModal.tsx)):** Menampilkan `No. Tiket: #001`.
   - **Riwayat Kasir & Admin Dashboard:** Terintegrasi rapi dengan fitur pencarian dan rekap harian.
-- Verifikasi build Next.js (`npm run build`) sukses 100% tanpa error (*Compiled in 2.9s*).
+- Verifikasi build Next.js (`npm run build`) sukses 100% tanpa error (*Compiled in 4.0s*).
 
 ---
 
