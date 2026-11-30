@@ -30,6 +30,8 @@ import {
   ImageIcon,
   Loader2,
   Menu,
+  Package,
+  RefreshCw,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Product, Category, UserProfile, UserRole } from "@/types";
@@ -85,7 +87,15 @@ export default function AdminDashboardPage() {
     is_regular_only: false,
     is_available: true,
     image_url: "",
+    track_stock: true,
+    stock_quantity: 50,
+    low_stock_threshold: 5,
   });
+
+  // Quick Restock State
+  const [restockingProduct, setRestockingProduct] = useState<Product | null>(null);
+  const [restockAmount, setRestockAmount] = useState<number>(10);
+  const [isRestocking, setIsRestocking] = useState(false);
 
   // State upload foto produk
   const [selectedImageFile, setSelectedImageFile] = useState<File | null>(null);
@@ -388,6 +398,9 @@ export default function AdminDashboardPage() {
       is_regular_only: false,
       is_available: true,
       image_url: "",
+      track_stock: true,
+      stock_quantity: 50,
+      low_stock_threshold: 5,
     });
     setSelectedImageFile(null);
     setImagePreviewUrl(null);
@@ -406,11 +419,53 @@ export default function AdminDashboardPage() {
       is_regular_only: product.is_regular_only,
       is_available: product.is_available,
       image_url: product.image_url || "",
+      track_stock: product.track_stock ?? true,
+      stock_quantity: product.stock_quantity ?? 50,
+      low_stock_threshold: product.low_stock_threshold ?? 5,
     });
     setSelectedImageFile(null);
     const existingImg = getProductImageUrl(product);
     setImagePreviewUrl(existingImg || null);
     setIsProductModalOpen(true);
+  };
+
+  // Quick Restock Handlers
+  const handleOpenRestockModal = (product: Product) => {
+    setRestockingProduct(product);
+    setRestockAmount(10);
+  };
+
+  const handleConfirmRestock = async () => {
+    if (!restockingProduct) return;
+    setIsRestocking(true);
+    setErrorMsg(null);
+    try {
+      const currentStock = restockingProduct.stock_quantity ?? 0;
+      const newStock = Math.max(0, currentStock + Number(restockAmount));
+
+      const { error } = await supabase
+        .from("products")
+        .update({ stock_quantity: newStock, track_stock: true })
+        .eq("product_id", restockingProduct.product_id);
+
+      if (error) throw error;
+
+      setProducts((prev) =>
+        prev.map((p) =>
+          p.product_id === restockingProduct.product_id
+            ? { ...p, stock_quantity: newStock, track_stock: true }
+            : p
+        )
+      );
+
+      setSuccessMsg(`Restocked "${restockingProduct.product_name}". New stock: ${newStock}.`);
+      setRestockingProduct(null);
+      setTimeout(() => setSuccessMsg(null), 3000);
+    } catch (err: any) {
+      setErrorMsg(err.message || "Failed to update stock.");
+    } finally {
+      setIsRestocking(false);
+    }
   };
 
   // Save Product (Insert or Update)
@@ -471,6 +526,9 @@ export default function AdminDashboardPage() {
             is_regular_only: productForm.is_regular_only,
             is_available: productForm.is_available,
             image_url: finalImageUrl,
+            track_stock: productForm.track_stock,
+            stock_quantity: productForm.track_stock ? Number(productForm.stock_quantity) : 0,
+            low_stock_threshold: Number(productForm.low_stock_threshold),
           })
           .eq("product_id", editingProduct.product_id);
 
@@ -489,6 +547,9 @@ export default function AdminDashboardPage() {
           is_regular_only: productForm.is_regular_only,
           is_available: productForm.is_available,
           image_url: finalImageUrl,
+          track_stock: productForm.track_stock,
+          stock_quantity: productForm.track_stock ? Number(productForm.stock_quantity) : 0,
+          low_stock_threshold: Number(productForm.low_stock_threshold),
         });
 
         if (error) throw error;
@@ -996,6 +1057,7 @@ export default function AdminDashboardPage() {
                       <th className="py-3.5 px-4">Price R</th>
                       <th className="py-3.5 px-4">Price L</th>
                       <th className="py-3.5 px-4 text-center">Reg. Only</th>
+                      <th className="py-3.5 px-4 text-center">Stock</th>
                       <th className="py-3.5 px-4 text-center">Status</th>
                       <th className="py-3.5 px-4 text-center">Actions</th>
                     </tr>
@@ -1003,13 +1065,13 @@ export default function AdminDashboardPage() {
                   <tbody className="divide-y divide-jenaka-border/60">
                     {loading ? (
                       <tr>
-                        <td colSpan={7} className="py-8 text-center text-jenaka-muted font-medium">
+                        <td colSpan={8} className="py-8 text-center text-jenaka-muted font-medium">
                           Loading product data from Supabase...
                         </td>
                       </tr>
                     ) : products.length === 0 ? (
                       <tr>
-                        <td colSpan={7} className="py-8 text-center text-jenaka-muted font-medium">
+                        <td colSpan={8} className="py-8 text-center text-jenaka-muted font-medium">
                           No products in the database yet. Click "+ Add New Product" to add one.
                         </td>
                       </tr>
@@ -1064,6 +1126,25 @@ export default function AdminDashboardPage() {
                             )}
                           </td>
                           <td className="py-3.5 px-4 text-center">
+                            {!prod.track_stock ? (
+                              <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-stone-100 text-jenaka-muted">
+                                Unlimited
+                              </span>
+                            ) : (prod.stock_quantity ?? 0) <= 0 ? (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-black bg-red-50 text-red-700 border border-red-200">
+                                0 (Sold Out)
+                              </span>
+                            ) : (prod.stock_quantity ?? 0) <= (prod.low_stock_threshold ?? 5) ? (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                                {prod.stock_quantity} (Low)
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                {prod.stock_quantity}
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-3.5 px-4 text-center">
                             <span
                               className={`px-2.5 py-1 rounded-md text-[11px] font-bold ${
                                 prod.is_available
@@ -1076,6 +1157,13 @@ export default function AdminDashboardPage() {
                           </td>
                           <td className="py-3.5 px-4 text-center">
                             <div className="inline-flex items-center gap-1.5">
+                              <button
+                                onClick={() => handleOpenRestockModal(prod)}
+                                title="Quick Restock Stock"
+                                className="px-2.5 py-1 bg-amber-50 border border-amber-200 hover:bg-amber-100 hover:border-amber-300 rounded-lg font-bold text-amber-800 transition-colors text-[11px]"
+                              >
+                                + Restock
+                              </button>
                               <button
                                 onClick={() => openEditProductModal(prod)}
                                 className="px-2.5 py-1 bg-white border border-jenaka-border hover:border-jenaka-navy/40 hover:text-jenaka-navy rounded-lg font-bold text-jenaka-charcoal transition-colors"
@@ -1631,6 +1719,75 @@ export default function AdminDashboardPage() {
                 </label>
               </div>
 
+              {/* Stock Management Configuration */}
+              <div className="p-3.5 bg-jenaka-bg/70 border border-jenaka-border rounded-xl space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Package className="w-4 h-4 text-jenaka-orange shrink-0" />
+                    <div>
+                      <span className="text-xs font-bold text-jenaka-navy">Track Inventory Stock</span>
+                      <p className="text-[11px] text-jenaka-muted">Auto-deduct stock upon sale and mark as Sold Out when empty</p>
+                    </div>
+                  </div>
+                  <label className="flex items-center cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={productForm.track_stock}
+                      onChange={(e) =>
+                        setProductForm({ ...productForm, track_stock: e.target.checked })
+                      }
+                      className="w-4 h-4 rounded border-jenaka-border text-jenaka-navy focus:ring-jenaka-navy accent-jenaka-navy"
+                    />
+                  </label>
+                </div>
+
+                {productForm.track_stock && (
+                  <div className="grid grid-cols-2 gap-3 pt-2 border-t border-dashed border-jenaka-border">
+                    <div className="space-y-1">
+                      <label className="block text-jenaka-navy uppercase tracking-wider text-[11px] font-bold">
+                        Current Stock Qty
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        required={productForm.track_stock}
+                        value={productForm.stock_quantity}
+                        onChange={(e) =>
+                          setProductForm({
+                            ...productForm,
+                            stock_quantity: Math.max(0, parseInt(e.target.value) || 0),
+                          })
+                        }
+                        placeholder="e.g. 50"
+                        className="w-full p-2.5 bg-white border border-jenaka-border rounded-xl text-sm font-bold text-jenaka-navy focus:outline-none focus:ring-2 focus:ring-jenaka-navy/30 focus:border-jenaka-navy"
+                      />
+                      <p className="text-[10px] text-jenaka-muted">Units/portions remaining</p>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="block text-jenaka-navy uppercase tracking-wider text-[11px] font-bold">
+                        Low Stock Alert Limit
+                      </label>
+                      <input
+                        type="number"
+                        min={1}
+                        required={productForm.track_stock}
+                        value={productForm.low_stock_threshold}
+                        onChange={(e) =>
+                          setProductForm({
+                            ...productForm,
+                            low_stock_threshold: Math.max(1, parseInt(e.target.value) || 1),
+                          })
+                        }
+                        placeholder="e.g. 5"
+                        className="w-full p-2.5 bg-white border border-jenaka-border rounded-xl text-sm font-bold text-jenaka-charcoal focus:outline-none focus:ring-2 focus:ring-jenaka-navy/30 focus:border-jenaka-navy"
+                      />
+                      <p className="text-[10px] text-jenaka-muted">Threshold for 'Low Stock' badge</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+
               <div className="pt-4 flex items-center justify-end gap-3 border-t border-jenaka-border shrink-0">
                 <button
                   type="button"
@@ -2022,6 +2179,134 @@ export default function AdminDashboardPage() {
                   </div>
                 </div>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =================================================================== */}
+      {/* 5. QUICK RESTOCK MODAL                                              */}
+      {/* =================================================================== */}
+      {restockingProduct && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-jenaka-surface border border-jenaka-border rounded-2xl w-full max-w-md overflow-hidden shadow-2xl font-sans">
+            <div className="bg-jenaka-bg/70 border-b border-jenaka-border p-4 flex items-center justify-between">
+              <div className="flex items-center gap-2 text-jenaka-navy">
+                <Package className="w-5 h-5 text-jenaka-orange" />
+                <h3 className="font-black text-base">Quick Restock Stock</h3>
+              </div>
+              <button
+                onClick={() => setRestockingProduct(null)}
+                className="p-1 hover:bg-jenaka-navy/10 rounded-lg text-jenaka-muted hover:text-jenaka-navy transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-4 text-xs font-sans">
+              <div className="p-3.5 bg-jenaka-bg/50 border border-jenaka-border rounded-xl flex items-center gap-3">
+                {getProductImageUrl(restockingProduct) ? (
+                  <img
+                    src={getProductImageUrl(restockingProduct)!}
+                    alt={restockingProduct.product_name}
+                    className="w-12 h-12 rounded-xl object-cover border border-jenaka-border shrink-0"
+                  />
+                ) : (
+                  <div className="w-12 h-12 rounded-xl bg-white border border-jenaka-border flex items-center justify-center shrink-0">
+                    <Coffee className="w-6 h-6 text-jenaka-navy" />
+                  </div>
+                )}
+                <div className="flex-1 min-w-0">
+                  <h4 className="font-extrabold text-sm text-jenaka-navy truncate">
+                    {restockingProduct.product_name}
+                  </h4>
+                  <p className="text-[11px] text-jenaka-muted mt-0.5">
+                    Category: {restockingProduct.category?.category_name || "General"}
+                  </p>
+                  <div className="mt-1 flex items-center gap-2">
+                    <span className="text-[11px] font-medium text-jenaka-muted">Current Stock:</span>
+                    <span
+                      className={`px-2 py-0.5 rounded text-[11px] font-bold ${
+                        (restockingProduct.stock_quantity ?? 0) <= 0
+                          ? "bg-red-50 text-red-700 border border-red-200"
+                          : (restockingProduct.stock_quantity ?? 0) <= (restockingProduct.low_stock_threshold ?? 5)
+                          ? "bg-amber-50 text-amber-700 border border-amber-200"
+                          : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                      }`}
+                    >
+                      {restockingProduct.stock_quantity ?? 0} units
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Add Quantity Input & Quick Presets */}
+              <div className="space-y-2">
+                <label className="block text-jenaka-navy uppercase tracking-wider text-[11px] font-bold">
+                  Units to Add (+)
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  value={restockAmount}
+                  onChange={(e) => setRestockAmount(Math.max(1, parseInt(e.target.value) || 1))}
+                  className="w-full p-2.5 bg-white border border-jenaka-border rounded-xl text-base font-extrabold text-jenaka-navy focus:outline-none focus:ring-2 focus:ring-jenaka-navy/30 focus:border-jenaka-navy text-center"
+                />
+
+                <div className="flex items-center gap-1.5 pt-1">
+                  {[5, 10, 20, 50, 100].map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setRestockAmount(preset)}
+                      className={`flex-1 py-1.5 rounded-lg border text-[11px] font-bold transition-all ${
+                        restockAmount === preset
+                          ? "bg-jenaka-navy text-white border-jenaka-navy shadow-2xs"
+                          : "bg-white border-jenaka-border text-jenaka-charcoal hover:bg-jenaka-bg"
+                      }`}
+                    >
+                      +{preset}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Calculated Result */}
+              <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between text-emerald-900">
+                <span className="font-semibold text-[11px]">Resulting Total Stock:</span>
+                <span className="font-black text-sm">
+                  {(restockingProduct.stock_quantity ?? 0) + Number(restockAmount)} units
+                </span>
+              </div>
+
+              <div className="pt-2 flex items-center justify-end gap-2 border-t border-jenaka-border">
+                <button
+                  type="button"
+                  onClick={() => setRestockingProduct(null)}
+                  disabled={isRestocking}
+                  className="px-4 py-2 bg-white border border-jenaka-border hover:bg-jenaka-bg rounded-xl font-bold text-jenaka-muted hover:text-jenaka-charcoal transition-colors disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleConfirmRestock}
+                  disabled={isRestocking}
+                  className="px-5 py-2 bg-jenaka-navy hover:bg-jenaka-navy-hover text-white rounded-xl font-bold transition-colors shadow-xs flex items-center gap-2 disabled:opacity-50"
+                >
+                  {isRestocking ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Saving...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Package className="w-4 h-4 text-jenaka-orange" />
+                      <span>Confirm Restock</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
           </div>
         </div>

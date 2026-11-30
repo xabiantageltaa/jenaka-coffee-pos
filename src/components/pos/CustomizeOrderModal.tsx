@@ -11,19 +11,26 @@ interface CustomizeOrderModalProps {
   product: Product;
   onClose: () => void;
   onAddToCart: (item: CartItem) => void;
+  alreadyInCart?: number;
 }
 
 export default function CustomizeOrderModal({
   product,
   onClose,
   onAddToCart,
+  alreadyInCart = 0,
 }: CustomizeOrderModalProps) {
   const isFood = isFoodOrSnack(product);
+  const trackStock = product.track_stock ?? false;
+  const currentStock = product.stock_quantity ?? 0;
+  const availableStock = trackStock ? Math.max(0, currentStock - alreadyInCart) : 999;
+  const isSoldOut = trackStock && availableStock <= 0;
+
   const [size, setSize] = useState<ItemSize>("REGULAR");
   const [sugarLevel, setSugarLevel] = useState<SugarLevel>("100%");
   const [iceLevel, setIceLevel] = useState<IceLevel>("NORMAL");
   const [specialNotes, setSpecialNotes] = useState("");
-  const [quantity, setQuantity] = useState(1);
+  const [quantity, setQuantity] = useState(isSoldOut ? 0 : 1);
 
   // Calculate unit price based on selected size
   const unitPrice =
@@ -85,11 +92,30 @@ export default function CustomizeOrderModal({
               <p className="text-jenaka-muted text-[11px] mt-0.5 line-clamp-1">
                 {product.description || "Fresh specialty selection by Jenaka Coffee"}
               </p>
-              <p className="text-jenaka-orange font-bold mt-1 text-xs">
-                {product.is_regular_only
-                  ? `Regular: ${formatRupiah(product.price_regular)}`
-                  : `R: ${formatRupiah(product.price_regular)} | L: ${formatRupiah(product.price_large)}`}
-              </p>
+              <div className="flex flex-wrap items-center gap-2 mt-1">
+                <span className="text-jenaka-orange font-bold text-xs">
+                  {product.is_regular_only
+                    ? `Regular: ${formatRupiah(product.price_regular)}`
+                    : `R: ${formatRupiah(product.price_regular)} | L: ${formatRupiah(product.price_large)}`}
+                </span>
+                {trackStock && (
+                  <span
+                    className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                      availableStock <= 0
+                        ? "bg-red-50 text-red-700 border border-red-200"
+                        : availableStock <= (product.low_stock_threshold ?? 5)
+                        ? "bg-amber-50 text-amber-800 border border-amber-200"
+                        : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                    }`}
+                  >
+                    {availableStock <= 0
+                      ? "Sold Out"
+                      : availableStock <= (product.low_stock_threshold ?? 5)
+                      ? `Only ${availableStock} left`
+                      : `${availableStock} in stock`}
+                  </span>
+                )}
+              </div>
             </div>
           </div>
 
@@ -288,7 +314,8 @@ export default function CustomizeOrderModal({
               <button
                 type="button"
                 onClick={() => setQuantity((prev) => Math.max(1, prev - 1))}
-                className="p-2 sm:p-1.5 hover:bg-jenaka-bg text-jenaka-navy transition-colors"
+                disabled={isSoldOut || quantity <= 1}
+                className="p-2 sm:p-1.5 hover:bg-jenaka-bg text-jenaka-navy transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <Minus className="w-3.5 h-3.5" />
               </button>
@@ -297,8 +324,13 @@ export default function CustomizeOrderModal({
               </span>
               <button
                 type="button"
-                onClick={() => setQuantity((prev) => prev + 1)}
-                className="p-2 sm:p-1.5 hover:bg-jenaka-bg text-jenaka-navy transition-colors"
+                onClick={() =>
+                  setQuantity((prev) =>
+                    trackStock ? Math.min(availableStock, prev + 1) : prev + 1
+                  )
+                }
+                disabled={isSoldOut || (trackStock && quantity >= availableStock)}
+                className="p-2 sm:p-1.5 hover:bg-jenaka-bg text-jenaka-navy transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <Plus className="w-3.5 h-3.5" />
               </button>
@@ -317,11 +349,20 @@ export default function CustomizeOrderModal({
             <button
               type="button"
               onClick={handleAdd}
-              className="flex-2 sm:flex-none px-5 sm:px-6 py-2.5 bg-jenaka-navy hover:bg-jenaka-navy-hover text-white font-bold text-xs rounded-lg transition-colors shadow-sm flex items-center justify-center gap-2"
+              disabled={isSoldOut || quantity <= 0}
+              className={`flex-2 sm:flex-none px-5 sm:px-6 py-2.5 rounded-lg text-xs font-bold transition-colors shadow-sm flex items-center justify-center gap-2 ${
+                isSoldOut || quantity <= 0
+                  ? "bg-stone-300 text-stone-500 cursor-not-allowed shadow-none"
+                  : "bg-jenaka-navy hover:bg-jenaka-navy-hover text-white"
+              }`}
             >
-              <span>Add to Order</span>
-              <span>•</span>
-              <span>{formatRupiah(subtotalPrice)}</span>
+              <span>{isSoldOut ? "Sold Out" : "Add to Order"}</span>
+              {!isSoldOut && (
+                <>
+                  <span>•</span>
+                  <span>{formatRupiah(subtotalPrice)}</span>
+                </>
+              )}
             </button>
           </div>
         </div>

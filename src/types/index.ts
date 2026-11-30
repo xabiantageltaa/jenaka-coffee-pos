@@ -26,6 +26,9 @@ export interface Product {
   price_large: number;
   is_regular_only: boolean;
   is_available: boolean;
+  track_stock?: boolean;
+  stock_quantity?: number;
+  low_stock_threshold?: number;
   category?: Category;
 }
 

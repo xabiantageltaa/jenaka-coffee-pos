@@ -4,6 +4,46 @@ Seluruh perubahan, keputusan arsitektur, dan penambahan fitur pada proyek dicata
 
 ---
 
+## [2026-11-30] - Implementasi Manajemen Stok & Sold Out Otomatis (Automatic Stock Management)
+
+### Masalah & Latar Belakang
+- Sebelumnya, katalog menu belum memiliki fitur pelacakan kuantitas stok (*inventory stock*). Setiap produk minuman dan makanan/snack hanya memiliki flag boolean `is_available` statis.
+- Jika bahan baku atau porsi makanan habis saat operasional kasir sedang ramai, kasir masih dapat memilih item tersebut dan memproses pesanan, yang berisiko menimbulkan komplain pelanggan di meja pengambilan.
+- Pengguna meminta penambahan fitur **Manajemen Stok / Sold Out Otomatis** yang mendukung baik minuman maupun makanan/snack, dengan visibilitas stok di kasir, peringatan low stock, pelarangan pemesanan jika habis, serta kemudahan restock cepat di Admin Dashboard.
+
+### Solusi & Implementasi
+- **Migrasi Database Supabase ([supabase/product_stock_management.sql](file:///c:/Users/Satlazr/CPP101/supabase/product_stock_management.sql)):**
+  - Menambahkan kolom `track_stock BOOLEAN DEFAULT true`, `stock_quantity INTEGER DEFAULT 50`, dan `low_stock_threshold INTEGER DEFAULT 5` pada tabel `public.products`.
+  - Membuat fungsi database RPC atomic `decrement_product_stock(p_product_id, p_quantity)` dengan `SECURITY DEFINER` untuk pemotongan stok yang aman dari *race condition* saat kasir bertransaksi.
+  - Memastikan tabel `products` terdaftar pada `supabase_realtime` publication agar perubahan stok ter-update live secara instan di semua layar kasir dan admin.
+  - Menambahkan fallback RLS policy untuk update stok produk oleh authenticated staff.
+- **Definisi Tipe TypeScript ([src/types/index.ts](file:///c:/Users/Satlazr/CPP101/src/types/index.ts)):**
+  - Menambahkan atribut opsional `track_stock?: boolean`, `stock_quantity?: number`, dan `low_stock_threshold?: number` pada interface `Product`.
+- **Admin Dashboard ([src/app/(admin)/admin/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(admin)/admin/page.tsx)):**
+  - Menambahkan kolom **Stock** pada tabel Product Catalog dengan badge warna indikatif:
+    - Hijau: Stok aman (> low_stock_threshold).
+    - Oranye (Amber): Stok menipis (`{qty} (Low)`).
+    - Merah: Stok habis (`0 (Sold Out)`).
+    - Abu-abu: Stok tidak terbatas (`Unlimited` saat `track_stock` nonaktif).
+  - Menambahkan tombol aksi cepat **+ Restock** di setiap baris produk dengan modal pop-up interaktif (*Quick Restock Stock*), pilihan preset penambahan (+5, +10, +20, +50, +100), dan kalkulasi otomatis total stok baru.
+  - Menambahkan form kontrol konfigurasi stok di modal Tambah/Edit Produk: switch toggle *Track Inventory Stock*, input *Current Stock Qty*, dan *Low Stock Alert Limit*.
+- **Kasir POS & Modal Pemesanan ([src/app/(cashier)/pos/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(cashier)/pos/page.tsx) & [src/components/pos/CustomizeOrderModal.tsx](file:///c:/Users/Satlazr/CPP101/src/components/pos/CustomizeOrderModal.tsx)):**
+  - **Katalog Grid:**
+    - Produk yang stoknya `0` otomatis menampilkan overlay gelap elegan dan badge merah tebal **"Sold Out"**, kartu produk menjadi disabled (tidak bisa diklik), dan tombol aksi menampilkan teks "Sold Out".
+    - Produk yang stoknya menipis (<= `low_stock_threshold`) menampilkan badge peringatan oranye **"Only X left"**.
+  - **Modal Kustomisasi (`CustomizeOrderModal`):**
+    - Menampilkan informasi ketersediaan stok produk (*In Stock / Only X left / Sold Out*).
+    - Membatasi penambahan kuantitas (`+`) agar tidak melebihi sisa stok yang tersedia di sistem, serta memperhitungkan item yang sudah ada di keranjang (*alreadyInCart*).
+    - Mencegah penambahan ke keranjang jika item telah habis.
+  - **Proses Transaksi & Pemotongan Stok:**
+    - Saat pembayaran dikonfirmasi di POS (`handleConfirmPayment`), sistem secara otomatis memotong `stock_quantity` produk yang dibeli melalui RPC `decrement_product_stock` (dengan fallback direct update).
+    - State stok lokal dan antarmuka kasir langsung ter-update reaktif seketika tanpa perlu me-refresh halaman.
+    - Mengintegrasikan Supabase Realtime channel pada POS sehingga perubahan stok dari Admin Dashboard langsung tersinkronisasi live ke kasir.
+- **Verifikasi Build:**
+  - `npm.cmd run build` berhasil 100% tanpa error TypeScript dan seluruh rute teroptimasi (*Compiled successfully in 19.8s*).
+
+---
+
 ## [2026-11-30] - Penerapan Bahasa Inggris Menyeluruh (Full English Localization)
 
 ### Masalah & Latar Belakang

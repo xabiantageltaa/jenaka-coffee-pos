@@ -163,6 +163,48 @@ export default function PosPage() {
     };
 
     initPOS();
+
+    // Supabase Realtime subscription for live stock updates
+    const productChannel = supabase
+      .channel("pos-products-stock-realtime")
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "products",
+        },
+        (payload) => {
+          if (payload.eventType === "UPDATE") {
+            const updated = payload.new as Product;
+            setProducts((prev) =>
+              prev.map((p) =>
+                p.product_id === updated.product_id
+                  ? {
+                      ...p,
+                      stock_quantity: updated.stock_quantity,
+                      track_stock: updated.track_stock,
+                      low_stock_threshold: updated.low_stock_threshold,
+                      is_available: updated.is_available,
+                      price_regular: updated.price_regular,
+                      price_large: updated.price_large,
+                    }
+                  : p
+              )
+            );
+          } else if (payload.eventType === "INSERT") {
+            const inserted = payload.new as Product;
+            if (inserted.is_available) {
+              setProducts((prev) => [...prev, inserted]);
+            }
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(productChannel);
+    };
   }, []);
 
   // Filtered Products
@@ -181,6 +223,18 @@ export default function PosPage() {
 
   // Cart Actions
   const handleAddToCart = (item: CartItem) => {
+    // Validasi stok jika track_stock aktif
+    if (item.product.track_stock) {
+      const alreadyInCart = cart
+        .filter((i) => i.product.product_id === item.product.product_id)
+        .reduce((s, i) => s + i.quantity, 0);
+      const available = item.product.stock_quantity ?? 0;
+      if (alreadyInCart + item.quantity > available) {
+        alert(`Cannot add more "${item.product.product_name}". Only ${available} available in stock.`);
+        return;
+      }
+    }
+
     setCart((prev) => {
       // Check if exact same product + customization already exists in cart
       const existingIdx = prev.findIndex(
@@ -207,6 +261,21 @@ export default function PosPage() {
   };
 
   const handleUpdateQuantity = (index: number, delta: number) => {
+    const targetItem = cart[index];
+    if (!targetItem) return;
+
+    // Validasi penambahan kuantitas terhadap stok
+    if (delta > 0 && targetItem.product.track_stock) {
+      const currentTotalForProduct = cart
+        .filter((i) => i.product.product_id === targetItem.product.product_id)
+        .reduce((s, i) => s + i.quantity, 0);
+      const available = targetItem.product.stock_quantity ?? 0;
+      if (currentTotalForProduct + delta > available) {
+        alert(`Maximum stock reached for "${targetItem.product.product_name}". Only ${available} available in stock.`);
+        return;
+      }
+    }
+
     setCart((prev) => {
       const updated = [...prev];
       const newQty = updated[index].quantity + delta;
@@ -313,7 +382,52 @@ export default function PosPage() {
 
     if (itemsError) throw itemsError;
 
-    // 3. Prepare Digital Receipt
+    // 3. Decrement Product Stock for Tracked Items (Minuman & Makanan/Snack)
+    const productQuantities: Record<string, number> = {};
+    for (const item of cart) {
+      productQuantities[item.product.product_id] =
+        (productQuantities[item.product.product_id] || 0) + item.quantity;
+    }
+
+    for (const [prodId, totalQty] of Object.entries(productQuantities)) {
+      const prod = products.find((p) => p.product_id === prodId);
+      if (prod && prod.track_stock) {
+        try {
+          const { error: rpcErr } = await supabase.rpc("decrement_product_stock", {
+            p_product_id: prodId,
+            p_quantity: totalQty,
+          });
+
+          if (rpcErr) {
+            // Fallback direct update jika RPC belum dieksekusi di Supabase
+            const currentStock = prod.stock_quantity ?? 0;
+            const newStock = Math.max(0, currentStock - totalQty);
+            await supabase
+              .from("products")
+              .update({ stock_quantity: newStock })
+              .eq("product_id", prodId);
+          }
+        } catch (stockErr) {
+          console.warn("Stock decrement error:", prod.product_name, stockErr);
+        }
+      }
+    }
+
+    // Update local products state immediately for instant responsive feedback
+    setProducts((prev) =>
+      prev.map((p) => {
+        const qtyBought = productQuantities[p.product_id];
+        if (qtyBought && p.track_stock) {
+          return {
+            ...p,
+            stock_quantity: Math.max(0, (p.stock_quantity ?? 0) - qtyBought),
+          };
+        }
+        return p;
+      })
+    );
+
+    // 4. Prepare Digital Receipt
     const receipt: ReceiptData = {
       ticketNumber,
       customerName: custName,
@@ -505,11 +619,23 @@ export default function PosPage() {
             <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-4">
               {filteredProducts.map((product) => {
                 const imgUrl = getProductImageUrl(product);
+                const isTracked = product.track_stock ?? false;
+                const stockQty = product.stock_quantity ?? 0;
+                const isSoldOut = isTracked && stockQty <= 0;
+                const isLowStock =
+                  isTracked &&
+                  stockQty > 0 &&
+                  stockQty <= (product.low_stock_threshold ?? 5);
+
                 return (
                   <div
                     key={product.product_id}
-                    onClick={() => setCustomizingProduct(product)}
-                    className="bg-jenaka-surface border border-jenaka-border rounded-2xl overflow-hidden hover:border-jenaka-orange/60 hover:shadow-md transition-all cursor-pointer flex flex-col justify-between group shadow-2xs"
+                    onClick={() => !isSoldOut && setCustomizingProduct(product)}
+                    className={`bg-jenaka-surface border rounded-2xl overflow-hidden flex flex-col justify-between group shadow-2xs transition-all ${
+                      isSoldOut
+                        ? "opacity-60 border-jenaka-border cursor-not-allowed bg-stone-50"
+                        : "border-jenaka-border hover:border-jenaka-orange/60 hover:shadow-md cursor-pointer"
+                    }`}
                   >
                     {/* Thumbnail Image / Placeholder */}
                     <div className="h-28 sm:h-36 bg-[#F5ECE1] border-b border-jenaka-border relative overflow-hidden flex items-center justify-center">
@@ -517,7 +643,9 @@ export default function PosPage() {
                         <img
                           src={imgUrl}
                           alt={product.product_name}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          className={`w-full h-full object-cover transition-transform duration-300 ${
+                            isSoldOut ? "grayscale-50" : "group-hover:scale-105"
+                          }`}
                           loading="lazy"
                         />
                       ) : (
@@ -525,12 +653,36 @@ export default function PosPage() {
                           <Coffee className="w-6 h-6 sm:w-8 sm:h-8 text-jenaka-orange" />
                         </div>
                       )}
+
+                      {/* Sold Out Overlay */}
+                      {isSoldOut && (
+                        <div className="absolute inset-0 bg-stone-900/60 backdrop-blur-[1px] flex items-center justify-center p-2 z-10">
+                          <span className="px-3 py-1 bg-red-600 text-white font-black text-xs uppercase tracking-wider rounded-lg shadow-md border border-white/30">
+                            Sold Out
+                          </span>
+                        </div>
+                      )}
+
+                      {/* Low Stock Indicator Badge */}
+                      {isLowStock && !isSoldOut && (
+                        <div className="absolute top-2 left-2 z-10">
+                          <span className="px-2 py-0.5 bg-amber-500 text-white font-black text-[10px] rounded-md shadow-xs border border-white/20">
+                            Only {stockQty} left
+                          </span>
+                        </div>
+                      )}
                     </div>
 
                     {/* Product Details */}
                     <div className="p-2.5 sm:p-3.5 space-y-1.5 flex-1 flex flex-col justify-between">
                       <div>
-                        <h3 className="font-bold text-xs sm:text-sm text-jenaka-charcoal group-hover:text-jenaka-navy transition-colors leading-tight line-clamp-1">
+                        <h3
+                          className={`font-bold text-xs sm:text-sm leading-tight line-clamp-1 transition-colors ${
+                            isSoldOut
+                              ? "text-jenaka-muted"
+                              : "text-jenaka-charcoal group-hover:text-jenaka-navy"
+                          }`}
+                        >
                           {product.product_name}
                         </h3>
                         <p className="text-[10px] sm:text-[11px] text-jenaka-muted line-clamp-2 mt-0.5 sm:mt-1 leading-snug">
@@ -546,9 +698,19 @@ export default function PosPage() {
                             ? `R: ${formatRupiah(product.price_regular)}`
                             : `R: ${formatRupiah(product.price_regular)} | L: ${formatRupiah(product.price_large)}`}
                         </span>
-                        <span className="text-[10px] font-bold text-jenaka-orange group-hover:underline">
-                          + Add
-                        </span>
+                        {isSoldOut ? (
+                          <span className="text-[10px] font-black text-red-600 uppercase tracking-wide">
+                            Sold Out
+                          </span>
+                        ) : isLowStock ? (
+                          <span className="text-[10px] font-extrabold text-amber-600 group-hover:underline">
+                            + Add ({stockQty})
+                          </span>
+                        ) : (
+                          <span className="text-[10px] font-bold text-jenaka-orange group-hover:underline">
+                            + Add
+                          </span>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -799,6 +961,9 @@ export default function PosPage() {
       {customizingProduct && (
         <CustomizeOrderModal
           product={customizingProduct}
+          alreadyInCart={cart
+            .filter((i) => i.product.product_id === customizingProduct.product_id)
+            .reduce((s, i) => s + i.quantity, 0)}
           onClose={() => setCustomizingProduct(null)}
           onAddToCart={handleAddToCart}
         />
