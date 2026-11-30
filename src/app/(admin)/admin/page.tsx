@@ -152,22 +152,34 @@ export default function AdminDashboardPage() {
     setErrorMsg(null);
 
     try {
-      // 1. Get authenticated user
-      const { data: authData } = await supabase.auth.getUser();
-      if (!authData.user) {
+      // 1. Get authenticated user safely
+      let authUser = null;
+      try {
+        const { data: authData, error: authErr } = await supabase.auth.getUser();
+        if (authErr || !authData?.user) {
+          router.push("/login");
+          return;
+        }
+        authUser = authData.user;
+      } catch (authCatchErr) {
+        console.warn("User auth check failed, redirecting to login:", authCatchErr);
         router.push("/login");
         return;
       }
 
       // 2. Get current user profile
-      const { data: userProfile } = await supabase
+      const { data: userProfile, error: profileErr } = await supabase
         .from("profiles")
         .select("*")
-        .eq("id", authData.user.id)
+        .eq("id", authUser.id)
         .single();
 
-      if (!userProfile || !userProfile.is_active) {
-        await supabase.auth.signOut();
+      if (profileErr || !userProfile || !userProfile.is_active) {
+        try {
+          await supabase.auth.signOut();
+        } catch (e) {
+          console.warn("SignOut cleanup:", e);
+        }
         router.push("/login");
         return;
       }
@@ -182,7 +194,11 @@ export default function AdminDashboardPage() {
           if (typeof window !== "undefined") {
             sessionStorage.removeItem("jenaka_admin_session_verified");
           }
-          await supabase.auth.signOut();
+          try {
+            await supabase.auth.signOut();
+          } catch (e) {
+            console.warn("SignOut reauth cleanup:", e);
+          }
           router.push("/login?notice=admin_reauth");
           return;
         }
@@ -327,7 +343,11 @@ export default function AdminDashboardPage() {
     if (typeof window !== "undefined") {
       sessionStorage.removeItem("jenaka_admin_session_verified");
     }
-    await supabase.auth.signOut();
+    try {
+      await supabase.auth.signOut();
+    } catch (e) {
+      console.warn("Logout cleanup:", e);
+    }
     router.push("/login");
   };
 

@@ -81,21 +81,26 @@ export default function KdsPage() {
   };
 
   useEffect(() => {
-    // 1. Check user auth
+    // 1. Check user auth safely
     const checkUser = async () => {
-      const { data: authData } = await supabase.auth.getUser();
-      if (!authData.user) {
+      try {
+        const { data: authData, error: authErr } = await supabase.auth.getUser();
+        if (authErr || !authData?.user) {
+          router.push("/login");
+          return;
+        }
+
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("*")
+          .eq("id", authData.user.id)
+          .single();
+
+        if (profile) setCurrentUser(profile);
+      } catch (authCatchErr) {
+        console.warn("KDS auth check failed:", authCatchErr);
         router.push("/login");
-        return;
       }
-
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("id", authData.user.id)
-        .single();
-
-      if (profile) setCurrentUser(profile);
     };
 
     checkUser();

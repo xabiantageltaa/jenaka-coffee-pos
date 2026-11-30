@@ -121,8 +121,16 @@ export default function PosPage() {
       setLoading(true);
       try {
         // 1. Check user
-        const { data: authData } = await supabase.auth.getUser();
-        if (!authData.user) {
+        let authUser = null;
+        try {
+          const { data: authData, error: authErr } = await supabase.auth.getUser();
+          if (authErr || !authData?.user) {
+            router.push("/login");
+            return;
+          }
+          authUser = authData.user;
+        } catch (authCatchErr) {
+          console.warn("POS auth check failed, redirecting to login:", authCatchErr);
           router.push("/login");
           return;
         }
@@ -130,7 +138,7 @@ export default function PosPage() {
         const { data: profile } = await supabase
           .from("profiles")
           .select("*")
-          .eq("id", authData.user.id)
+          .eq("id", authUser.id)
           .single();
 
         if (profile) setCurrentUser(profile);
