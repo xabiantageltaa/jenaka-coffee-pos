@@ -83,7 +83,7 @@ export default function CustomizeOrderModal({
             <div className="flex-1">
               <h3 className="font-extrabold text-jenaka-navy text-sm">{product.product_name}</h3>
               <p className="text-jenaka-muted text-[11px] mt-0.5 line-clamp-1">
-                {product.description || "Minuman segar pilihan Jenaka Coffee"}
+                {product.description || "Fresh specialty selection by Jenaka Coffee"}
               </p>
               <p className="text-jenaka-orange font-bold mt-1 text-xs">
                 {product.is_regular_only
@@ -97,7 +97,7 @@ export default function CustomizeOrderModal({
           <div className="space-y-2">
             <div className="flex items-center gap-2">
               <span className="font-extrabold uppercase tracking-wider text-jenaka-navy text-[11px]">
-                {isFood ? "Porsi / Portion" : "Size"}
+                {isFood ? "Portion" : "Size"}
               </span>
               <div className="flex-1 border-t border-dashed border-jenaka-border"></div>
             </div>
@@ -109,7 +109,7 @@ export default function CustomizeOrderModal({
                     <Utensils className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="font-extrabold text-jenaka-navy text-sm">Porsi Standar</span>
+                    <span className="font-extrabold text-jenaka-navy text-sm">Standard Portion</span>
                     <p className="text-[10px] text-jenaka-muted">Default portion size</p>
                   </div>
                 </div>
@@ -182,7 +182,7 @@ export default function CustomizeOrderModal({
               <div className="p-2.5 bg-jenaka-orange-50 border border-dashed border-jenaka-orange/40 rounded-lg flex items-center gap-2 text-[11px] text-jenaka-orange-hover">
                 <Info className="w-4 h-4 shrink-0 text-jenaka-orange" />
                 <span>
-                  Khusus <strong>{product.product_name}</strong>: Hanya tersedia ukuran Regular Only (
+                  Special for <strong>{product.product_name}</strong>: Regular size only (
                   {formatRupiah(product.price_regular)}).
                 </span>
               </div>
@@ -271,8 +271,8 @@ export default function CustomizeOrderModal({
               onChange={(e) => setSpecialNotes(e.target.value)}
               placeholder={
                 isFood
-                  ? "Catatan dapur (contoh: saus dipisah, tidak pedas, ekstra sendok)..."
-                  : "Add notes for barista (contoh: pisah es, foam tebal)..."
+                  ? "Kitchen notes (e.g., sauce on the side, not spicy, extra spoon)..."
+                  : "Notes for barista (e.g., less ice, extra thick foam)..."
               }
               className="w-full p-3 bg-white border border-jenaka-border rounded-xl text-xs text-jenaka-charcoal placeholder-jenaka-muted/60 focus:outline-none focus:ring-2 focus:ring-jenaka-navy/30 focus:border-jenaka-navy"
             />

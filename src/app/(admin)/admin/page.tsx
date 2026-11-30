@@ -62,7 +62,7 @@ export default function AdminDashboardPage() {
     totalOrders: 0,
     dineInOrders: 0,
     takeawayOrders: 0,
-    topProductName: "Belum ada pesanan",
+    topProductName: "No orders yet",
     topProductCount: 0,
   });
 
@@ -120,7 +120,7 @@ export default function AdminDashboardPage() {
     const updateTime = () => {
       const now = new Date();
       setCurrentTimeStr(
-        new Intl.DateTimeFormat("id-ID", {
+        new Intl.DateTimeFormat("en-US", {
           timeZone: "Asia/Jakarta",
           weekday: "short",
           day: "numeric",
@@ -234,13 +234,13 @@ export default function AdminDashboardPage() {
 
           if (tx.items) {
             tx.items.forEach((item: any) => {
-              const name = item.product?.product_name || "Produk";
+              const name = item.product?.product_name || "Product";
               productCounts[name] = (productCounts[name] || 0) + (item.quantity || 1);
             });
           }
         });
 
-        let topName = "Belum ada pesanan";
+        let topName = "No orders yet";
         let topCount = 0;
         Object.entries(productCounts).forEach(([name, count]) => {
           if (count > topCount) {
@@ -263,7 +263,7 @@ export default function AdminDashboardPage() {
       // 7. Fetch Order History
       await fetchOrderHistory();
     } catch (err: any) {
-      setErrorMsg(err.message || "Gagal memuat data dari Supabase.");
+      setErrorMsg(err.message || "Failed to load data from Supabase.");
     } finally {
       setLoading(false);
     }
@@ -300,7 +300,7 @@ export default function AdminDashboardPage() {
         setOrderHistory(data);
       }
     } catch (err) {
-      console.error("Gagal mengambil riwayat transaksi:", err);
+      console.error("Failed to fetch transaction history:", err);
     }
   };
 
@@ -337,10 +337,10 @@ export default function AdminDashboardPage() {
           p.product_id === product.product_id ? { ...p, is_available: updatedStatus } : p
         )
       );
-      setSuccessMsg(`Status "${product.product_name}" diubah menjadi ${updatedStatus ? "Active" : "Off"}.`);
+      setSuccessMsg(`"${product.product_name}" status changed to ${updatedStatus ? "Active" : "Off"}.`);
       setTimeout(() => setSuccessMsg(null), 3000);
     } catch (err: any) {
-      setErrorMsg(err.message || "Gagal mengubah status produk.");
+      setErrorMsg(err.message || "Failed to update product status.");
     }
   };
 
@@ -350,13 +350,13 @@ export default function AdminDashboardPage() {
     if (!file) return;
 
     if (file.size > 5 * 1024 * 1024) {
-      setErrorMsg("Ukuran foto maksimal 5 MB.");
+      setErrorMsg("Maximum photo size is 5 MB.");
       return;
     }
 
     const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/jpg"];
     if (!allowedTypes.includes(file.type)) {
-      setErrorMsg("Format foto harus JPG, PNG, atau WEBP.");
+      setErrorMsg("Photo format must be JPG, PNG, or WEBP.");
       return;
     }
 
@@ -434,7 +434,7 @@ export default function AdminDashboardPage() {
 
         const uploadRes = await res.json();
         if (!res.ok) {
-          throw new Error(uploadRes.error || "Gagal mengunggah foto produk.");
+          throw new Error(uploadRes.error || "Failed to upload product photo.");
         }
 
         finalImageUrl = uploadRes.imageUrl;
@@ -453,7 +453,7 @@ export default function AdminDashboardPage() {
               body: JSON.stringify({ imageUrl: editingProduct.image_url }),
             });
           } catch (cleanupErr) {
-            console.warn("Gagal membersihkan foto lama:", cleanupErr);
+            console.warn("Failed to cleanup old photo:", cleanupErr);
           }
         }
 
@@ -475,7 +475,7 @@ export default function AdminDashboardPage() {
           .eq("product_id", editingProduct.product_id);
 
         if (error) throw error;
-        setSuccessMsg(`Produk "${productForm.product_name}" berhasil diperbarui.`);
+        setSuccessMsg(`Product "${productForm.product_name}" updated successfully.`);
       } else {
         // Insert
         const { error } = await supabase.from("products").insert({
@@ -492,7 +492,7 @@ export default function AdminDashboardPage() {
         });
 
         if (error) throw error;
-        setSuccessMsg(`Produk "${productForm.product_name}" berhasil ditambahkan.`);
+        setSuccessMsg(`Product "${productForm.product_name}" added successfully.`);
       }
 
       setIsProductModalOpen(false);
@@ -501,7 +501,7 @@ export default function AdminDashboardPage() {
       fetchData();
       setTimeout(() => setSuccessMsg(null), 3000);
     } catch (err: any) {
-      setErrorMsg(err.message || "Gagal menyimpan produk.");
+      setErrorMsg(err.message || "Failed to save product.");
     } finally {
       setIsUploadingImage(false);
     }
@@ -510,7 +510,7 @@ export default function AdminDashboardPage() {
   // Toggle Staff Active / Inactive
   const handleToggleStaffActive = async (staff: UserProfile) => {
     if (staff.id === currentUser?.id) {
-      alert("Anda tidak dapat menonaktifkan akun Anda sendiri!");
+      alert("You cannot deactivate your own account!");
       return;
     }
 
@@ -526,10 +526,10 @@ export default function AdminDashboardPage() {
       setStaffList((prev) =>
         prev.map((s) => (s.id === staff.id ? { ...s, is_active: newActive } : s))
       );
-      setSuccessMsg(`Akun "${staff.full_name}" kini ${newActive ? "Aktif" : "Non-aktif"}.`);
+      setSuccessMsg(`"${staff.full_name}" account is now ${newActive ? "Active" : "Inactive"}.`);
       setTimeout(() => setSuccessMsg(null), 3000);
     } catch (err: any) {
-      setErrorMsg(err.message || "Gagal mengubah status akun.");
+      setErrorMsg(err.message || "Failed to update account status.");
     }
   };
 
@@ -548,11 +548,11 @@ export default function AdminDashboardPage() {
       setStaffList((prev) =>
         prev.map((s) => (s.id === editingRoleUser.id ? { ...s, role: newSelectedRole } : s))
       );
-      setSuccessMsg(`Peran "${editingRoleUser.full_name}" diubah menjadi ${newSelectedRole}.`);
+      setSuccessMsg(`"${editingRoleUser.full_name}" role updated to ${newSelectedRole}.`);
       setEditingRoleUser(null);
       setTimeout(() => setSuccessMsg(null), 3000);
     } catch (err: any) {
-      setErrorMsg(err.message || "Gagal memperbarui peran staf.");
+      setErrorMsg(err.message || "Failed to update staff role.");
     }
   };
 
@@ -569,9 +569,9 @@ export default function AdminDashboardPage() {
       });
 
       const result = await res.json();
-      if (!res.ok) throw new Error(result.error || "Gagal membuat staf baru.");
+      if (!res.ok) throw new Error(result.error || "Failed to create new staff member.");
 
-      setSuccessMsg(`Staf "${staffForm.full_name}" (${staffForm.role}) berhasil ditambahkan.`);
+      setSuccessMsg(`Staff member "${staffForm.full_name}" (${staffForm.role}) added successfully.`);
       setIsStaffModalOpen(false);
       setStaffForm({ full_name: "", email: "", password: "", role: "CASHIER" });
       fetchData();
@@ -594,7 +594,7 @@ export default function AdminDashboardPage() {
       setDeletingProduct(product);
       setIsDeleteProductModalOpen(true);
     } catch (err: any) {
-      setErrorMsg(err.message || "Gagal memeriksa relasi transaksi produk.");
+      setErrorMsg(err.message || "Failed to check product transaction relations.");
     }
   };
 
@@ -612,7 +612,7 @@ export default function AdminDashboardPage() {
             body: JSON.stringify({ imageUrl: deletingProduct.image_url }),
           });
         } catch (cleanupErr) {
-          console.warn("Gagal auto-cleanup foto produk:", cleanupErr);
+          console.warn("Failed to cleanup product photo:", cleanupErr);
         }
       }
 
@@ -625,12 +625,12 @@ export default function AdminDashboardPage() {
       if (error) throw error;
 
       setProducts((prev) => prev.filter((p) => p.product_id !== deletingProduct.product_id));
-      setSuccessMsg(`Produk "${deletingProduct.product_name}" berhasil dihapus secara permanen.`);
+      setSuccessMsg(`Product "${deletingProduct.product_name}" deleted permanently.`);
       setIsDeleteProductModalOpen(false);
       setDeletingProduct(null);
       setTimeout(() => setSuccessMsg(null), 3000);
     } catch (err: any) {
-      setErrorMsg(err.message || "Gagal menghapus produk.");
+      setErrorMsg(err.message || "Failed to delete product.");
     } finally {
       setIsDeleting(false);
     }
@@ -639,7 +639,7 @@ export default function AdminDashboardPage() {
   // Request Delete Staff (Cek histori kasir)
   const handleRequestDeleteStaff = async (staff: UserProfile) => {
     if (staff.id === currentUser?.id) {
-      alert("Anda tidak dapat menghapus akun Anda sendiri!");
+      alert("You cannot delete your own account!");
       return;
     }
 
@@ -654,7 +654,7 @@ export default function AdminDashboardPage() {
       setDeletingStaff(staff);
       setIsDeleteStaffModalOpen(true);
     } catch (err: any) {
-      setErrorMsg(err.message || "Gagal memeriksa relasi transaksi staf.");
+      setErrorMsg(err.message || "Failed to check staff transaction relations.");
     }
   };
 
@@ -670,15 +670,15 @@ export default function AdminDashboardPage() {
       });
 
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Gagal menghapus staf.");
+      if (!res.ok) throw new Error(data.error || "Failed to delete staff member.");
 
       setStaffList((prev) => prev.filter((s) => s.id !== deletingStaff.id));
-      setSuccessMsg(`Staf "${deletingStaff.full_name}" berhasil dihapus secara permanen.`);
+      setSuccessMsg(`Staff member "${deletingStaff.full_name}" deleted permanently.`);
       setIsDeleteStaffModalOpen(false);
       setDeletingStaff(null);
       setTimeout(() => setSuccessMsg(null), 3000);
     } catch (err: any) {
-      setErrorMsg(err.message || "Gagal menghapus staf.");
+      setErrorMsg(err.message || "Failed to delete staff member.");
     } finally {
       setIsDeleting(false);
     }
@@ -721,7 +721,7 @@ export default function AdminDashboardPage() {
             <button
               onClick={() => setIsMobileNavOpen(false)}
               className="lg:hidden p-1.5 hover:bg-jenaka-navy/10 rounded-lg text-jenaka-muted hover:text-jenaka-navy transition-colors"
-              title="Tutup Menu"
+              title="Close Menu"
             >
               <X className="w-5 h-5" />
             </button>
@@ -765,7 +765,7 @@ export default function AdminDashboardPage() {
                   : "text-jenaka-charcoal hover:bg-jenaka-bg hover:text-jenaka-navy"
               }`}
             >
-              Analytics (KPI Harian)
+              Analytics (Daily KPIs)
             </button>
             <button
               onClick={() => {
@@ -860,7 +860,7 @@ export default function AdminDashboardPage() {
             <button
               onClick={() => setIsMobileNavOpen(true)}
               className="lg:hidden p-2 rounded-xl border border-jenaka-border bg-white text-jenaka-navy hover:bg-jenaka-bg transition-colors shadow-2xs"
-              title="Buka Navigasi"
+              title="Open Navigation"
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -876,7 +876,7 @@ export default function AdminDashboardPage() {
           <div className="flex items-center gap-2 sm:gap-3">
             <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-jenaka-bg/60 border border-jenaka-border rounded-lg text-xs font-semibold text-jenaka-charcoal">
               <Clock className="w-3.5 h-3.5 text-jenaka-muted" />
-              <span>{currentTimeStr || "Loading waktu..."}</span>
+              <span>{currentTimeStr || "Loading time..."}</span>
             </div>
             <span className="px-2.5 py-1 bg-jenaka-navy text-white text-[11px] sm:text-xs font-black tracking-wider rounded-lg shadow-xs">
               ADMIN
@@ -904,7 +904,7 @@ export default function AdminDashboardPage() {
           <section id="daily-kpis" className="space-y-4">
             <div className="flex items-center gap-3">
               <h2 className="text-base font-black text-jenaka-navy tracking-wide">
-                Daily KPIs — {currentTimeStr ? currentTimeStr.split(",")[1]?.trim() || "Hari Ini" : "Hari Ini"}
+                Daily KPIs — {currentTimeStr ? currentTimeStr.split(",")[1]?.trim() || "Today" : "Today"}
               </h2>
               <div className="flex-1 border-t border-dashed border-jenaka-border"></div>
             </div>
@@ -1004,13 +1004,13 @@ export default function AdminDashboardPage() {
                     {loading ? (
                       <tr>
                         <td colSpan={7} className="py-8 text-center text-jenaka-muted font-medium">
-                          Memuat data produk dari Supabase...
+                          Loading product data from Supabase...
                         </td>
                       </tr>
                     ) : products.length === 0 ? (
                       <tr>
                         <td colSpan={7} className="py-8 text-center text-jenaka-muted font-medium">
-                          Belum ada produk di database. Klik tombol "+ Add New Product" untuk menambahkan.
+                          No products in the database yet. Click "+ Add New Product" to add one.
                         </td>
                       </tr>
                     ) : (
@@ -1090,7 +1090,7 @@ export default function AdminDashboardPage() {
                               </button>
                               <button
                                 onClick={() => handleRequestDeleteProduct(prod)}
-                                title="Hapus Produk"
+                                title="Delete Product"
                                 className="p-1.5 bg-white border border-jenaka-border hover:border-red-300 hover:bg-red-50 text-jenaka-muted hover:text-jenaka-red rounded-lg transition-colors"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -1106,12 +1106,12 @@ export default function AdminDashboardPage() {
             </div>
           </section>
 
-          {/* SECTION 4: ORDER HISTORY (RIWAYAT TRANSAKSI) */}
+          {/* SECTION 4: ORDER HISTORY */}
           <section id="order-history" className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3 flex-1 mr-4">
                 <h2 className="text-base font-black text-jenaka-navy tracking-wide whitespace-nowrap">
-                  Order History (Riwayat Transaksi)
+                  Order History
                 </h2>
                 <div className="w-full border-t border-dashed border-jenaka-border"></div>
               </div>
@@ -1127,7 +1127,7 @@ export default function AdminDashboardPage() {
                       : "text-jenaka-muted hover:text-jenaka-navy"
                   }`}
                 >
-                  Hari Ini
+                  Today
                 </button>
                 <button
                   type="button"
@@ -1138,7 +1138,7 @@ export default function AdminDashboardPage() {
                       : "text-jenaka-muted hover:text-jenaka-navy"
                   }`}
                 >
-                  7 Hari Terakhir
+                  Last 7 Days
                 </button>
                 <button
                   type="button"
@@ -1149,7 +1149,7 @@ export default function AdminDashboardPage() {
                       : "text-jenaka-muted hover:text-jenaka-navy"
                   }`}
                 >
-                  Semua
+                  All
                 </button>
               </div>
             </div>
@@ -1162,7 +1162,7 @@ export default function AdminDashboardPage() {
                   type="text"
                   value={historySearch}
                   onChange={(e) => setHistorySearch(e.target.value)}
-                  placeholder="Cari nomor tiket atau pelanggan..."
+                  placeholder="Search ticket number or customer..."
                   className="w-full pl-9 pr-3 py-2 bg-white border border-jenaka-border rounded-xl text-xs font-semibold text-jenaka-charcoal placeholder-jenaka-muted/60 focus:outline-none focus:ring-2 focus:ring-jenaka-navy/30 focus:border-jenaka-navy"
                 />
               </div>
@@ -1178,7 +1178,7 @@ export default function AdminDashboardPage() {
                     );
                   }).length
                 }{" "}
-                transaksi ditemukan
+                transactions found
               </span>
             </div>
 
@@ -1188,22 +1188,22 @@ export default function AdminDashboardPage() {
                 <table className="w-full text-left text-xs min-w-[760px]">
                   <thead className="bg-jenaka-bg/70 border-b border-jenaka-border text-jenaka-navy font-black tracking-wider uppercase text-[11px]">
                     <tr>
-                      <th className="py-3.5 px-4">Waktu</th>
-                      <th className="py-3.5 px-4">No. Tiket</th>
-                      <th className="py-3.5 px-4">Pelanggan</th>
-                      <th className="py-3.5 px-4">Tipe</th>
-                      <th className="py-3.5 px-4">Kasir</th>
-                      <th className="py-3.5 px-4">Metode</th>
+                      <th className="py-3.5 px-4">Time</th>
+                      <th className="py-3.5 px-4">Ticket No</th>
+                      <th className="py-3.5 px-4">Customer</th>
+                      <th className="py-3.5 px-4">Type</th>
+                      <th className="py-3.5 px-4">Cashier</th>
+                      <th className="py-3.5 px-4">Method</th>
                       <th className="py-3.5 px-4">Total</th>
                       <th className="py-3.5 px-4 text-center">Status</th>
-                      <th className="py-3.5 px-4 text-center">Aksi</th>
+                      <th className="py-3.5 px-4 text-center">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-jenaka-border/60">
                     {orderHistory.length === 0 ? (
                       <tr>
                         <td colSpan={9} className="py-8 text-center text-jenaka-muted font-medium">
-                          Tidak ada riwayat transaksi pada periode yang dipilih.
+                          No transaction history for the selected period.
                         </td>
                       </tr>
                     ) : (
@@ -1219,7 +1219,7 @@ export default function AdminDashboardPage() {
                         .map((tx) => (
                           <tr key={tx.transaction_id} className="hover:bg-jenaka-bg/40 transition-colors">
                             <td className="py-3.5 px-4 font-mono text-jenaka-muted text-[11px] whitespace-nowrap">
-                              {new Intl.DateTimeFormat("id-ID", {
+                              {new Intl.DateTimeFormat("en-US", {
                                 timeZone: "Asia/Jakarta",
                                 dateStyle: "short",
                                 timeStyle: "short",
@@ -1243,7 +1243,7 @@ export default function AdminDashboardPage() {
                               </span>
                             </td>
                             <td className="py-3.5 px-4 text-jenaka-muted font-medium">
-                              {tx.cashier?.full_name || "Kasir"}
+                              {tx.cashier?.full_name || "Cashier"}
                             </td>
                             <td className="py-3.5 px-4">
                               <span className="px-2 py-0.5 bg-jenaka-orange-50 border border-jenaka-orange/20 rounded text-[10px] font-bold text-jenaka-orange-hover">
@@ -1271,20 +1271,20 @@ export default function AdminDashboardPage() {
                                     ticketNumber: tx.ticket_number,
                                     customerName: tx.customer_name,
                                     orderType: tx.order_type,
-                                    cashierName: tx.cashier?.full_name || "Kasir",
+                                    cashierName: tx.cashier?.full_name || "Cashier",
                                     paymentMethod: tx.payment_method,
                                     cashReceived: Number(tx.cash_received) || Number(tx.grand_total),
                                     changeGiven: Number(tx.change_given) || 0,
                                     subtotal: Number(tx.subtotal) || 0,
                                     taxAmount: Number(tx.tax_amount) || 0,
                                     grandTotal: Number(tx.grand_total) || 0,
-                                    createdAt: new Intl.DateTimeFormat("id-ID", {
+                                    createdAt: new Intl.DateTimeFormat("en-US", {
                                       timeZone: "Asia/Jakarta",
                                       dateStyle: "medium",
                                       timeStyle: "short",
                                     }).format(new Date(tx.created_at)),
                                     items: (tx.items || []).map((item: any) => ({
-                                      productName: item.product?.product_name || "Minuman",
+                                      productName: item.product?.product_name || "Item",
                                       size: item.size,
                                       sugarLevel: item.sugar_level,
                                       iceLevel: item.ice_level,
@@ -1299,7 +1299,7 @@ export default function AdminDashboardPage() {
                                 className="inline-flex items-center gap-1.5 px-3 py-1 bg-jenaka-bg/60 hover:bg-jenaka-navy/10 border border-jenaka-border hover:border-jenaka-navy/30 rounded-lg font-bold text-jenaka-navy transition-colors shadow-2xs"
                               >
                                 <Printer className="w-3.5 h-3.5 text-jenaka-navy" />
-                                <span>Lihat Struk</span>
+                                <span>View Receipt</span>
                               </button>
                             </td>
                           </tr>
@@ -1346,13 +1346,13 @@ export default function AdminDashboardPage() {
                     {loading ? (
                       <tr>
                         <td colSpan={5} className="py-8 text-center text-jenaka-muted font-medium">
-                          Memuat data staf dari Supabase...
+                          Loading staff data from Supabase...
                         </td>
                       </tr>
                     ) : staffList.length === 0 ? (
                       <tr>
                         <td colSpan={5} className="py-8 text-center text-jenaka-muted font-medium">
-                          Belum ada data staf terdaftar.
+                          No registered staff members found.
                         </td>
                       </tr>
                     ) : (
@@ -1400,7 +1400,7 @@ export default function AdminDashboardPage() {
                               {staff.id !== currentUser?.id && (
                                 <button
                                   onClick={() => handleRequestDeleteStaff(staff)}
-                                  title="Hapus Staf"
+                                  title="Delete Staff"
                                   className="p-1.5 bg-white border border-jenaka-border hover:border-red-300 hover:bg-red-50 text-jenaka-muted hover:text-jenaka-red rounded-lg transition-colors"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
@@ -1441,7 +1441,7 @@ export default function AdminDashboardPage() {
               {/* Upload Foto Produk */}
               <div className="space-y-1.5">
                 <label className="block text-jenaka-navy uppercase tracking-wider text-[11px] font-bold">
-                  Foto Produk
+                  Product Photo
                 </label>
                 <input
                   ref={fileInputRef}
@@ -1455,17 +1455,17 @@ export default function AdminDashboardPage() {
                   <div className="flex items-center gap-4 p-3 bg-white border border-jenaka-border rounded-xl">
                     <img
                       src={imagePreviewUrl}
-                      alt="Preview Produk"
+                      alt="Product Preview"
                       className="w-16 h-16 rounded-xl object-cover border border-jenaka-border shrink-0 shadow-2xs"
                     />
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-bold text-jenaka-navy truncate">
-                        {selectedImageFile ? selectedImageFile.name : (editingProduct ? editingProduct.product_name : "Foto Produk")}
+                        {selectedImageFile ? selectedImageFile.name : (editingProduct ? editingProduct.product_name : "Product Photo")}
                       </p>
                       <p className="text-[11px] text-jenaka-muted mt-0.5">
                         {selectedImageFile
-                          ? `${(selectedImageFile.size / 1024).toFixed(0)} KB • Siap diunggah ke storage`
-                          : "Foto aktif saat ini"}
+                          ? `${(selectedImageFile.size / 1024).toFixed(0)} KB • Ready to upload`
+                          : "Current active photo"}
                       </p>
                       <div className="flex items-center gap-3 mt-2">
                         <button
@@ -1473,7 +1473,7 @@ export default function AdminDashboardPage() {
                           onClick={() => fileInputRef.current?.click()}
                           className="text-[11px] font-bold text-jenaka-navy hover:text-jenaka-orange transition-colors underline"
                         >
-                          Ganti Foto
+                          Change Photo
                         </button>
                         <span className="text-jenaka-border">•</span>
                         <button
@@ -1481,7 +1481,7 @@ export default function AdminDashboardPage() {
                           onClick={handleRemoveSelectedImage}
                           className="text-[11px] font-bold text-red-600 hover:text-red-700 transition-colors underline"
                         >
-                          Hapus Foto
+                          Remove Photo
                         </button>
                       </div>
                     </div>
@@ -1495,10 +1495,10 @@ export default function AdminDashboardPage() {
                       <UploadCloud className="w-5 h-5" />
                     </div>
                     <p className="text-xs font-bold text-jenaka-navy text-center">
-                      Klik untuk pilih foto produk
+                      Click to choose product photo
                     </p>
                     <p className="text-[11px] text-jenaka-muted text-center mt-0.5">
-                      Format JPG, PNG, atau WEBP (Maksimal 5 MB)
+                      JPG, PNG, or WEBP format (Max 5 MB)
                     </p>
                   </div>
                 )}
@@ -1516,7 +1516,7 @@ export default function AdminDashboardPage() {
                     onChange={(e) =>
                       setProductForm({ ...productForm, product_name: e.target.value })
                     }
-                    placeholder="Contoh: Caramel Latte"
+                    placeholder="e.g. Caramel Latte"
                     className="w-full p-2.5 bg-white border border-jenaka-border rounded-xl text-sm text-jenaka-charcoal focus:outline-none focus:ring-2 focus:ring-jenaka-navy/30 focus:border-jenaka-navy"
                   />
                 </div>
@@ -1552,7 +1552,7 @@ export default function AdminDashboardPage() {
                   onChange={(e) =>
                     setProductForm({ ...productForm, description: e.target.value })
                   }
-                  placeholder="Deskripsi singkat minuman..."
+                  placeholder="Short product description..."
                   className="w-full p-2.5 bg-white border border-jenaka-border rounded-xl text-sm text-jenaka-charcoal focus:outline-none focus:ring-2 focus:ring-jenaka-navy/30 focus:border-jenaka-navy"
                 />
               </div>
@@ -1646,7 +1646,7 @@ export default function AdminDashboardPage() {
                   className="px-6 py-2.5 bg-jenaka-navy hover:bg-jenaka-navy-hover text-white font-bold text-xs rounded-xl transition-colors shadow-sm flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {isUploadingImage && <Loader2 className="w-4 h-4 animate-spin" />}
-                  {isUploadingImage ? "Menyimpan & Mengunggah..." : "Save Product"}
+                  {isUploadingImage ? "Saving & Uploading..." : "Save Product"}
                 </button>
               </div>
             </form>
@@ -1682,7 +1682,7 @@ export default function AdminDashboardPage() {
                   onChange={(e) =>
                     setStaffForm({ ...staffForm, full_name: e.target.value })
                   }
-                  placeholder="Contoh: Dewi Rahayu"
+                  placeholder="e.g. Dewi Rahayu"
                   className="w-full p-2.5 bg-white border border-jenaka-border rounded-xl text-sm text-jenaka-charcoal focus:outline-none focus:ring-2 focus:ring-jenaka-navy/30 focus:border-jenaka-navy"
                 />
               </div>
@@ -1715,7 +1715,7 @@ export default function AdminDashboardPage() {
                   onChange={(e) =>
                     setStaffForm({ ...staffForm, password: e.target.value })
                   }
-                  placeholder="Minimal 6 karakter"
+                  placeholder="Minimum 6 characters"
                   className="w-full p-2.5 bg-white border border-jenaka-border rounded-xl text-sm text-jenaka-charcoal focus:outline-none focus:ring-2 focus:ring-jenaka-navy/30 focus:border-jenaka-navy"
                 />
               </div>
@@ -1731,8 +1731,8 @@ export default function AdminDashboardPage() {
                   }
                   className="w-full p-2.5 bg-white border border-jenaka-border rounded-xl text-sm text-jenaka-charcoal focus:outline-none focus:ring-2 focus:ring-jenaka-navy/30 focus:border-jenaka-navy font-semibold"
                 >
-                  <option value="CASHIER">CASHIER (Kasir POS)</option>
-                  <option value="BARISTA">BARISTA (Layar KDS)</option>
+                  <option value="CASHIER">CASHIER (POS Cashier)</option>
+                  <option value="BARISTA">BARISTA (KDS Display)</option>
                   <option value="ADMIN">ADMIN (Store Manager)</option>
                 </select>
               </div>
@@ -1778,7 +1778,7 @@ export default function AdminDashboardPage() {
             <div className="p-6 space-y-4">
               <div className="space-y-1">
                 <label className="block text-jenaka-navy uppercase tracking-wider text-[11px] font-bold">
-                  Pilih Peran Baru
+                  Select New Role
                 </label>
                 <select
                   value={newSelectedRole}
@@ -1821,7 +1821,7 @@ export default function AdminDashboardPage() {
             <div className="bg-jenaka-bg/70 border-b border-jenaka-border p-4 flex items-center justify-between">
               <div className="flex items-center gap-2 text-jenaka-navy">
                 <Trash2 className="w-5 h-5 text-jenaka-red" />
-                <h3 className="font-black text-base">Hapus Produk</h3>
+                <h3 className="font-black text-base">Delete Product</h3>
               </div>
               <button
                 onClick={() => {
@@ -1836,7 +1836,7 @@ export default function AdminDashboardPage() {
 
             <div className="p-6 space-y-4 text-xs font-sans">
               <div className="p-3 bg-jenaka-bg/50 border border-jenaka-border rounded-xl">
-                <span className="text-jenaka-muted text-[11px] block">Nama Produk:</span>
+                <span className="text-jenaka-muted text-[11px] block">Product Name:</span>
                 <span className="font-black text-sm text-jenaka-navy">{deletingProduct.product_name}</span>
               </div>
 
@@ -1846,15 +1846,15 @@ export default function AdminDashboardPage() {
                   <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-amber-900 space-y-1.5">
                     <div className="flex items-center gap-2 font-black text-xs text-amber-800">
                       <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
-                      <span>Proteksi Integritas Laporan Keuangan</span>
+                      <span>Financial Report Integrity Protection</span>
                     </div>
                     <p className="text-[11px] leading-relaxed">
-                      Produk ini tercatat dalam <strong>{productTxCount} transaksi penjualan</strong>.
-                      Demi menjaga keutuhan riwayat audit, laporan pembukuan, dan cetak ulang struk pelanggan, produk ini <strong>tidak dapat dihapus secara permanen</strong> dari basis data.
+                      This product is recorded in <strong>{productTxCount} sales transactions</strong>.
+                      To preserve audit history, bookkeeping reports, and customer receipt reprinting, this product <strong>cannot be permanently deleted</strong> from the database.
                     </p>
                   </div>
                   <p className="text-jenaka-muted text-[11px]">
-                    Saran: Nonaktifkan (Off) produk agar tidak lagi muncul di layar kasir POS.
+                    Recommendation: Turn Off the product so it no longer appears on the POS register.
                   </p>
                   <div className="pt-2 flex items-center justify-end gap-2 border-t border-jenaka-border">
                     <button
@@ -1865,7 +1865,7 @@ export default function AdminDashboardPage() {
                       }}
                       className="px-4 py-2 bg-white border border-jenaka-border hover:bg-jenaka-bg rounded-xl font-bold text-jenaka-muted hover:text-jenaka-charcoal transition-colors"
                     >
-                      Batal
+                      Cancel
                     </button>
                     {deletingProduct.is_available && (
                       <button
@@ -1877,7 +1877,7 @@ export default function AdminDashboardPage() {
                         }}
                         className="px-4 py-2 bg-jenaka-navy hover:bg-jenaka-navy-hover text-white rounded-xl font-bold transition-colors shadow-xs"
                       >
-                        Nonaktifkan Menu Ini (Off)
+                        Turn Off Product
                       </button>
                     )}
                   </div>
@@ -1886,10 +1886,10 @@ export default function AdminDashboardPage() {
                 /* SKENARIO B: PRODUK BELUM MEMILIKI TRANSAKSI (AMAN DIHAPUS PERMANEN) */
                 <div className="space-y-3">
                   <p className="text-jenaka-charcoal leading-relaxed">
-                    Apakah Anda yakin ingin menghapus produk <strong>"{deletingProduct.product_name}"</strong> secara permanen?
+                    Are you sure you want to permanently delete <strong>"{deletingProduct.product_name}"</strong>?
                   </p>
                   <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-[11px]">
-                    ✓ Produk ini belum memiliki riwayat transaksi, sehingga aman dihapus dari katalog tanpa mempengaruhi data penjualan.
+                    ✓ This product has no transaction history, so it can be safely deleted without affecting sales data.
                   </div>
                   <div className="pt-2 flex items-center justify-end gap-2 border-t border-jenaka-border">
                     <button
@@ -1900,7 +1900,7 @@ export default function AdminDashboardPage() {
                       }}
                       className="px-4 py-2 bg-white border border-jenaka-border hover:bg-jenaka-bg rounded-xl font-bold text-jenaka-muted hover:text-jenaka-charcoal transition-colors"
                     >
-                      Batal
+                      Cancel
                     </button>
                     <button
                       type="button"
@@ -1908,7 +1908,7 @@ export default function AdminDashboardPage() {
                       disabled={isDeleting}
                       className="px-5 py-2 bg-jenaka-red hover:bg-red-700 text-white rounded-xl font-bold transition-colors shadow-xs disabled:opacity-50"
                     >
-                      {isDeleting ? "Menghapus..." : "Hapus Permanen"}
+                      {isDeleting ? "Deleting..." : "Delete Permanently"}
                     </button>
                   </div>
                 </div>
@@ -1927,7 +1927,7 @@ export default function AdminDashboardPage() {
             <div className="bg-jenaka-bg/70 border-b border-jenaka-border p-4 flex items-center justify-between">
               <div className="flex items-center gap-2 text-jenaka-navy">
                 <Trash2 className="w-5 h-5 text-jenaka-red" />
-                <h3 className="font-black text-base">Hapus Akun Staf</h3>
+                <h3 className="font-black text-base">Delete Staff Account</h3>
               </div>
               <button
                 onClick={() => {
@@ -1942,7 +1942,7 @@ export default function AdminDashboardPage() {
 
             <div className="p-6 space-y-4 text-xs font-sans">
               <div className="p-3 bg-jenaka-bg/50 border border-jenaka-border rounded-xl">
-                <span className="text-jenaka-muted text-[11px] block">Nama Staf & Peran:</span>
+                <span className="text-jenaka-muted text-[11px] block">Staff Name & Role:</span>
                 <span className="font-black text-sm text-jenaka-navy">
                   {deletingStaff.full_name} ({deletingStaff.role})
                 </span>
@@ -1955,15 +1955,15 @@ export default function AdminDashboardPage() {
                   <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-amber-900 space-y-1.5">
                     <div className="flex items-center gap-2 font-black text-xs text-amber-800">
                       <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
-                      <span>Proteksi Jejak Audit Kasir</span>
+                      <span>Cashier Audit Trail Protection</span>
                     </div>
                     <p className="text-[11px] leading-relaxed">
-                      Staf ini tercatat sebagai kasir dalam <strong>{staffTxCount} transaksi penjualan</strong>.
-                      Demi menjaga jejak audit kasir pada struk belanja pelanggan dan laporan shift kasir, akun staf <strong>tidak dapat dihapus secara permanen</strong>.
+                      This staff member is recorded as cashier in <strong>{staffTxCount} sales transactions</strong>.
+                      To preserve the cashier audit trail on receipts and shift reports, this account <strong>cannot be permanently deleted</strong>.
                     </p>
                   </div>
                   <p className="text-jenaka-muted text-[11px]">
-                    Saran: Nonaktifkan (Disable) akun ini agar tidak dapat lagi login ke sistem POS kasir maupun KDS.
+                    Recommendation: Disable this account so they can no longer log in to the POS register or KDS.
                   </p>
                   <div className="pt-2 flex items-center justify-end gap-2 border-t border-jenaka-border">
                     <button
@@ -1974,7 +1974,7 @@ export default function AdminDashboardPage() {
                       }}
                       className="px-4 py-2 bg-white border border-jenaka-border hover:bg-jenaka-bg rounded-xl font-bold text-jenaka-muted hover:text-jenaka-charcoal transition-colors"
                     >
-                      Batal
+                      Cancel
                     </button>
                     {deletingStaff.is_active && (
                       <button
@@ -1986,7 +1986,7 @@ export default function AdminDashboardPage() {
                         }}
                         className="px-4 py-2 bg-jenaka-navy hover:bg-jenaka-navy-hover text-white rounded-xl font-bold transition-colors shadow-xs"
                       >
-                        Nonaktifkan Akun (Disable)
+                        Disable Account
                       </button>
                     )}
                   </div>
@@ -1995,10 +1995,10 @@ export default function AdminDashboardPage() {
                 /* SKENARIO B: STAF BELUM PERNAH MEMPROSES TRANSAKSI (AMAN DIHAPUS PERMANEN) */
                 <div className="space-y-3">
                   <p className="text-jenaka-charcoal leading-relaxed">
-                    Apakah Anda yakin ingin menghapus akun staf <strong>"{deletingStaff.full_name}"</strong> secara permanen?
+                    Are you sure you want to permanently delete staff account <strong>"{deletingStaff.full_name}"</strong>?
                   </p>
                   <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-[11px]">
-                    ✓ Akun ini belum pernah memproses transaksi kasir, sehingga profil dan kredensial login aman dihapus seluruhnya dari sistem.
+                    ✓ This account has never processed cashier transactions, so the profile and credentials can be safely deleted from the system.
                   </div>
                   <div className="pt-2 flex items-center justify-end gap-2 border-t border-jenaka-border">
                     <button
@@ -2009,7 +2009,7 @@ export default function AdminDashboardPage() {
                       }}
                       className="px-4 py-2 bg-white border border-jenaka-border hover:bg-jenaka-bg rounded-xl font-bold text-jenaka-muted hover:text-jenaka-charcoal transition-colors"
                     >
-                      Batal
+                      Cancel
                     </button>
                     <button
                       type="button"
@@ -2017,7 +2017,7 @@ export default function AdminDashboardPage() {
                       disabled={isDeleting}
                       className="px-5 py-2 bg-jenaka-red hover:bg-red-700 text-white rounded-xl font-bold transition-colors shadow-xs disabled:opacity-50"
                     >
-                      {isDeleting ? "Menghapus..." : "Hapus Permanen"}
+                      {isDeleting ? "Deleting..." : "Delete Permanently"}
                     </button>
                   </div>
                 </div>

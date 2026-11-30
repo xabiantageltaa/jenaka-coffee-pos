@@ -36,7 +36,7 @@ export default function KdsPage() {
       const now = new Date();
       setNowTimestamp(now.getTime());
       setCurrentTimeStr(
-        new Intl.DateTimeFormat("id-ID", {
+        new Intl.DateTimeFormat("en-US", {
           timeZone: "Asia/Jakarta",
           hour: "2-digit",
           minute: "2-digit",
@@ -141,10 +141,10 @@ export default function KdsPage() {
   const getElapsedTimeStr = (createdAt: string): string => {
     const diffMs = nowTimestamp - new Date(createdAt).getTime();
     const diffMins = Math.floor(diffMs / 60000);
-    if (diffMins < 1) return "Baru saja";
+    if (diffMins < 1) return "Just now";
     if (diffMins < 60) return `${diffMins} mins ago`;
     const diffHours = Math.floor(diffMins / 60);
-    return `${diffHours} jam lalu`;
+    return `${diffHours} hour${diffHours > 1 ? "s" : ""} ago`;
   };
 
   // Update Status Action (OD-01 & OD-02)
@@ -177,7 +177,7 @@ export default function KdsPage() {
         })
       );
     } catch (err: any) {
-      alert("Gagal memperbarui status pesanan: " + err.message);
+      alert("Failed to update order status: " + err.message);
     }
   };
 
@@ -222,13 +222,13 @@ export default function KdsPage() {
           {/* Time Badge */}
           <div className="hidden md:flex items-center gap-1.5 px-3 py-1.5 bg-jenaka-bg/60 border border-jenaka-border rounded-xl font-semibold text-jenaka-charcoal">
             <Clock className="w-3.5 h-3.5 text-jenaka-muted" />
-            <span>{currentTimeStr || "Loading waktu..."}</span>
+            <span>{currentTimeStr || "Loading time..."}</span>
           </div>
 
           {/* Refresh Action */}
           <button
             onClick={fetchActiveOrders}
-            title="Refresh Antrean"
+            title="Refresh Queue"
             className="p-1.5 sm:p-2 hover:bg-jenaka-bg border border-jenaka-border rounded-xl text-jenaka-muted hover:text-jenaka-navy transition-colors"
           >
             <RotateCw className="w-4 h-4" />
@@ -258,7 +258,7 @@ export default function KdsPage() {
               await supabase.auth.signOut();
               router.push("/login");
             }}
-            title="Keluar"
+            title="Sign Out"
             className="p-1.5 sm:p-2 hover:bg-red-50 text-jenaka-muted hover:text-jenaka-red rounded-xl transition-colors"
           >
             <LogOut className="w-4 h-4" />
@@ -326,14 +326,14 @@ export default function KdsPage() {
       <main className="flex-1 p-3 sm:p-6 overflow-y-auto">
         {loading ? (
           <div className="flex items-center justify-center h-64 text-jenaka-muted text-sm font-semibold">
-            Menghubungkan ke Supabase Realtime KDS...
+            Connecting to Supabase Realtime KDS...
           </div>
         ) : activeOrders.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-72 text-center">
             <Coffee className="w-16 h-16 text-jenaka-border mb-3" />
-            <h3 className="text-base font-black text-jenaka-navy">Tidak ada pesanan pada antrean</h3>
+            <h3 className="text-base font-black text-jenaka-navy">No orders in queue</h3>
             <p className="text-xs text-jenaka-muted mt-1 max-w-sm">
-              Pesanan baru yang berhasil dibayar di Kasir POS akan langsung muncul di sini secara real-time.
+              New orders paid at Cashier POS will appear here in real-time.
             </p>
           </div>
         ) : (
@@ -397,7 +397,7 @@ export default function KdsPage() {
                           <div className="flex-1">
                             <div className="flex items-center justify-between gap-1">
                               <h4 className="font-bold text-xs text-jenaka-navy leading-tight">
-                                {item.product?.product_name || "Item Pesanan"}
+                                {item.product?.product_name || "Order Item"}
                               </h4>
                               {isFoodOrSnack(item.product) ? (
                                 <span className="px-1.5 py-0.5 bg-jenaka-orange-50 text-jenaka-orange-hover border border-jenaka-orange/20 rounded text-[10px] font-bold">
@@ -439,7 +439,7 @@ export default function KdsPage() {
                         className="w-full py-2.5 px-4 bg-jenaka-orange hover:bg-jenaka-orange-hover text-white font-black text-xs rounded-xl transition-colors shadow-xs flex items-center justify-center gap-1.5"
                       >
                         <Play className="w-3.5 h-3.5 fill-current" />
-                        <span>Mulai Buat (Start Preparing)</span>
+                        <span>Start Preparing</span>
                       </button>
                     )}
 
@@ -449,14 +449,14 @@ export default function KdsPage() {
                         className="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs rounded-xl transition-colors shadow-xs flex items-center justify-center gap-1.5"
                       >
                         <Check className="w-4 h-4" />
-                        <span>Siap Disajikan (Mark as Ready)</span>
+                        <span>Mark as Ready</span>
                       </button>
                     )}
 
                     {ticketStatus === "READY" && (
                       <div className="w-full py-2 px-4 bg-emerald-50 border border-emerald-300 text-emerald-800 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5">
                         <CheckCircle className="w-4 h-4 text-emerald-600" />
-                        <span>Pesanan Siap Disajikan</span>
+                        <span>Order Ready for Pickup</span>
                       </div>
                     )}
                   </div>

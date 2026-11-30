@@ -24,7 +24,7 @@ export async function POST(req: Request) {
 
     if (!file) {
       return NextResponse.json(
-        { error: "File gambar tidak ditemukan." },
+        { error: "Image file not found." },
         { status: 400 }
       );
     }
@@ -33,7 +33,7 @@ export async function POST(req: Request) {
     const MAX_SIZE = 5 * 1024 * 1024;
     if (file.size > MAX_SIZE) {
       return NextResponse.json(
-        { error: "Ukuran file terlalu besar. Maksimal 5 MB." },
+        { error: "File size is too large. Maximum size is 5 MB." },
         { status: 400 }
       );
     }
@@ -42,7 +42,7 @@ export async function POST(req: Request) {
     const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/jpg"];
     if (!allowedTypes.includes(file.type)) {
       return NextResponse.json(
-        { error: "Format file tidak didukung. Harap unggah foto dengan format JPG, PNG, atau WEBP." },
+        { error: "File format not supported. Please upload a JPG, PNG, or WEBP image." },
         { status: 400 }
       );
     }
@@ -52,7 +52,7 @@ export async function POST(req: Request) {
 
     if (!serviceKey || !supabaseUrl) {
       return NextResponse.json(
-        { error: "SUPABASE_SERVICE_ROLE_KEY atau NEXT_PUBLIC_SUPABASE_URL belum dikonfigurasi di server." },
+        { error: "SUPABASE_SERVICE_ROLE_KEY or NEXT_PUBLIC_SUPABASE_URL is not configured on the server." },
         { status: 500 }
       );
     }
@@ -102,7 +102,7 @@ export async function POST(req: Request) {
     if (uploadError) {
       console.error("Storage upload error:", uploadError);
       return NextResponse.json(
-        { error: `Gagal mengunggah foto ke storage: ${uploadError.message}` },
+        { error: `Failed to upload photo to storage: ${uploadError.message}` },
         { status: 500 }
       );
     }
@@ -120,7 +120,7 @@ export async function POST(req: Request) {
   } catch (error: any) {
     console.error("Upload API error:", error);
     return NextResponse.json(
-      { error: error?.message || "Terjadi kesalahan saat memproses unggahan gambar." },
+      { error: error?.message || "An error occurred while processing image upload." },
       { status: 500 }
     );
   }
@@ -132,7 +132,7 @@ export async function DELETE(req: Request) {
 
     if (!imageUrl || typeof imageUrl !== "string") {
       return NextResponse.json(
-        { error: "Parameter imageUrl wajib disertakan." },
+        { error: "imageUrl parameter is required." },
         { status: 400 }
       );
     }
@@ -145,7 +145,7 @@ export async function DELETE(req: Request) {
       return NextResponse.json({
         success: true,
         skipped: true,
-        message: "Gambar bukan berasal dari Supabase Storage, dilewati.",
+        message: "Image does not originate from Supabase Storage, skipped.",
       });
     }
 
@@ -154,7 +154,7 @@ export async function DELETE(req: Request) {
 
     if (!serviceKey || !supabaseUrl) {
       return NextResponse.json(
-        { error: "SUPABASE_SERVICE_ROLE_KEY atau NEXT_PUBLIC_SUPABASE_URL belum dikonfigurasi di server." },
+        { error: "SUPABASE_SERVICE_ROLE_KEY or NEXT_PUBLIC_SUPABASE_URL is not configured on the server." },
         { status: 500 }
       );
     }
@@ -174,7 +174,7 @@ export async function DELETE(req: Request) {
     if (removeError) {
       console.error("Storage delete error:", removeError);
       return NextResponse.json(
-        { error: `Gagal membersihkan foto dari storage: ${removeError.message}` },
+        { error: `Failed to cleanup photo from storage: ${removeError.message}` },
         { status: 500 }
       );
     }
@@ -186,7 +186,7 @@ export async function DELETE(req: Request) {
   } catch (error: any) {
     console.error("Delete image API error:", error);
     return NextResponse.json(
-      { error: error?.message || "Terjadi kesalahan saat menghapus gambar dari storage." },
+      { error: error?.message || "An error occurred while deleting image from storage." },
       { status: 500 }
     );
   }

@@ -63,7 +63,7 @@ export default function PosPage() {
     const updateTime = () => {
       const now = new Date();
       setCurrentTimeStr(
-        new Intl.DateTimeFormat("id-ID", {
+        new Intl.DateTimeFormat("en-US", {
           timeZone: "Asia/Jakarta",
           weekday: "short",
           day: "numeric",
@@ -224,7 +224,7 @@ export default function PosPage() {
 
   const handleClearOrder = () => {
     if (cart.length === 0) return;
-    if (confirm("Apakah Anda yakin ingin mengosongkan keranjang pesanan?")) {
+    if (confirm("Are you sure you want to clear the cart?")) {
       setCart([]);
       setCustomerName("");
     }
@@ -238,11 +238,11 @@ export default function PosPage() {
   }) => {
     const { data: authData } = await supabase.auth.getUser();
     const activeUserId = authData.user?.id || currentUser?.id;
-    if (!activeUserId) throw new Error("Sesi kasir tidak valid atau telah kedaluwarsa.");
+    if (!activeUserId) throw new Error("Cashier session is invalid or has expired.");
 
     // Dapatkan nomor antrean harian berurutan (#001, #002, dst.) yang me-reset setiap hari
     let ticketNumber = await fetchNextQueueNumber();
-    const custName = customerName.trim() || "Pelanggan";
+    const custName = customerName.trim() || "Customer";
 
     // 1. Insert Transaction Header
     let { data: tx, error: txError } = await supabase
@@ -318,14 +318,14 @@ export default function PosPage() {
       ticketNumber,
       customerName: custName,
       orderType,
-      cashierName: currentUser?.full_name || "Kasir",
+      cashierName: currentUser?.full_name || "Cashier",
       paymentMethod: details.paymentMethod,
       cashReceived: details.cashReceived,
       changeGiven: details.changeGiven,
       subtotal,
       taxAmount,
       grandTotal,
-      createdAt: new Intl.DateTimeFormat("id-ID", {
+      createdAt: new Intl.DateTimeFormat("en-US", {
         timeZone: "Asia/Jakarta",
         dateStyle: "medium",
         timeStyle: "short",
@@ -380,8 +380,8 @@ export default function PosPage() {
           <div className="flex items-center gap-1.5 sm:gap-3 text-xs">
             {/* Cashier Badge */}
             <div className="hidden xs:block px-2.5 sm:px-3 py-1.5 bg-white border border-jenaka-border rounded-lg font-medium text-jenaka-charcoal shadow-2xs text-[11px] sm:text-xs">
-              <span className="hidden sm:inline">Kasir: </span>
-              <span className="font-bold text-jenaka-navy">{currentUser?.full_name || "Kasir"}</span>
+              <span className="hidden sm:inline">Cashier: </span>
+              <span className="font-bold text-jenaka-navy">{currentUser?.full_name || "Cashier"}</span>
             </div>
 
             {/* Order History Button */}
@@ -396,7 +396,7 @@ export default function PosPage() {
             {/* Live Time */}
             <div className="hidden md:flex items-center gap-1.5 px-3 py-1.5 bg-white border border-jenaka-border rounded-lg font-medium text-jenaka-muted shadow-2xs">
               <Clock className="w-3.5 h-3.5 text-jenaka-muted shrink-0" />
-              <span className="truncate max-w-[130px]">{currentTimeStr || "Loading waktu..."}</span>
+              <span className="truncate max-w-[130px]">{currentTimeStr || "Loading time..."}</span>
             </div>
 
             {/* Shortcuts for Admin */}
@@ -422,7 +422,7 @@ export default function PosPage() {
               type="button"
               onClick={() => setIsMobileCartOpen(true)}
               className="lg:hidden relative p-2 bg-jenaka-navy hover:bg-jenaka-navy-hover text-white rounded-lg flex items-center justify-center shadow-xs transition-colors"
-              title="Buka Keranjang Pesanan"
+              title="Open Cart"
             >
               <ShoppingBag className="w-4 h-4 text-jenaka-orange" />
               {cart.length > 0 && (
@@ -437,7 +437,7 @@ export default function PosPage() {
                 await supabase.auth.signOut();
                 router.push("/login");
               }}
-              title="Keluar"
+              title="Sign Out"
               className="p-1.5 hover:bg-red-50 hover:text-red-700 rounded-lg text-jenaka-muted transition-colors"
             >
               <LogOut className="w-4 h-4" />
@@ -454,7 +454,7 @@ export default function PosPage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari menu minuman & makanan..."
+              placeholder="Search drinks & food..."
               className="w-full pl-9 pr-3 py-2 bg-white border border-jenaka-border rounded-xl text-xs text-jenaka-charcoal placeholder-jenaka-muted/50 focus:outline-none focus:ring-2 focus:ring-jenaka-navy/20 focus:border-jenaka-navy shadow-2xs transition-all"
             />
           </div>
@@ -491,14 +491,14 @@ export default function PosPage() {
         <div className="flex-1 p-3 sm:p-6 overflow-y-auto">
           {loading ? (
             <div className="flex items-center justify-center h-64 text-jenaka-muted text-sm font-medium">
-              Memuat menu Jenaka Coffee...
+              Loading Jenaka Coffee menu...
             </div>
           ) : filteredProducts.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-64 text-jenaka-muted text-center">
               <Coffee className="w-12 h-12 text-jenaka-border mb-2" />
-              <p className="text-sm font-bold text-jenaka-navy">Tidak ada produk ditemukan.</p>
+              <p className="text-sm font-bold text-jenaka-navy">No products found.</p>
               <p className="text-xs text-jenaka-muted mt-0.5">
-                Coba sesuaikan kata kunci pencarian atau kategori.
+                Try adjusting your search keyword or category filter.
               </p>
             </div>
           ) : (
@@ -534,7 +534,7 @@ export default function PosPage() {
                           {product.product_name}
                         </h3>
                         <p className="text-[10px] sm:text-[11px] text-jenaka-muted line-clamp-2 mt-0.5 sm:mt-1 leading-snug">
-                          {product.description || "Menu pilihan Jenaka Coffee House of Taste"}
+                          {product.description || "Special selection by Jenaka Coffee House of Taste"}
                         </p>
                       </div>
 
@@ -547,7 +547,7 @@ export default function PosPage() {
                             : `R: ${formatRupiah(product.price_regular)} | L: ${formatRupiah(product.price_large)}`}
                         </span>
                         <span className="text-[10px] font-bold text-jenaka-orange group-hover:underline">
-                          + Tambah
+                          + Add
                         </span>
                       </div>
                     </div>
@@ -563,7 +563,7 @@ export default function PosPage() {
           <div className="lg:hidden bg-jenaka-surface border-t border-jenaka-border px-4 py-3 flex items-center justify-between shadow-lg shrink-0 z-20">
             <div>
               <p className="text-[11px] font-bold text-jenaka-muted">
-                {cart.reduce((sum, item) => sum + item.quantity, 0)} Item • Order {orderNumber}
+                {cart.reduce((sum, item) => sum + item.quantity, 0)} Items • Order {orderNumber}
               </p>
               <p className="text-sm font-black text-jenaka-orange">
                 {formatRupiah(grandTotal)}
@@ -575,7 +575,7 @@ export default function PosPage() {
               className="px-4 py-2.5 bg-jenaka-navy hover:bg-jenaka-navy-hover text-white rounded-xl font-bold text-xs flex items-center gap-2 shadow-xs transition-colors"
             >
               <ShoppingBag className="w-4 h-4 text-jenaka-orange" />
-              <span>Lihat Pesanan</span>
+              <span>View Order</span>
             </button>
           </div>
         )}
@@ -610,7 +610,7 @@ export default function PosPage() {
               type="button"
               onClick={() => setIsMobileCartOpen(false)}
               className="lg:hidden p-1.5 hover:bg-jenaka-navy/10 rounded-lg text-jenaka-muted hover:text-jenaka-navy transition-colors"
-              title="Tutup Keranjang"
+              title="Close Cart"
             >
               <X className="w-5 h-5" />
             </button>
@@ -619,13 +619,13 @@ export default function PosPage() {
           {/* Customer Name Input */}
           <div className="mt-3 space-y-1">
             <label className="block text-[10px] font-bold text-jenaka-muted uppercase tracking-wider">
-              Nama Pelanggan
+              Customer Name
             </label>
             <input
               type="text"
               value={customerName}
               onChange={(e) => setCustomerName(e.target.value)}
-              placeholder="Masukkan nama pelanggan..."
+              placeholder="Enter customer name..."
               className="w-full px-3 py-2 bg-white border border-jenaka-border rounded-lg text-xs font-medium text-jenaka-charcoal placeholder-jenaka-muted/50 focus:outline-none focus:ring-2 focus:ring-jenaka-navy/20 focus:border-jenaka-navy transition-all shadow-2xs"
             />
           </div>
@@ -633,7 +633,7 @@ export default function PosPage() {
           {/* Order Type Tabs */}
           <div className="mt-3 space-y-1">
             <label className="block text-[10px] font-bold text-jenaka-muted uppercase tracking-wider">
-              Tipe Pesanan
+              Order Type
             </label>
             <div className="grid grid-cols-2 gap-2">
               <button
@@ -665,14 +665,14 @@ export default function PosPage() {
         {/* Cart Itemized List */}
         <div className="flex-1 p-4 overflow-y-auto space-y-3">
           <p className="text-[10px] font-bold text-jenaka-muted uppercase tracking-wider">
-            Daftar Pesanan ({cart.reduce((sum, item) => sum + item.quantity, 0)})
+            Order Items ({cart.reduce((sum, item) => sum + item.quantity, 0)})
           </p>
 
           {cart.length === 0 ? (
             <div className="h-48 border border-dashed border-jenaka-border rounded-2xl flex flex-col items-center justify-center p-4 text-center bg-white/50">
               <ShoppingBag className="w-8 h-8 text-jenaka-border mb-1.5" />
-              <p className="text-xs font-bold text-jenaka-navy">+ Klik produk untuk menambahkan</p>
-              <p className="text-[10px] text-jenaka-muted mt-0.5">Keranjang pesanan masih kosong</p>
+              <p className="text-xs font-bold text-jenaka-navy">+ Click a product to add</p>
+              <p className="text-[10px] text-jenaka-muted mt-0.5">Cart is currently empty</p>
             </div>
           ) : (
             <div className="space-y-2.5">
@@ -688,11 +688,11 @@ export default function PosPage() {
                       </h4>
                       {isFoodOrSnack(item.product) ? (
                         <p className="text-[10px] text-jenaka-muted">
-                          Porsi: <span className="font-bold text-jenaka-charcoal">Standar</span>
+                          Portion: <span className="font-bold text-jenaka-charcoal">Standard</span>
                         </p>
                       ) : (
                         <p className="text-[10px] text-jenaka-muted">
-                          Size: <span className="font-bold text-jenaka-charcoal">{item.size === "LARGE" ? "L" : "R"}</span> · Gula: {item.sugar_level} · Es: {item.ice_level}
+                          Size: <span className="font-bold text-jenaka-charcoal">{item.size === "LARGE" ? "L" : "R"}</span> · Sugar: {item.sugar_level} · Ice: {item.ice_level}
                         </p>
                       )}
                       {item.special_notes && (
@@ -738,7 +738,7 @@ export default function PosPage() {
                         type="button"
                         onClick={() => handleUpdateQuantity(idx, -item.quantity)}
                         className="p-1 hover:bg-red-50 text-jenaka-muted hover:text-jenaka-red rounded transition-colors"
-                        title="Hapus Item"
+                        title="Remove Item"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -758,11 +758,11 @@ export default function PosPage() {
               <span className="font-semibold text-jenaka-charcoal">{formatRupiah(subtotal)}</span>
             </div>
             <div className="flex justify-between text-jenaka-muted">
-              <span>Pajak PB1 (10%):</span>
+              <span>PB1 Tax (10%):</span>
               <span className="font-semibold text-jenaka-charcoal">{formatRupiah(taxAmount)}</span>
             </div>
             <div className="flex justify-between text-jenaka-navy font-extrabold text-base pt-1.5 border-t border-jenaka-border">
-              <span>Total Tagihan:</span>
+              <span>Total Due:</span>
               <span className="text-jenaka-orange">{formatRupiah(grandTotal)}</span>
             </div>
           </div>

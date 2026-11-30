@@ -4,6 +4,41 @@ Seluruh perubahan, keputusan arsitektur, dan penambahan fitur pada proyek dicata
 
 ---
 
+## [2026-11-30] - Penerapan Bahasa Inggris Menyeluruh (Full English Localization)
+
+### Masalah & Latar Belakang
+- Sebelumnya, teks antarmuka di beberapa bagian masih menggunakan Bahasa Indonesia atau campuran (bilingual) antara Bahasa Indonesia dan Bahasa Inggris pada Admin Dashboard, Kasir POS, Barista KDS, Modal Checkout, Struk Digital, dan Halaman Login.
+- Pengguna meminta agar seluruh tampilan antarmuka (termasuk Admin, Kasir, dan Barista) diseragamkan sepenuhnya ke dalam **Bahasa Inggris**.
+
+### Solusi & Implementasi
+- **Layout & Dokumen Utama ([src/app/layout.tsx](file:///c:/Users/Satlazr/CPP101/src/app/layout.tsx)):**
+  - Mengubah atribut tag HTML dari `lang="id"` menjadi `lang="en"`.
+- **Halaman Login ([src/app/(auth)/login/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(auth)/login/page.tsx)):**
+  - Menerjemahkan panel pengantar sistem, form login ("Welcome Back", "Staff Email", "Password", "Show/Hide", "Sign In", "Automatic Role-Based Redirect", dan seluruh pesan peringatan keamanan/kesalahan).
+- **Kasir POS & Modals ([src/app/(cashier)/pos/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(cashier)/pos/page.tsx)):**
+  - Header: status kasir, waktu real-time ("Loading time..."), tombol keranjang mobile ("Open Cart"), keluar ("Sign Out").
+  - Filter & Katalog: placeholder pencarian ("Search drinks & food..."), kategori ("All"), kartu menu ("Special selection...", "+ Add").
+  - Keranjang Pesanan (Current Order): input nama pelanggan ("Customer Name"), tipe pesanan ("Dine-in" / "Takeaway"), rincian item, subtotal, "PB1 Tax (10%)", "Total Due", "Clear Order", "Process Payment".
+  - Modal Kustomisasi ([src/components/pos/CustomizeOrderModal.tsx](file:///c:/Users/Satlazr/CPP101/src/components/pos/CustomizeOrderModal.tsx)): "Size", "Portion", "Standard Portion", level gula, level es, catatan khusus barista/dapur, "Add to Order", "Cancel".
+  - Modal Pembayaran ([src/components/pos/PaymentCheckoutModal.tsx](file:///c:/Users/Satlazr/CPP101/src/components/pos/PaymentCheckoutModal.tsx)): "Select Payment Method", "Total Amount Due", "Cash", "QRIS (Simulation Demo)", nominal diterima, "Change", simulasi bayar, "Confirm & Complete Payment".
+  - Struk Digital ([src/components/pos/DigitalReceiptModal.tsx](file:///c:/Users/Satlazr/CPP101/src/components/pos/DigitalReceiptModal.tsx)): "Payment Successful", "Ticket No", "Time", "Cashier", "Customer", "Order Type", "Save / Print PDF", "Done / New Order", pesan terima kasih.
+  - Riwayat Pesanan Kasir ([src/components/pos/OrderHistoryModal.tsx](file:///c:/Users/Satlazr/CPP101/src/components/pos/OrderHistoryModal.tsx)): "Today's Order History", "Search by ticket number or customer name...", "View / Reprint", "Close".
+- **Barista KDS ([src/app/(barista)/kds/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(barista)/kds/page.tsx)):**
+  - Header: "Jenaka Barista Display", "Active Orders", "Refresh Queue", waktu order, elapsed timer ("Just now", "x mins ago", "x hours ago").
+  - Queue Filter: "All", "Pending", "In Progress", "Ready", "Showing x of y active orders".
+  - Kartu Pesanan: nama pelanggan, detail ukuran, kustomisasi rasa, catatan khusus, tombol aksi ("Start Preparing", "Mark as Ready", "Order Ready for Pickup").
+- **Admin Dashboard ([src/app/(admin)/admin/page.tsx](file:///c:/Users/Satlazr/CPP101/src/app/(admin)/admin/page.tsx)):**
+  - Sidebar: status sistem ("Database: Connected", "Supabase Auth: Active", "Digital Receipt: Ready"), link navigasi ("Analytics (Daily KPIs)", "Product Catalog", "User Management", "Order History"), shortcuts, tombol logout.
+  - KPI Cards: "Total Revenue", "Total Orders", "Top Product", rekap harian.
+  - Katalog Produk & Modal: tabel produk, status ketersediaan, modal tambah/edit produk, upload foto produk ("Click to choose product photo", "Change Photo", "Remove Photo"), konfirmasi hapus produk ("Financial Report Integrity Protection", "Turn Off Product", "Delete Permanently").
+  - Riwayat Transaksi: filter waktu ("Today", "Last 7 Days", "All"), pencarian, tabel riwayat, tombol "View Receipt".
+  - Manajemen Pengguna & Peran: tabel staf, modal tambah staf baru ("Save Staff"), modal edit peran, konfirmasi hapus staf ("Cashier Audit Trail Protection", "Disable Account", "Delete Permanently").
+- **Rute API Admin ([src/app/api/admin/staff/route.ts](file:///c:/Users/Satlazr/CPP101/src/app/api/admin/staff/route.ts) & [src/app/api/admin/product/image/route.ts](file:///c:/Users/Satlazr/CPP101/src/app/api/admin/product/image/route.ts)):**
+  - Menerjemahkan seluruh pesan respons error dan validasi server ke dalam Bahasa Inggris.
+- Verifikasi build Next.js (`npm run build`) sukses 100% tanpa error (*Compiled in 4.8s*).
+
+---
+
 ## [2026-11-27] - Penyederhanaan & Pembersihan Header & Sidebar Admin Dashboard
 
 ### Masalah & Latar Belakang

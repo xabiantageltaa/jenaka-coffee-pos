@@ -45,7 +45,7 @@ export default function OrderHistoryModal({
       if (error) throw error;
       setOrders(data || []);
     } catch (err) {
-      console.error("Gagal mengambil riwayat transaksi kasir:", err);
+      console.error("Failed to fetch cashier transaction history:", err);
     } finally {
       setLoading(false);
     }
@@ -74,20 +74,20 @@ export default function OrderHistoryModal({
       ticketNumber: tx.ticket_number,
       customerName: tx.customer_name,
       orderType: tx.order_type,
-      cashierName: tx.cashier?.full_name || "Kasir",
+      cashierName: tx.cashier?.full_name || "Cashier",
       paymentMethod: tx.payment_method,
       cashReceived: Number(tx.cash_received) || Number(tx.grand_total),
       changeGiven: Number(tx.change_given) || 0,
       subtotal: Number(tx.subtotal) || 0,
       taxAmount: Number(tx.tax_amount) || 0,
       grandTotal: Number(tx.grand_total) || 0,
-      createdAt: new Intl.DateTimeFormat("id-ID", {
+      createdAt: new Intl.DateTimeFormat("en-US", {
         timeZone: "Asia/Jakarta",
         dateStyle: "medium",
         timeStyle: "short",
       }).format(new Date(tx.created_at)),
       items: (tx.items || []).map((item: any) => ({
-        productName: item.product?.product_name || "Minuman",
+        productName: item.product?.product_name || "Item",
         size: item.size,
         sugarLevel: item.sugar_level,
         iceLevel: item.ice_level,
@@ -112,10 +112,10 @@ export default function OrderHistoryModal({
             </div>
             <div>
               <h2 className="text-sm sm:text-base font-extrabold text-jenaka-navy leading-none">
-                Riwayat Pesanan Hari Ini
+                Today&apos;s Order History
               </h2>
               <p className="text-[10px] sm:text-xs text-jenaka-muted font-medium mt-1">
-                Daftar transaksi kasir yang selesai untuk shift hari ini
+                List of completed cashier transactions for today&apos;s shift
               </p>
             </div>
           </div>
@@ -123,7 +123,7 @@ export default function OrderHistoryModal({
           <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               onClick={fetchTodayOrders}
-              title="Refresh Riwayat"
+              title="Refresh History"
               className="p-1.5 hover:bg-jenaka-navy/10 rounded-lg text-jenaka-muted hover:text-jenaka-navy transition-colors"
             >
               <RotateCw className="w-4 h-4" />
@@ -145,12 +145,12 @@ export default function OrderHistoryModal({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari berdasarkan nomor tiket atau nama pelanggan..."
+              placeholder="Search by ticket number or customer name..."
               className="w-full pl-9 pr-3 py-2 bg-jenaka-bg/40 border border-jenaka-border rounded-lg text-xs font-semibold text-jenaka-charcoal placeholder-jenaka-muted/60 focus:outline-none focus:ring-2 focus:ring-jenaka-navy/30 focus:border-jenaka-navy"
             />
           </div>
           <span className="text-[11px] sm:text-xs font-bold text-jenaka-muted whitespace-nowrap text-right xs:text-left">
-            {filteredOrders.length} transaksi
+            {filteredOrders.length} transactions
           </span>
         </div>
 
@@ -158,16 +158,16 @@ export default function OrderHistoryModal({
         <div className="p-3 sm:p-4 overflow-y-auto flex-1 space-y-2.5 sm:space-y-3">
           {loading ? (
             <div className="py-12 text-center text-jenaka-muted text-xs font-semibold">
-              Memuat riwayat transaksi...
+              Loading transaction history...
             </div>
           ) : filteredOrders.length === 0 ? (
             <div className="py-12 text-center text-jenaka-muted space-y-2">
               <ShoppingBag className="w-10 h-10 mx-auto text-jenaka-border" />
               <p className="font-extrabold text-sm text-jenaka-navy">
-                Belum ada transaksi pada shift hari ini
+                No transactions yet for today&apos;s shift
               </p>
               <p className="text-xs text-jenaka-muted">
-                Transaksi yang berhasil diselesaikan di kasir akan tercatat di sini.
+                Completed transactions at the register will appear here.
               </p>
             </div>
           ) : (
@@ -196,7 +196,7 @@ export default function OrderHistoryModal({
                   </div>
 
                   <p className="text-jenaka-charcoal font-bold">
-                    Pelanggan: <span className="text-jenaka-navy">{tx.customer_name}</span>
+                    Customer: <span className="text-jenaka-navy">{tx.customer_name}</span>
                   </p>
 
                   {/* Summary Items */}
@@ -207,7 +207,7 @@ export default function OrderHistoryModal({
                   <div className="flex items-center gap-1.5 text-[10px] text-jenaka-muted">
                     <Clock className="w-3 h-3" />
                     <span>
-                      {new Intl.DateTimeFormat("id-ID", {
+                      {new Intl.DateTimeFormat("en-US", {
                         timeZone: "Asia/Jakarta",
                         hour: "2-digit",
                         minute: "2-digit",
@@ -227,7 +227,7 @@ export default function OrderHistoryModal({
                     className="flex items-center gap-1.5 px-3 py-1.5 bg-jenaka-bg/60 hover:bg-jenaka-navy/10 border border-jenaka-border hover:border-jenaka-navy/30 rounded-lg text-xs font-bold text-jenaka-navy transition-colors shadow-2xs"
                   >
                     <Printer className="w-3.5 h-3.5 text-jenaka-navy" />
-                    <span>Lihat / Cetak Ulang</span>
+                    <span>View / Reprint</span>
                   </button>
                 </div>
               </div>
@@ -241,7 +241,7 @@ export default function OrderHistoryModal({
             onClick={onClose}
             className="px-5 py-2 bg-jenaka-navy hover:bg-jenaka-navy-hover text-white rounded-lg text-xs font-bold transition-colors"
           >
-            Tutup
+            Close
           </button>
         </div>
       </div>

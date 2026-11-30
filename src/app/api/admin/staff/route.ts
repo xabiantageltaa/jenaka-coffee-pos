@@ -7,7 +7,7 @@ export async function POST(req: Request) {
 
     if (!email || !password || !full_name || !role) {
       return NextResponse.json(
-        { error: "Semua kolom data wajib diisi." },
+        { error: "All fields are required." },
         { status: 400 }
       );
     }
@@ -17,7 +17,7 @@ export async function POST(req: Request) {
 
     if (!serviceKey || !supabaseUrl) {
       return NextResponse.json(
-        { error: "SUPABASE_SERVICE_ROLE_KEY belum dikonfigurasi di .env.local." },
+        { error: "SUPABASE_SERVICE_ROLE_KEY is not configured in .env.local." },
         { status: 500 }
       );
     }
@@ -45,7 +45,7 @@ export async function POST(req: Request) {
 
     if (authError || !authData.user) {
       return NextResponse.json(
-        { error: authError?.message || "Gagal membuat akun staf." },
+        { error: authError?.message || "Failed to create staff account." },
         { status: 400 }
       );
     }
@@ -64,7 +64,7 @@ export async function POST(req: Request) {
 
     if (profileError) {
       return NextResponse.json(
-        { error: "Akun dibuat tapi profil gagal disimpan: " + profileError.message },
+        { error: "Account created but failed to save profile: " + profileError.message },
         { status: 500 }
       );
     }
@@ -72,7 +72,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: true, user: authData.user });
   } catch (err: any) {
     return NextResponse.json(
-      { error: err.message || "Terjadi kesalahan internal server." },
+      { error: err.message || "Internal server error occurred." },
       { status: 500 }
     );
   }
@@ -84,7 +84,7 @@ export async function DELETE(req: Request) {
 
     if (!userId) {
       return NextResponse.json(
-        { error: "ID staf wajib disertakan." },
+        { error: "Staff ID is required." },
         { status: 400 }
       );
     }
@@ -94,7 +94,7 @@ export async function DELETE(req: Request) {
 
     if (!serviceKey || !supabaseUrl) {
       return NextResponse.json(
-        { error: "SUPABASE_SERVICE_ROLE_KEY belum dikonfigurasi di .env.local." },
+        { error: "SUPABASE_SERVICE_ROLE_KEY is not configured in .env.local." },
         { status: 500 }
       );
     }
@@ -114,7 +114,7 @@ export async function DELETE(req: Request) {
 
     if (countError) {
       return NextResponse.json(
-        { error: "Gagal memeriksa riwayat transaksi staf: " + countError.message },
+        { error: "Failed to check staff transaction history: " + countError.message },
         { status: 500 }
       );
     }
@@ -122,7 +122,7 @@ export async function DELETE(req: Request) {
     if (count && count > 0) {
       return NextResponse.json(
         {
-          error: `Staf ini memiliki ${count} riwayat transaksi kasir. Demi integritas audit keuangan, data staf tidak dapat dihapus permanen. Silakan gunakan opsi Nonaktifkan (Disable).`,
+          error: `This staff member has ${count} cashier transaction records. For financial audit integrity, staff records cannot be permanently deleted. Please use the Disable option instead.`,
           transactionCount: count,
         },
         { status: 400 }
@@ -137,7 +137,7 @@ export async function DELETE(req: Request) {
 
     if (profileDeleteError) {
       return NextResponse.json(
-        { error: "Gagal menghapus profil staf: " + profileDeleteError.message },
+        { error: "Failed to delete staff profile: " + profileDeleteError.message },
         { status: 500 }
       );
     }
@@ -146,7 +146,7 @@ export async function DELETE(req: Request) {
     const { error: authDeleteError } = await supabaseAdmin.auth.admin.deleteUser(userId);
     if (authDeleteError) {
       return NextResponse.json(
-        { error: "Profil terhapus tetapi gagal menghapus user auth: " + authDeleteError.message },
+        { error: "Profile deleted but failed to delete auth user: " + authDeleteError.message },
         { status: 500 }
       );
     }
@@ -154,7 +154,7 @@ export async function DELETE(req: Request) {
     return NextResponse.json({ success: true });
   } catch (err: any) {
     return NextResponse.json(
-      { error: err.message || "Terjadi kesalahan internal server." },
+      { error: err.message || "Internal server error occurred." },
       { status: 500 }
     );
   }

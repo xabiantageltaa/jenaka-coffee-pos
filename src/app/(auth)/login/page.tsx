@@ -19,7 +19,7 @@ export default function LoginPage() {
   // Periksa parameter notice dari URL jika ada pengalihan keamanan
   useEffect(() => {
     if (typeof window !== "undefined" && window.location.search.includes("notice=admin_reauth")) {
-      setSessionNotice("Sesi Admin telah berakhir atau browser baru dibuka. Demi keamanan data, silakan masukkan password Anda kembali.");
+      setSessionNotice("Admin session has expired or the browser was restarted. For security reasons, please re-enter your password.");
     }
   }, []);
 
@@ -80,7 +80,7 @@ export default function LoginPage() {
       });
 
       if (authError || !authData.user) {
-        setErrorMessage("Email atau password tidak valid. Silakan coba lagi.");
+        setErrorMessage("Invalid email or password. Please try again.");
         setLoading(false);
         return;
       }
@@ -93,7 +93,7 @@ export default function LoginPage() {
         .single();
 
       if (profileError || !profile) {
-        setErrorMessage("Profil pengguna tidak ditemukan. Hubungi administrator.");
+        setErrorMessage("User profile not found. Please contact an administrator.");
         setLoading(false);
         return;
       }
@@ -101,7 +101,7 @@ export default function LoginPage() {
       // 3. Verify if account is active
       if (!profile.is_active) {
         await supabase.auth.signOut();
-        setErrorMessage("Akun Anda telah dinonaktifkan. Silakan hubungi Administrator.");
+        setErrorMessage("Your account has been deactivated. Please contact an administrator.");
         setLoading(false);
         return;
       }
@@ -124,7 +124,7 @@ export default function LoginPage() {
           break;
       }
     } catch (err) {
-      setErrorMessage("Terjadi kesalahan sistem. Silakan periksa koneksi Anda.");
+      setErrorMessage("A system error occurred. Please check your connection.");
     } finally {
       setLoading(false);
     }
@@ -156,7 +156,7 @@ export default function LoginPage() {
             </p>
             <div className="w-12 border-t-2 border-jenaka-orange/40 my-3"></div>
             <p className="text-jenaka-muted text-sm leading-relaxed">
-              Sistem Kasir (Point of Sale) & Kitchen Display System real-time untuk operasional kafe yang hangat, cepat, dan terintegrasi.
+              Real-time Point of Sale & Kitchen Display System for warm, fast, and seamless coffee shop operations.
             </p>
           </div>
 
@@ -167,7 +167,7 @@ export default function LoginPage() {
               </div>
               <div>
                 <h3 className="font-bold text-jenaka-navy text-sm">Cashier POS</h3>
-                <p className="text-xs text-jenaka-muted mt-0.5">Katalog menu, kustomisasi pesanan & checkout instan</p>
+                <p className="text-xs text-jenaka-muted mt-0.5">Menu catalog, order customization & instant checkout</p>
               </div>
             </div>
 
@@ -177,7 +177,7 @@ export default function LoginPage() {
               </div>
               <div>
                 <h3 className="font-bold text-jenaka-navy text-sm">Barista KDS</h3>
-                <p className="text-xs text-jenaka-muted mt-0.5">Antrean tiket dapur & pembaruan status real-time</p>
+                <p className="text-xs text-jenaka-muted mt-0.5">Kitchen ticket queue & real-time order status updates</p>
               </div>
             </div>
 
@@ -187,7 +187,7 @@ export default function LoginPage() {
               </div>
               <div>
                 <h3 className="font-bold text-jenaka-navy text-sm">Admin Dashboard</h3>
-                <p className="text-xs text-jenaka-muted mt-0.5">Ringkasan KPI harian, katalog produk, staf & riwayat</p>
+                <p className="text-xs text-jenaka-muted mt-0.5">Daily KPI summary, product catalog, staff & transaction history</p>
               </div>
             </div>
           </div>
@@ -224,10 +224,10 @@ export default function LoginPage() {
 
           <div className="text-center sm:text-left">
             <h2 className="text-2xl sm:text-3xl font-extrabold text-jenaka-navy tracking-tight">
-              Selamat Datang
+              Welcome Back
             </h2>
             <p className="text-jenaka-muted text-sm mt-1">
-              Masuk ke akun staf Anda untuk memulai sesi kerja
+              Sign in to your staff account to start your work session
             </p>
           </div>
 
@@ -237,7 +237,7 @@ export default function LoginPage() {
               {/* Email Input */}
               <div className="space-y-1.5">
                 <label className="block text-xs font-bold text-jenaka-charcoal tracking-wide">
-                  Email Staf
+                  Staff Email
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-jenaka-muted">
@@ -257,7 +257,7 @@ export default function LoginPage() {
               {/* Password Input */}
               <div className="space-y-1.5">
                 <label className="block text-xs font-bold text-jenaka-charcoal tracking-wide">
-                  Kata Sandi
+                  Password
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-jenaka-muted">
@@ -278,11 +278,11 @@ export default function LoginPage() {
                   >
                     {showPassword ? (
                       <span className="flex items-center gap-1">
-                        <EyeOff className="w-3.5 h-3.5" /> Sembunyi
+                        <EyeOff className="w-3.5 h-3.5" /> Hide
                       </span>
                     ) : (
                       <span className="flex items-center gap-1">
-                        <Eye className="w-3.5 h-3.5" /> Lihat
+                        <Eye className="w-3.5 h-3.5" /> Show
                       </span>
                     )}
                   </button>
@@ -294,7 +294,7 @@ export default function LoginPage() {
                 <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg flex items-start gap-2.5 text-xs text-amber-800">
                   <AlertCircle className="w-4 h-4 shrink-0 text-amber-600 mt-0.5" />
                   <div>
-                    <span className="font-bold">Keamanan Akun: </span>
+                    <span className="font-bold">Account Security: </span>
                     {sessionNotice}
                   </div>
                 </div>
@@ -305,7 +305,7 @@ export default function LoginPage() {
                 <div className="p-3 bg-red-50 border border-red-200 rounded-lg flex items-start gap-2.5 text-xs text-red-700">
                   <AlertCircle className="w-4 h-4 shrink-0 text-red-600 mt-0.5" />
                   <div>
-                    <span className="font-bold">Perhatian: </span>
+                    <span className="font-bold">Notice: </span>
                     {errorMessage}
                   </div>
                 </div>
@@ -317,7 +317,7 @@ export default function LoginPage() {
                 disabled={loading}
                 className="w-full py-3 px-4 bg-jenaka-navy hover:bg-jenaka-navy-hover active:scale-[0.99] text-white font-bold text-sm rounded-lg transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {loading ? "Memproses Masuk..." : "Masuk ke Sistem"}
+                {loading ? "Signing In..." : "Sign In"}
               </button>
             </form>
           </div>
@@ -325,7 +325,7 @@ export default function LoginPage() {
           {/* Auto Redirect Info Box */}
           <div className="border border-jenaka-border rounded-xl p-4 bg-jenaka-surface/70 shadow-2xs">
             <p className="text-[11px] font-bold tracking-wider text-jenaka-muted uppercase mb-2">
-              Pengalihan Otomatis Berdasarkan Peran:
+              Automatic Role-Based Redirect:
             </p>
             <div className="grid grid-cols-3 gap-2 text-center text-xs">
               <div className="p-2 bg-white border border-jenaka-border rounded-lg font-semibold text-jenaka-charcoal shadow-2xs">

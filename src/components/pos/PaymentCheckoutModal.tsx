@@ -48,12 +48,12 @@ export default function PaymentCheckoutModal({
     setErrorMessage(null);
 
     if (paymentMethod === "CASH" && !isCashSufficient) {
-      setErrorMessage("Nominal uang yang diterima kurang dari total tagihan.");
+      setErrorMessage("Cash received is less than total amount due.");
       return;
     }
 
     if (paymentMethod === "QRIS" && !qrisSimulatedSuccess) {
-      setErrorMessage("Silakan tekan tombol 'Simulasi Pembayaran Berhasil' terlebih dahulu.");
+      setErrorMessage("Please click 'Simulate Payment Success' first.");
       return;
     }
 
@@ -65,7 +65,7 @@ export default function PaymentCheckoutModal({
         changeGiven: paymentMethod === "CASH" ? changeGiven : 0,
       });
     } catch (err: any) {
-      setErrorMessage(err.message || "Gagal memproses transaksi.");
+      setErrorMessage(err.message || "Failed to process transaction.");
       setIsSubmitting(false);
     }
   };
@@ -78,7 +78,7 @@ export default function PaymentCheckoutModal({
           <div>
             <h2 className="text-sm sm:text-base font-extrabold text-jenaka-navy">Select Payment Method</h2>
             <p className="text-[11px] sm:text-xs text-jenaka-muted font-medium">
-              Order {orderNumber} • Customer: {customerName || "Pelanggan"} •{" "}
+              Order {orderNumber} • Customer: {customerName || "Customer"} •{" "}
               {orderType === "DINE_IN" ? "Dine-in" : "Takeaway"}
             </p>
           </div>
@@ -116,7 +116,7 @@ export default function PaymentCheckoutModal({
               }`}
             >
               <Banknote className="w-4 h-4" />
-              <span>Cash (Tunai)</span>
+              <span>Cash</span>
             </button>
 
             <button
@@ -132,7 +132,7 @@ export default function PaymentCheckoutModal({
               }`}
             >
               <QrCode className="w-4 h-4" />
-              <span>QRIS (Demo Simulasi)</span>
+              <span>QRIS (Demo Simulation)</span>
             </button>
           </div>
 
@@ -189,15 +189,15 @@ export default function PaymentCheckoutModal({
                 </div>
               </div>
 
-              {/* Change (Kembalian) Box */}
+              {/* Change Box */}
               <div className="p-3.5 bg-jenaka-bg/60 border border-dashed border-jenaka-border rounded-xl flex items-center justify-between">
-                <span className="font-bold text-jenaka-muted">Change (Kembalian):</span>
+                <span className="font-bold text-jenaka-muted">Change:</span>
                 <span
                   className={`text-lg font-black ${
                     isCashSufficient ? "text-jenaka-navy" : "text-jenaka-red"
                   }`}
                 >
-                  {isCashSufficient ? formatRupiah(changeGiven) : "Uang Kurang"}
+                  {isCashSufficient ? formatRupiah(changeGiven) : "Insufficient Amount"}
                 </span>
               </div>
             </div>
@@ -208,7 +208,7 @@ export default function PaymentCheckoutModal({
             <div className="p-5 bg-white border border-jenaka-border rounded-xl space-y-4 text-center shadow-xs">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-jenaka-orange-50 text-jenaka-orange-hover border border-jenaka-orange/20 rounded-full text-[11px] font-bold">
                 <ShieldAlert className="w-3.5 h-3.5 text-jenaka-orange" />
-                <span>Simulasi Pembayaran — Bukan QRIS Aktual</span>
+                <span>Payment Simulation — Demo Only</span>
               </div>
 
               {/* Dummy QR Box */}
@@ -221,8 +221,8 @@ export default function PaymentCheckoutModal({
 
               <p className="text-[11px] text-jenaka-muted">
                 {qrisSimulatedSuccess
-                  ? "✓ Simulasi pembayaran sukses terverifikasi."
-                  : "Menunggu kasir menekan tombol simulasi sukses di bawah..."}
+                  ? "✓ Payment simulation successfully verified."
+                  : "Waiting for cashier to click simulate payment success below..."}
               </p>
 
               <button
@@ -237,7 +237,7 @@ export default function PaymentCheckoutModal({
                 <Check className="w-4 h-4" />
                 <span>
                   {qrisSimulatedSuccess
-                    ? "Pembayaran QRIS Berhasil Disimulasikan"
+                    ? "QRIS Payment Simulated Successfully"
                     : "Simulate Payment Success"}
                 </span>
               </button>
@@ -276,7 +276,7 @@ export default function PaymentCheckoutModal({
               }
               className="flex-2 sm:flex-none px-5 sm:px-6 py-2.5 bg-jenaka-orange hover:bg-jenaka-orange-hover text-white font-bold rounded-lg transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed text-center"
             >
-              {isSubmitting ? "Menyimpan Transaksi..." : "Confirm & Complete Payment"}
+              {isSubmitting ? "Saving Transaction..." : "Confirm & Complete Payment"}
             </button>
           </div>
         </div>
